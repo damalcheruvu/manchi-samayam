@@ -67,7 +67,7 @@ for (const ed of fs.readdirSync(__dirname + '/src/editions')) {
   for (const x of Rules.ACTIVITIES) { if (!two(W.acts[x.id])) no('no wording for activity', x.id); if (!two(W.groups[x.group])) no('no group', x.group); }
   for (const [id, v] of Object.entries(W.fest)) { used.add(id); if (!two(v)) no('festival needs both languages', id); if (!NAMED.includes(id)) no('no rule for festival', id); }
   for (const k of Object.keys(base)) { if (Array.isArray(base[k])) { if (W[k].length !== base[k].length || !W[k].every(two)) no('list', k); } else if (k !== 'fest') for (const j of Object.keys(base[k])) if (!W[k][j]) no('missing', k, j); }
-  if (W.avoidNote && !two(W.avoidNote)) no('text avoidNote');
+  if (W.avoidNote && !(two(W.avoidNote.q) && two(W.avoidNote.a))) no('text avoidNote');
   for (const [k, v] of Object.entries(W.ui)) if (!two(v) || !base.ui[k]) no('text', k);
   for (const [k, f] of Object.entries(W.say)) if (!two(f('A', 'B', 'C', 'D')) || !base.say[k]) no('sentence', k);
   const keys = [...fs.readFileSync(`${__dirname}/src/editions/${ed}/words.js`, 'utf8').split('    ui: {')[1].matchAll(/(?:^|[\s,])(\w+): \[/g)].map(m => m[1]); keys.filter((k, i) => keys.indexOf(k) !== i).forEach(k => no('same key twice', k));
