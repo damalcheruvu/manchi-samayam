@@ -1,10 +1,15 @@
 // Pieces used on more than one page: sharing, calendar files, city search, location
 const wins = [];
+const waLink = text => 'https://wa.me/?text=' + encodeURIComponent(text);
+/** Link to a day here. With GPS it carries the nearest listed city, never the exact place. */
+function siteLink(date, act) {
+  const c = S.city.here ? S.city.near : S.city, q = [act && 'act=' + act, c && `at=${c.lat},${c.lon}`].filter(Boolean).join('&');
+  return location.protocol.startsWith('http') ? `${location.href.split('#')[0]}#day/${date}${q ? '?' + q : ''}` : '';
+}
 function actions(x, date, id) {
-  const i = wins.push({ x, id }) - 1, c = S.city.here ? S.city.near : S.city, at = c ? `&at=${c.lat},${c.lon}` : '';
-  const link = location.protocol.startsWith('http') ? ` ${location.href.split('#')[0]}#day/${date}?act=${id}${at}` : '';
-  const text = `${actName(id)}: ${dayLong(date)}, ${range(x.s, x.e)} (${cityName(S.city)}). ${t('g' + x.grade)}.${link}`;
-  return `<p class="acts"><button type="button" class="link" data-ics="${i}">${t('cal')}</button><a href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">${t('wa')}</a></p>`;
+  const i = wins.push({ x, id }) - 1;
+  const text = `${actName(id)}: ${dayLong(date)}, ${range(x.s, x.e)} (${cityName(S.city)}). ${t('g' + x.grade)}. ${siteLink(date, id)}`.trim();
+  return `<p class="acts"><button type="button" class="link" data-ics="${i}">${t('cal')}</button><a href="${waLink(text)}" target="_blank" rel="noopener">${t('wa')}</a></p>`;
 }
 const stamp = ms => new Date(ms).toISOString().replace(/[-:]|\.\d+/g, ''), icsText = s => s.replace(/([,;\\])/g, '\\$1');
 function download(events) {

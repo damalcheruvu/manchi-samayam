@@ -20,9 +20,31 @@ function nowHtml(all) {
   const names = cur.grade === 0 ? [...new Set(cur.block.map(reason))].join(', ') : '', after = cur.grade < 3 && joined(all).map(whole).find(x => x.s >= e - MIN && x.grade > 2 && x.e - x.s >= 20 * MIN);
   return `<section class="nowbox n${cur.grade}"><p>${t('now')}, ${time(now)}</p><h2>${t('n' + cur.grade)}</h2><p>${names ? esc(names) + ', ' : ''}${until(timeOn(e, today()))}${after ? `. ${t('nextGoodT')}: <strong>${range(after.s, after.e)}</strong>` : ''}</p></section>`;
 }
+/** Says, right above the times, whether they are general or checked against a star. */
+const forWhom = () => S.people.length ? `<p class="whom">${t('checkFor')} <strong>${S.people.map((p, i) => esc(personName(i))).join(', ')}</strong> <a href="#star">${t('change')}</a></p>`
+  : `<section class="ask"><p><strong>${t('genT')}</strong> ${t('genP')}</p><a class="go" href="#star">${t('addStar')}</a></section>`;
+/** Good stretches of at least 20 minutes; the fair ones only when there is nothing better. */
+function goodOf(list, after = 0) {
+  const good = joined(list.map(x => ({ ...x, s: Math.max(x.s, after) })).filter(x => x.e - x.s >= MIN)).map(whole).filter(x => x.e - x.s >= 20 * MIN), strong = good.filter(x => x.grade > 2);
+  return strong.length ? strong : good.filter(x => x.grade === 2);
+}
+/** Periods to avoid, in order; overlapping ones share one line. */
+function badOf(d) {
+  return d.avoid.filter(a => a.id !== 'gulika').map(a => [a.id, a]).concat(d.karana.filter(k => E.isVishti(k.i)).map(k => ['bhadra', { s: Math.max(k.s, d.rise), e: Math.min(k.e, d.next) }])).filter(([, a]) => a.s < E.zoned(d.date, 1440, S.city.tz)).sort((a, b) => a[1].s - b[1].s)
+    .reduce((o, [k, a]) => { const p = o[o.length - 1], n = W.avoid[k][S.lang]; if (p && a.s <= p.e) { p.e = Math.max(p.e, a.e); if (!p.names.includes(n)) p.names.push(n); } else o.push({ s: a.s, e: a.e, names: [n] }); return o; }, []);
+}
+/** WhatsApp message for a whole day. Always the general times: the sender's star would be wrong for others, and is private. */
+function dayMessage(d, fests) {
+  const limbs = (l, nm) => l.map(x => nm(x.i) + (x.e < d.next ? ` ${until(timeOn(x.e, d.date))}` : '')).join(`, ${t('then')} `), good = goodOf(E.plan(d.date, S.city, actOf('other'), [], opt(null, DAY_END)));
+  return [`*${dayLong(d.date)}*`, cityName(S.city), fests.length && `*${fests.map(f => fest(f.id)).join(', ')}*`, '',
+    `${t('tithi')}: ${limbs(d.tithi, tithiName)}`, `${t('star')}: ${limbs(d.nak, i => w(W.stars, i))}`, `${t('riseL')}: ${time(d.rise)}`, `${t('setL')}: ${time(d.set)}`, '',
+    `*${t('goodTimes')}*`, ...(good.length ? good.map(x => `${range(x.s, x.e)}: ${t('g' + x.grade)}`) : [t('none')]), '',
+    `*${t('avoidT')}*`, ...badOf(d).map(a => `${rangeOn(a.s, a.e, d.date)}: ${a.names.join(', ')}`), '',
+    `${t('shareN')} ${t('by_' + S.method)}.`, siteLink(d.date)].filter(x => x || x === '').join('\n').trim();
+}
 /** How the day suits each saved star, in plain words. */
 function personal(d) {
-  if (!S.people.length) return `<section class="mine"><h2>${t('noStarT')}</h2><p>${t('noStar')}</p><p class="acts"><a class="go" href="#star">${t('addStar')}</a></p></section>`;
+  if (!S.people.length) return '';
   return `<section class="mine"><h2>${t('forStar')}</h2>${S.people.map((p, i) => {
     const cut = [...new Set([d.rise, d.next, ...d.nak.map(x => x.e), ...d.rashi.map(x => x.e)])].filter(x => x >= d.rise && x <= d.next).sort((a, b) => a - b), seg = [];
     for (let j = 0; j + 1 < cut.length; j++) {
@@ -46,23 +68,21 @@ async function showDay(date, id) {
   if (!d) { out.innerHTML = nav + `<p class="msg">${t('noSun')}</p>`; return; }
   // in the evening, look on to midnight so the list agrees with "Right now"
   const G = actOf('other'), end = isToday && now > E.zoned(date, 20 * 60, S.city.tz) ? 1440 : DAY_END, list = E.plan(date, S.city, G, S.people, opt(null, end));
-  const good = joined(list.map(x => ({ ...x, s: Math.max(x.s, isToday ? now : 0) })).filter(x => x.e - x.s >= MIN)).map(whole).filter(x => x.e - x.s >= 20 * MIN);
-  const strong = good.filter(x => x.grade > 2), show = strong.length ? strong : good.filter(x => x.grade === 2), around = isToday ? E.plan(date, S.city, G, S.people, opt(0, 2160)) : [];
-  const bad = d.avoid.filter(a => a.id !== 'gulika').map(a => [a.id, a]).concat(d.karana.filter(k => E.isVishti(k.i)).map(k => ['bhadra', { s: Math.max(k.s, d.rise), e: Math.min(k.e, d.next) }])).filter(([, a]) => a.s < E.zoned(date, 1440, S.city.tz)).sort((a, b) => a[1].s - b[1].s)
-    .reduce((o, [k, a]) => { const p = o[o.length - 1], n = W.avoid[k][S.lang]; if (p && a.s <= p.e) { p.e = Math.max(p.e, a.e); if (!p.names.includes(n)) p.names.push(n); } else o.push({ s: a.s, e: a.e, names: [n] }); return o; }, []);   // overlapping periods share one line
+  const show = goodOf(list, isToday ? now : 0), bad = badOf(d), around = isToday ? E.plan(date, S.city, G, S.people, opt(0, 2160)) : [];
   const guli = d.avoid.find(a => a.id === 'gulika'), first = l => l[0], T = first(d.tithi), N = first(d.nak);
   const fact = (l, v, e) => `<div><dt>${l}</dt><dd>${v}${e ? `<small>${e}</small>` : ''}</dd></div>`, till = (x, l, nm) => x.e < d.next ? `${until(timeOn(x.e, date))}${l[1] ? `, ${t('then')} ${nm(l[1].i)}` : ''}` : t('allDayL');
   out.innerHTML = `${nav}${isToday && S.from === 'guess' ? `<p class="guess">${S.lang ? `మీ టైమ్ జోన్ బట్టి ${esc(cityShort(S.city))} చూపుతోంది.` : `Showing ${esc(cityShort(S.city))}, from your time zone.`} <button type="button" class="link" data-city-open>${t('notThere')}</button></p>` : ''}<p id="festNow" class="festnow" hidden></p>
     <div class="cols"><div class="stack">${id ? actCard(date, id, isToday) : ''}${isToday && !id ? nowHtml(around) : ''}
       <dl class="facts">${fact(t('tithiL'), tithiName(T.i), till(T, d.tithi, tithiName))}${fact(t('starL'), w(W.stars, N.i), till(N, d.nak, i => w(W.stars, i)))}${fact(t('riseL'), time(d.rise))}${fact(t('setL'), time(d.set))}</dl>
-      <section class="times"><div><h2 class="rule ok">${t(isToday ? 'goodLeft' : 'goodTimes')}</h2>${show.length ? `<ul class="wins">${show.map(x => `<li><span>${range(x.s, x.e)}</span> ${grade(x.grade)}</li>`).join('')}</ul>` : `<p class="msg">${t(isToday ? 'noneToday' : 'none')}</p>`}</div>
-      <div><h2 class="rule bad">${t('avoidT')}</h2><ul class="wins">${bad.map(a => `<li${isToday && a.e < now ? ' class="past"' : ''}><span>${rangeOn(a.s, a.e, date)}</span> <small>${a.names.join(', ')}</small></li>`).join('')}</ul></div></section>${strip(d, list, isToday)}</div>
+      ${forWhom()}<section class="times"><div><h2 class="rule ok">${t(isToday ? 'goodLeft' : 'goodTimes')}</h2>${show.length ? `<ul class="wins">${show.map(x => `<li><span>${range(x.s, x.e)}</span> ${grade(x.grade)}</li>`).join('')}</ul>` : `<p class="msg">${t(isToday ? 'noneToday' : 'none')}</p>`}</div>
+      <div><h2 class="rule bad">${t('avoidT')}</h2><ul class="wins">${bad.map(a => `<li${isToday && a.e < now ? ' class="past"' : ''}><span>${rangeOn(a.s, a.e, date)}</span> <small>${a.names.join(', ')}</small></li>`).join('')}</ul></div></section>${strip(d, list, isToday)}<p class="send"><a class="go" id="send" href="${waLink(dayMessage(d, []))}" target="_blank" rel="noopener">${t(isToday ? 'sendToday' : 'sendDay')}</a></p></div>
     <div class="stack"><section class="plan"><h2>${t('planT')}</h2><div class="chips">${['apply', 'interview', 'job', 'vehicle', 'gruha', 'travel'].map(a => `<a href="#find/${a}">${actName(a)}</a>`).join('')}<a href="#find">${t('moreActs')}</a></div></section>
       ${personal(d)}<section id="soon"></section></div></div>
     <details class="full"><summary>${t('fullP')}</summary>${table([row(t('year'), w(W.years, d.masa.samvatsara)), row(t('month'), masaName(d.masa)), row(t('tithi'), limb(d, d.tithi, tithiName)), row(t('star'), limb(d, d.nak, i => w(W.stars, i))), row(t('yoga'), limb(d, d.yoga, i => w(W.yogas, i))), row(t('karana'), limb(d, d.karana, karName)), row(t('moon'), limb(d, d.rashi, i => w(W.rashis, i))),
       d.amrita.length && row(t('amrita'), d.amrita.map(a => rangeOn(a.s, a.e, date)).join('<br>')), d.abhijit && row(t('abhijit'), range(d.abhijit.s, d.abhijit.e)), row(W.avoid.gulika[S.lang], range(guli.s, guli.e))])}</details>`;
   await pause(); if (mine !== run) return;
   const F = E.festivals(date, E.addDays(date, 45), S.city), here = F.filter(f => f.date === date), next = F.filter(f => f.date > date);
+  $('#send').href = waLink(dayMessage(d, here));
   if (here.length) { $('#festNow').innerHTML = here.map(f => `<strong>${fest(f.id)}</strong>`).join(', '); $('#festNow').hidden = false; }
   const up = [...next.filter(f => f.yearly).slice(0, 3), ...next.filter(f => !f.yearly).slice(0, 3)].sort((a, b) => a.date < b.date ? -1 : 1);
   $('#soon').innerHTML = `<h2 class="rule">${t('soon')}</h2><ul class="fests">${up.map(festRow).join('')}</ul><p class="acts"><a href="#calendar">${t('seeCal')}</a></p>`;

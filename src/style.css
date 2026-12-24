@@ -116,3 +116,6 @@ fieldset{border:0;border-bottom:1px solid var(--line);margin:0;padding:.75rem 0;
 .other{margin:1rem 0;padding-top:.75rem;border-top:1px solid var(--line)}
 
 @media (min-width:860px){.stepper,.back{max-width:30rem}}
+
+.ask{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem 1.25rem;background:var(--tint);border-radius:8px;padding:.875rem 1.125rem}.ask p{margin:0;flex:1 1 14rem}.ask strong{display:block}
+.whom,.send{margin:0}
