@@ -6,6 +6,7 @@ const SITE = {
   title: ['Telugu panchangam', 'తెలుగు పంచాంగం'],     // after the site name in the browser tab
   description: "Free Telugu panchangam and muhurtham finder. Today's panchangam for your city, good times for what you are planning, festival dates and birth star finder. No login, no ads.",
   appDescription: 'Good times by the Telugu panchangam, for your city and birth star',
+  url: 'https://damalcheruvu.github.io/manchi-samayam/', // where it is published; link previews need the full address
   home: ['Hyderabad', 'IN'],                          // the city when nothing better is known
   start: { 'America/Chicago': ['Dallas', 'US'], 'America/New_York': ['Edison', 'US'], 'America/Los_Angeles': ['San Jose', 'US'], 'Europe/London': ['London', 'GB'], 'Australia/Sydney': ['Sydney', 'AU'], 'Australia/Melbourne': ['Melbourne', 'AU'], 'Asia/Dubai': ['Dubai', 'AE'], 'Asia/Singapore': ['Singapore', 'SG'], 'America/Toronto': ['Toronto', 'CA'] },
   popular: [['Hyderabad', 'IN'], ['Vijayawada', 'IN'], ['Visakhapatnam', 'IN'], ['Tirupati', 'IN'], ['Dallas', 'US'], ['San Jose', 'US'], ['Edison', 'US'], ['Atlanta', 'US'], ['London', 'GB'], ['Toronto', 'CA'], ['Sydney', 'AU'], ['Melbourne', 'AU'], ['Dubai', 'AE'], ['Singapore', 'SG']]

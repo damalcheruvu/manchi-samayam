@@ -83,7 +83,9 @@ main.wrap{padding-top:1rem;padding-bottom:2.5rem;min-height:70vh}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.dow{text-align:center;font-size:.875rem;font-weight:600;color:var(--soft);padding:.25rem 0;overflow:hidden}
 .cell{position:relative;display:flex;flex-direction:column;min-height:3.5rem;padding:.25rem .375rem .75rem;background:color-mix(in srgb,var(--g1) 45%,var(--bg));border-radius:4px;text-decoration:none;overflow:hidden;line-height:1.3}.cell:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
 .cell b{font-size:1.125rem}.cell small{display:none}.cell u{position:absolute;inset:auto 0 0;height:.5rem}.cell.fest{background:var(--turmeric);color:var(--on)}.cell.fest small{color:inherit;font-weight:600;font-size:.75rem}.cell.fest .moon{border-color:var(--on)}.cell u{inset:auto auto .375rem .4375rem;width:.4375rem;height:.4375rem;border-radius:50%;background:var(--g3)}.key .kf{background:var(--turmeric)}.key .kv{background:var(--g3);width:.5rem;height:.5rem;border-radius:50%;vertical-align:.1em}.cell.is{box-shadow:inset 0 0 0 2.5px var(--ink)}
-.moon{display:inline-block;width:.75rem;height:.75rem;border-radius:50%!important;border:1.5px solid var(--ink)}.cell .moon{position:absolute;right:.375rem;top:.5rem}.moon.ama{background:var(--ink)}
+.moon{display:inline-block;width:.75rem;height:.75rem;border-radius:50%!important;border:1.5px solid var(--ink)}.cell .moon{position:absolute;right:.375rem;top:.5rem}
+/* a pale disc for the full moon and a dark one for the new moon, in light and dark */
+.moon.pou{background:#fff6dc}.moon.ama{background:#1a1510}
 
 /* ---- star ---- */
 .combo{position:relative}.combo ul{position:absolute;z-index:5;left:0;right:0;top:100%;margin:2px 0 0;padding:0;list-style:none;background:var(--bg);border:1.5px solid var(--ink);border-radius:6px;overflow:hidden}.combo li{padding:.625rem .75rem;cursor:pointer}.combo li.none{cursor:default;color:var(--soft)}.combo li[aria-selected=true],.combo li[data-i]:hover{background:var(--turmeric);color:var(--on)}

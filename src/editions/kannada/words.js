@@ -31,8 +31,6 @@ const W = (() => {
       eka: ['Ekadashi', 'ಏಕಾದಶಿ'], prad: ['Pradosha', 'ಪ್ರದೋಷ'], san: ['Sankashtahara Chaturthi', 'ಸಂಕಷ್ಟಹರ ಚತುರ್ಥಿ'], shi: ['Masa Shivaratri', 'ಮಾಸ ಶಿವರಾತ್ರಿ'], pou: ['Hunnime (full moon)', 'ಹುಣ್ಣಿಮೆ'], ama: ['Amavasya', 'ಅಮಾವಾಸ್ಯೆ']
     },
     avoid: { rahu: ['Rahu Kala', 'ರಾಹುಕಾಲ'], yama: ['Yamaganda', 'ಯಮಗಂಡ'], gulika: ['Gulika Kala', 'ಗುಳಿಕಕಾಲ'], durm: ['Durmuhurta', 'ದುರ್ಮುಹೂರ್ತ'], varj: ['Varjya', 'ವರ್ಜ್ಯ'], bhadra: ['Bhadra', 'ಭದ್ರಾ'] },
-    // optional question under Times to avoid, and what it opens; popular wall calendars print one fixed table for the whole year
-    avoidNote: { q: ['Different from your calendar?', 'ನಿಮ್ಮ ಕ್ಯಾಲೆಂಡರ್‌ಗಿಂತ ಬೇರೆಯೇ?'], a: ['Rahu Kala follows the actual sunrise in your city. Many wall calendars assume 6:00.', 'ಇಲ್ಲಿನ ರಾಹುಕಾಲ ನಿಮ್ಮ ಊರಿನ ನಿಜ ಸೂರ್ಯೋದಯದ ಪ್ರಕಾರ. ಅನೇಕ ಗೋಡೆ ಕ್ಯಾಲೆಂಡರ್‌ಗಳು ಸೂರ್ಯೋದಯ 6:00 ಎಂದು ಭಾವಿಸುತ್ತವೆ.'] },
     letters: z('Chu Che Cho La,Li Lu Le Lo,A E U Ea,O Va Vi Vu,Ve Vo Ka Ki,Ku Gha Nga Chha,Ke Ko Ha Hi,Hu He Ho Da,Di Du De Do,Ma Mi Mu Me,Mo Ta Ti Tu,Te To Pa Pi,Pu Sha Na Tha,Pe Po Ra Ri,Ru Re Ro Tha,Thi Thu The Tho,Na Ni Nu Ne,No Ya Yi Yu,Ye Yo Bha Bhi,Bhu Dha Pha Dha,Bhe Bho Ja Ji,Ju Je Jo Kha,Ga Gi Gu Ge,Go Sa Si Su,Se So Da Di,Du Sham Jha Tha,De Do Cha Chi',
       'ಚೂ ಚೇ ಚೋ ಲಾ,ಲೀ ಲೂ ಲೇ ಲೋ,ಆ ಈ ಊ ಏ,ಓ ವಾ ವೀ ವೂ,ವೇ ವೋ ಕಾ ಕೀ,ಕೂ ಘ ಙ ಛ,ಕೇ ಕೋ ಹಾ ಹೀ,ಹೂ ಹೇ ಹೋ ಡಾ,ಡೀ ಡೂ ಡೇ ಡೋ,ಮಾ ಮೀ ಮೂ ಮೇ,ಮೋ ಟಾ ಟೀ ಟೂ,ಟೇ ಟೋ ಪಾ ಪೀ,ಪೂ ಷ ಣ ಠ,ಪೇ ಪೋ ರಾ ರೀ,ರೂ ರೇ ರೋ ತಾ,ತೀ ತೂ ತೇ ತೋ,ನಾ ನೀ ನೂ ನೇ,ನೋ ಯಾ ಯೀ ಯೂ,ಯೇ ಯೋ ಭಾ ಭೀ,ಭೂ ಧಾ ಫಾ ಢಾ,ಭೇ ಭೋ ಜಾ ಜೀ,ಜೂ ಜೇ ಜೋ ಖಾ,ಗಾ ಗೀ ಗೂ ಗೇ,ಗೋ ಸಾ ಸೀ ಸೂ,ಸೇ ಸೋ ದಾ ದೀ,ದೂ ಶಂ ಝ ಥ,ದೇ ದೋ ಚಾ ಚೀ'),
     planets: z('Ravi (Sun),Chandra (Moon),Kuja (Mars),Budha (Mercury),Guru (Jupiter),Shukra (Venus),Shani (Saturn),Rahu,Ketu', 'ರವಿ,ಚಂದ್ರ,ಕುಜ,ಬುಧ,ಗುರು,ಶುಕ್ರ,ಶನಿ,ರಾಹು,ಕೇತು'),

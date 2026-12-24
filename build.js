@@ -9,7 +9,8 @@ for (const ed of fs.readdirSync(__dirname + '/src/editions')) {
   const css = put(r('src/style.css'), { FONT_LOCAL: b(`vendor/${site.font}-local.woff2`), FONT_LATIN: b(`vendor/${site.font}-latin.woff2`), FONT_RANGE: site.fontRange, 'lang(LANG)': `lang(${site.lang})` });
   const code = ['src/rules.js', 'src/festivals.js', 'src/surya.js', 'src/engine.js', dir + 'site.js', dir + 'words.js', 'src/cities.js'].map(r).join('\n') + `\n(() => {\n'use strict';\n${ui}\n})();`;
   fs.mkdirSync(out, { recursive: true });
-  fs.writeFileSync(out + 'index.html', put(r('src/template.html'), { '<!--TITLE-->': title, '<!--DESC-->': site.description, '<!--HOW-->': r(dir + 'how.html').trim(), '/*STYLE*/': css, '/*ASTRO*/': safe(r('vendor/astronomy.browser.min.js')), '/*CODE*/': safe(code) }));
+  fs.writeFileSync(out + 'index.html', put(r('src/template.html'), { '<!--TITLE-->': title, '<!--DESC-->': site.description, '<!--NAMES-->': W.ui.name.join(' · '), '<!--URL-->': site.url, '<!--HOW-->': r(dir + 'how.html').trim(), '/*STYLE*/': css, '/*ASTRO*/': safe(r('vendor/astronomy.browser.min.js')), '/*CODE*/': safe(code) }));
+  fs.copyFileSync(`${__dirname}/${dir}preview.png`, out + 'preview.png');   // the picture shown when the link is shared
   // offline use and "Add to home screen"
   fs.writeFileSync(out + 'sw.js', put(r('src/sw.js'), { SITE_KEY: site.key }));
   fs.writeFileSync(out + 'manifest.webmanifest', JSON.stringify({ name: title, short_name: W.ui.name[0], description: site.appDescription, start_url: './#today', scope: './', display: 'standalone', background_color: '#f7b916', theme_color: '#f7b916', icons: [192, 512].map(n => ({ src: `icon-${n}.png`, sizes: `${n}x${n}`, type: 'image/png', purpose: n === 192 ? 'any' : 'any maskable' })) }, null, 2) + '\n');

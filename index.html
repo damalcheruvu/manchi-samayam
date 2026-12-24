@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Manchi Samayam: Telugu panchangam</title>
 <meta name="description" content="Free Telugu panchangam and muhurtham finder. Today's panchangam for your city, good times for what you are planning, festival dates and birth star finder. No login, no ads.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Manchi Samayam · మంచి సమయం">
+<meta property="og:description" content="Free Telugu panchangam and muhurtham finder. Today's panchangam for your city, good times for what you are planning, festival dates and birth star finder. No login, no ads.">
+<meta property="og:url" content="https://damalcheruvu.github.io/manchi-samayam/">
+<meta property="og:image" content="https://damalcheruvu.github.io/manchi-samayam/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f7b916">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f7b916'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23a51c28'/%3E%3C/svg%3E">
@@ -93,7 +101,9 @@ main.wrap{padding-top:1rem;padding-bottom:2.5rem;min-height:70vh}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.dow{text-align:center;font-size:.875rem;font-weight:600;color:var(--soft);padding:.25rem 0;overflow:hidden}
 .cell{position:relative;display:flex;flex-direction:column;min-height:3.5rem;padding:.25rem .375rem .75rem;background:color-mix(in srgb,var(--g1) 45%,var(--bg));border-radius:4px;text-decoration:none;overflow:hidden;line-height:1.3}.cell:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
 .cell b{font-size:1.125rem}.cell small{display:none}.cell u{position:absolute;inset:auto 0 0;height:.5rem}.cell.fest{background:var(--turmeric);color:var(--on)}.cell.fest small{color:inherit;font-weight:600;font-size:.75rem}.cell.fest .moon{border-color:var(--on)}.cell u{inset:auto auto .375rem .4375rem;width:.4375rem;height:.4375rem;border-radius:50%;background:var(--g3)}.key .kf{background:var(--turmeric)}.key .kv{background:var(--g3);width:.5rem;height:.5rem;border-radius:50%;vertical-align:.1em}.cell.is{box-shadow:inset 0 0 0 2.5px var(--ink)}
-.moon{display:inline-block;width:.75rem;height:.75rem;border-radius:50%!important;border:1.5px solid var(--ink)}.cell .moon{position:absolute;right:.375rem;top:.5rem}.moon.ama{background:var(--ink)}
+.moon{display:inline-block;width:.75rem;height:.75rem;border-radius:50%!important;border:1.5px solid var(--ink)}.cell .moon{position:absolute;right:.375rem;top:.5rem}
+/* a pale disc for the full moon and a dark one for the new moon, in light and dark */
+.moon.pou{background:#fff6dc}.moon.ama{background:#1a1510}
 
 /* ---- star ---- */
 .combo{position:relative}.combo ul{position:absolute;z-index:5;left:0;right:0;top:100%;margin:2px 0 0;padding:0;list-style:none;background:var(--bg);border:1.5px solid var(--ink);border-radius:6px;overflow:hidden}.combo li{padding:.625rem .75rem;cursor:pointer}.combo li.none{cursor:default;color:var(--soft)}.combo li[aria-selected=true],.combo li[data-i]:hover{background:var(--turmeric);color:var(--on)}
@@ -149,7 +159,7 @@ fieldset{border:0;border-bottom:1px solid var(--line);margin:0;padding:.75rem 0;
   <details><summary data-t="how"></summary>
   <div class="how">
     <p>You can choose between two methods. <b>Traditional</b> (Poorva Paddhati) places the Sun and Moon by the Surya Siddhanta, the text behind most older printed Telugu panchangams. <b>Modern</b> (Drik) uses their true positions in the sky, with the Lahiri ayanamsa. They can differ by up to about six hours, and sometimes by a day for a festival. Follow the one your family or purohit uses.</p>
-    <p>Each traditional panchangam makes its own small corrections, so expect differences of up to about 15 minutes from a printed one. Sunrise, eclipses, lagna and the other planets always use modern positions. The day runs from sunrise to sunrise in your city, including daylight saving.</p>
+    <p>Each traditional panchangam makes its own small corrections, so expect differences of up to about 15 minutes from a printed one. Sunrise, eclipses, lagna and the other planets always use modern positions. The day runs from sunrise to sunrise in your city, including daylight saving. Rahu Kalam follows the actual sunrise in your city. Some wall calendars assume sunrise at 6:00, so their times differ.</p>
     <p>A time is never suggested during Rahu Kalam, Yamagandam, Durmuhurtham, Varjyam, Bhadra, or Vyatipata and Vaidhriti yogams. After that it is graded:</p>
     <ul><li><b>Very good</b>: every rule checked here passes.</li><li><b>Good</b>: one small fault.</li><li><b>Fair</b>: two or more small faults.</li><li><b>Ordinary</b>: not a bad period, but a main rule does not suit.</li></ul>
     <p>Everyday work, such as sending an application, has no rule of its own in the texts. It uses the general lists of good stars, days and tithis, and each one that does not suit counts as a small fault. The Today page uses the same rules.</p>
@@ -159,7 +169,7 @@ fieldset{border:0;border-bottom:1px solid var(--line);margin:0;padding:.75rem 0;
   </div>
   <div class="how" hidden>
     <p>రెండు పద్ధతుల్లో ఒకటి ఎంచుకోవచ్చు. <b>సంప్రదాయ</b> (పూర్వ పద్ధతి): పాత ముద్రిత తెలుగు పంచాంగాలకు ఆధారమైన సూర్య సిద్ధాంతం ప్రకారం. <b>దృక్</b>: ఆకాశంలో సూర్య చంద్రుల నిజ స్థానాలు, లాహిరి అయనాంశతో. రెండింటికీ సుమారు ఆరు గంటల వరకు, కొన్ని పండుగలకు ఒక రోజు తేడా రావచ్చు. మీ ఇంట్లో లేదా పురోహితులు పాటించేది ఎంచుకోండి.</p>
-    <p>ప్రతి సంప్రదాయ పంచాంగం తన సొంత చిన్న సవరణలు చేస్తుంది, కాబట్టి ముద్రిత పంచాంగంతో సుమారు 15 నిమిషాల వరకు తేడా ఉండవచ్చు. సూర్యోదయం, గ్రహణాలు, లగ్నం, మిగతా గ్రహాలు ఎప్పుడూ దృక్ ప్రకారమే. రోజు అంటే మీ ఊరి సూర్యోదయం నుండి మరుసటి సూర్యోదయం వరకు.</p>
+    <p>ప్రతి సంప్రదాయ పంచాంగం తన సొంత చిన్న సవరణలు చేస్తుంది, కాబట్టి ముద్రిత పంచాంగంతో సుమారు 15 నిమిషాల వరకు తేడా ఉండవచ్చు. సూర్యోదయం, గ్రహణాలు, లగ్నం, మిగతా గ్రహాలు ఎప్పుడూ దృక్ ప్రకారమే. రోజు అంటే మీ ఊరి సూర్యోదయం నుండి మరుసటి సూర్యోదయం వరకు. రాహు కాలం మీ ఊరి అసలు సూర్యోదయం ప్రకారం ఉంటుంది. కొన్ని గోడ క్యాలెండర్లు సూర్యోదయం 6:00 అని తీసుకుంటాయి, కాబట్టి సమయాలు తేడాగా ఉంటాయి.</p>
     <p>రాహు కాలం, యమగండం, దుర్ముహూర్తం, వర్జ్యం, భద్ర, వ్యతీపాత, వైధృతి యోగాలలో ఏ సమయాన్నీ సూచించదు. మిగిలిన సమయాలను ఇలా విభజిస్తుంది:</p>
     <ul><li><b>చాలా మంచిది</b>: ఇక్కడ చూసే అన్ని నియమాలూ సరిపోయాయి.</li><li><b>మంచిది</b>: ఒక చిన్న దోషం ఉంది.</li><li><b>పరవాలేదు</b>: రెండు లేదా ఎక్కువ చిన్న దోషాలు ఉన్నాయి.</li><li><b>సాధారణం</b>: చెడు సమయం కాదు, కానీ ఒక ముఖ్య నియమం సరిపోలేదు.</li></ul>
     <p>దరఖాస్తు పంపడం వంటి రోజువారీ పనులకు శాస్త్రంలో ప్రత్యేక నియమం లేదు. వాటికి మంచి నక్షత్రాలు, వారాలు, తిథుల సాధారణ జాబితాలు వాడి, సరిపోని ప్రతిదాన్నీ ఒక చిన్న దోషంగా లెక్కిస్తాం. ఈ రోజు పేజీ కూడా ఇవే నియమాలు వాడుతుంది.</p>
@@ -954,6 +964,7 @@ const SITE = {
   title: ['Telugu panchangam', 'తెలుగు పంచాంగం'],     // after the site name in the browser tab
   description: "Free Telugu panchangam and muhurtham finder. Today's panchangam for your city, good times for what you are planning, festival dates and birth star finder. No login, no ads.",
   appDescription: 'Good times by the Telugu panchangam, for your city and birth star',
+  url: 'https://damalcheruvu.github.io/manchi-samayam/', // where it is published; link previews need the full address
   home: ['Hyderabad', 'IN'],                          // the city when nothing better is known
   start: { 'America/Chicago': ['Dallas', 'US'], 'America/New_York': ['Edison', 'US'], 'America/Los_Angeles': ['San Jose', 'US'], 'Europe/London': ['London', 'GB'], 'Australia/Sydney': ['Sydney', 'AU'], 'Australia/Melbourne': ['Melbourne', 'AU'], 'Asia/Dubai': ['Dubai', 'AE'], 'Asia/Singapore': ['Singapore', 'SG'], 'America/Toronto': ['Toronto', 'CA'] },
   popular: [['Hyderabad', 'IN'], ['Vijayawada', 'IN'], ['Visakhapatnam', 'IN'], ['Tirupati', 'IN'], ['Dallas', 'US'], ['San Jose', 'US'], ['Edison', 'US'], ['Atlanta', 'US'], ['London', 'GB'], ['Toronto', 'CA'], ['Sydney', 'AU'], ['Melbourne', 'AU'], ['Dubai', 'AE'], ['Singapore', 'SG']]
@@ -1322,15 +1333,17 @@ async function showDay(date, id) {
   // in the evening, look on to midnight so the list agrees with "Right now"
   const G = actOf('other'), end = isToday && now > E.zoned(date, 20 * 60, S.city.tz) ? 1440 : DAY_END, list = E.plan(date, S.city, G, S.people, opt(null, end));
   const show = goodOf(list, isToday ? now : 0), bad = badOf(d), around = isToday ? E.plan(date, S.city, G, S.people, opt(0, 2160)) : [];
-  const guli = d.avoid.find(a => a.id === 'gulika'), first = l => l[0], T = first(d.tithi), N = first(d.nak);
+  // after midnight the last panchangam day is still running, so show what is running now, not what the coming sunrise will have
+  const D = isToday && now < d.rise ? { ...d, rise: now, tithi: E.spans('tithi', now, d.next), nak: E.spans('nak', now, d.next), rashi: E.spans('rashi', now, d.next) } : d;
+  const guli = d.avoid.find(a => a.id === 'gulika'), T = D.tithi[0], N = D.nak[0];
   const fact = (l, v, e) => `<div><dt>${l}</dt><dd>${v}${e ? `<small>${e}</small>` : ''}</dd></div>`, till = (x, l, nm) => x.e < d.next ? `${until(timeOn(x.e, date))}${l[1] ? `, ${t('then')} ${nm(l[1].i)}` : ''}` : t('allDayL');
   out.innerHTML = `${nav}${isToday && S.from === 'guess' ? `<p class="guess">${say('from', esc(cityShort(S.city)))} <button type="button" class="link" data-city-open>${t('notThere')}</button></p>` : ''}<p id="festNow" class="festnow" hidden></p>
     <div class="cols"><div class="stack">${id ? actCard(date, id, isToday) : ''}${isToday && !id ? nowHtml(around) : ''}
-      <dl class="facts">${fact(t('tithiL'), tithiName(T.i), till(T, d.tithi, tithiName))}${fact(t('starL'), w(W.stars, N.i), till(N, d.nak, i => w(W.stars, i)))}${fact(t('riseL'), time(d.rise))}${fact(t('setL'), time(d.set))}</dl>
+      <dl class="facts">${fact(t('tithiL'), tithiName(T.i), till(T, D.tithi, tithiName))}${fact(t('starL'), w(W.stars, N.i), till(N, D.nak, i => w(W.stars, i)))}${fact(t('riseL'), time(d.rise))}${fact(t('setL'), time(d.set))}</dl>
       ${forWhom()}<section class="times"><div><div class="rule head"><h2 class="ok">${t(isToday ? 'goodLeft' : 'goodTimes')}</h2>${waIcon(dayMessage(d, []), t(isToday ? 'sendToday' : 'sendDay'), 'send')}</div>${show.length ? `<ul class="wins">${show.map(x => `<li><span>${range(x.s, x.e)}</span> ${grade(x.grade)}</li>`).join('')}</ul>` : `<p class="msg">${t(isToday ? 'noneToday' : 'none')}</p>`}</div>
       <div><h2 class="rule bad">${t('avoidT')}</h2><ul class="wins">${bad.map(a => `<li${isToday && a.e < now ? ' class="past"' : ''}><span>${rangeOn(a.s, a.e, date)}</span> <small>${a.names.join(', ')}</small></li>`).join('')}</ul></div></section>${strip(d, list, isToday)}</div>
     <div class="stack"><section class="plan"><h2>${t('planT')}</h2><div class="chips">${['apply', 'interview', 'job', 'vehicle', 'gruha', 'travel'].map(a => `<a href="#find/${a}">${actName(a)}</a>`).join('')}<a href="#find">${t('moreActs')}</a></div></section>
-      ${personal(d)}<section id="soon"></section></div></div>
+      ${personal(D)}<section id="soon"></section></div></div>
     <details class="full"><summary>${t('fullP')}</summary>${table([row(t('year'), w(W.years, d.masa.samvatsara)), row(t('month'), masaName(d.masa)), row(t('tithi'), limb(d, d.tithi, tithiName)), row(t('star'), limb(d, d.nak, i => w(W.stars, i))), row(t('yoga'), limb(d, d.yoga, i => w(W.yogas, i))), row(t('karana'), limb(d, d.karana, karName)), row(t('moon'), limb(d, d.rashi, i => w(W.rashis, i))),
       d.amrita.length && row(t('amrita'), d.amrita.map(a => rangeOn(a.s, a.e, date)).join('<br>')), d.abhijit && row(t('abhijit'), range(d.abhijit.s, d.abhijit.e)), row(W.avoid.gulika[S.lang], range(guli.s, guli.e))])}</details>`;
   await pause(); if (mine !== run) return;
