@@ -1,0 +1,270 @@
+/* Telugu panchangam engine: Drik (modern) positions, Lahiri ayanamsa, amanta months.
+   Times are epoch milliseconds. Indexes are 0-based unless stated. */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('../vendor/astronomy.browser.min.js'), require('./rules.js'));
+  else root.Engine = factory(root.Astronomy, root.Rules);
+})(typeof self !== 'undefined' ? self : this, function (A, Rules) {
+  'use strict';
+  const RAD = Math.PI / 180, MIN = 6e4, HR = 36e5, DAY = 864e5, NAK = 360 / 27;
+  const mod = (x, n) => ((x % n) + n) % n;
+
+  // ---------- positions ----------
+  // Lahiri ayanamsa plus nutation in longitude (positions below are "true of date", so both come off)
+  function ayan(t) {
+    const d = t / DAY + 2440587.5 - 2451545, om = (125.0445 - 0.0529538 * d) * RAD, L2 = 2 * (280.4665 + 0.98564736 * d) * RAD;
+    return 23.857092 + d / 365.25 * 50.2882 / 3600 + (-17.2 * Math.sin(om) - 1.32 * Math.sin(L2)) / 3600;
+  }
+  const sunLon = t => A.SunPosition(new Date(t)).elon;
+  const moonLon = t => A.EclipticGeoMoon(new Date(t)).lon;
+  const KIND = {
+    tithi:  { step: 12,  n: 30, f: t => moonLon(t) - sunLon(t) },
+    karana: { step: 6,   n: 60, f: t => moonLon(t) - sunLon(t) },
+    nak:    { step: NAK, n: 27, f: t => moonLon(t) - ayan(t) },
+    yoga:   { step: NAK, n: 27, f: t => moonLon(t) + sunLon(t) - 2 * ayan(t) },
+    rashi:  { step: 30,  n: 12, f: t => moonLon(t) - ayan(t) }
+  };
+  const idx = (k, t) => Math.floor(mod(KIND[k].f(t), 360) / KIND[k].step) % KIND[k].n;
+
+  function bisect(g, a, b, n) { // g(a) is the value to leave; returns first time it changes
+    const v = g(a);
+    for (let i = 0; i < n; i++) { const c = (a + b) / 2; if (g(c) === v) a = c; else b = c; }
+    return b;
+  }
+  const BLOCK = 8 * DAY, cache = {};
+  function crossings(k, b) {
+    const key = k + b;
+    if (cache[key]) return cache[key];
+    const out = [], g = t => idx(k, t), step = 3 * HR;
+    let t = b * BLOCK, v = g(t);
+    for (const end = t + BLOCK; t < end; t += step) {
+      const w = g(t + step);
+      if (w !== v) { out.push({ t: bisect(g, t, t + step, 15), i: w }); v = w; }
+    }
+    return cache[key] = out;
+  }
+  /** Spans {i,s,e} of a limb overlapping [t0,t1]. */
+  function spans(k, t0, t1) {
+    const c = [];
+    for (let b = Math.floor((t0 - 3 * DAY) / BLOCK); b <= Math.floor((t1 + 3 * DAY) / BLOCK); b++) c.push(...crossings(k, b));
+    const out = [];
+    for (let j = 0; j + 1 < c.length; j++) if (c[j + 1].t > t0 && c[j].t < t1) out.push({ i: c[j].i, s: c[j].t, e: c[j + 1].t });
+    return out;
+  }
+  const at = (list, t) => list.find(x => t >= x.s && t < x.e);
+
+  // ---------- civil time ----------
+  const fmts = {};
+  function parts(t, tz) {
+    const f = fmts[tz] || (fmts[tz] = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' }));
+    const o = {}; for (const p of f.formatToParts(new Date(t))) o[p.type] = +p.value;
+    return o;
+  }
+  function offset(t, tz) { const p = parts(t, tz); return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(t / 1000) * 1000; }
+  /** Epoch of a wall-clock time; date is 'YYYY-MM-DD', minutes counted from midnight. */
+  function zoned(date, minutes, tz) {
+    const [y, m, d] = date.split('-').map(Number), u = Date.UTC(y, m - 1, d) + minutes * MIN;
+    let t = u - offset(u, tz); t = u - offset(t, tz); return t;
+  }
+  const iso = u => new Date(u).toISOString().slice(0, 10);
+  const dateIn = (t, tz) => { const p = parts(t, tz); return iso(Date.UTC(p.year, p.month - 1, p.day)); };
+  const addDays = (date, n) => iso(Date.parse(date + 'T00:00:00Z') + n * DAY);
+  const weekday = date => new Date(date + 'T00:00:00Z').getUTCDay();
+
+  // ---------- lagna ----------
+  function lagnaLon(t, city) {
+    const th = (A.SiderealTime(new Date(t)) * 15 + city.lon) * RAD, e = 23.4366 * RAD, ph = city.lat * RAD;
+    return mod(Math.atan2(Math.cos(th), -(Math.sin(th) * Math.cos(e) + Math.tan(ph) * Math.sin(e))) / RAD - ayan(t), 360);
+  }
+  const lagnaIdx = (t, city) => Math.floor(lagnaLon(t, city) / 30);
+  function lagnas(t0, t1, city) {
+    const g = t => lagnaIdx(t, city), out = [], step = 10 * MIN;
+    let s = t0, v = g(t0);
+    for (let t = t0; t < t1; t += step) {
+      const b = Math.min(t + step, t1), w = g(b);
+      if (w !== v) { const x = bisect(g, t, b, 12); out.push({ i: v, s, e: x }); s = x; v = w; }
+    }
+    out.push({ i: v, s, e: t1 });
+    return out;
+  }
+
+  // ---------- slow-moving facts ----------
+  const sunRashi = t => Math.floor(mod(sunLon(t) - ayan(t), 360) / 30);
+  function masa(t, date) {
+    const sp = spans('tithi', t - 32 * DAY, t + 32 * DAY).filter(x => x.i === 0);
+    const start = sp.filter(x => x.s <= t).pop(), next = sp.find(x => x.s > t);
+    const a = sunRashi(start.s), b = sunRashi(next.s), i = (a + 1) % 12, adhika = a === b;
+    const [y, m] = date.split('-').map(Number);
+    const old = m <= 5 && (i >= 8 || (i === 0 && adhika));     // before Ugadi
+    return { i, adhika, samvatsara: mod((old ? y - 1 : y) - 1987, 60) };
+  }
+  const geoLon = (b, t) => A.Ecliptic(A.GeoVector(b, new Date(t), true)).elon;
+  const comb = {};
+  /** Guru / Shukra moudhyam (combustion): within 11 deg, or 10 deg (8 when retrograde). */
+  function moudhyam(t) {
+    const k = Math.floor(t / DAY); if (comb[k]) return comb[k];
+    const T = k * DAY + DAY / 2, sun = geoLon('Sun', T), sep = x => Math.abs(mod(x - sun + 180, 360) - 180);
+    const v = geoLon('Venus', T), retro = mod(geoLon('Venus', T + DAY) - v + 180, 360) < 180;
+    return comb[k] = { guru: sep(geoLon('Jupiter', T)) < 11, shukra: sep(v) < (retro ? 8 : 10) };
+  }
+  const ecl = {};
+  function eclipses(year) {
+    if (ecl[year]) return ecl[year];
+    const out = [], end = Date.UTC(year + 1, 0, 1), from = new Date(Date.UTC(year, 0, 1));
+    for (let e = A.SearchLunarEclipse(from); e.peak.date < end; e = A.NextLunarEclipse(e.peak)) if (e.kind !== 'penumbral') out.push(+e.peak.date);
+    for (let e = A.SearchGlobalSolarEclipse(from); e.peak.date < end; e = A.NextGlobalSolarEclipse(e.peak)) out.push(+e.peak.date);
+    return ecl[year] = out;
+  }
+
+  // ---------- one panchangam day (sunrise to sunrise) ----------
+  const RAHU = [8, 2, 7, 5, 6, 4, 3], YAMA = [5, 4, 3, 2, 1, 7, 6], GULI = [7, 6, 5, 4, 3, 2, 1];
+  const DURM = [[14], [9, 12], [4, -7], [8], [6, 12], [4, 9], [1, 2]]; // negative = night muhurta
+  const VARJ = [[50], [24], [30], [40], [14], [21], [30], [20], [32], [30], [20], [18], [21], [20], [14], [14], [10], [14], [56, 20], [24], [20], [10], [10], [18], [16], [24], [30]];
+  const AMRT = [42, 48, 54, 52, 38, 35, 54, 44, 56, 54, 44, 42, 45, 44, 38, 38, 34, 38, 44, 48, 44, 34, 34, 42, 40, 48, 54];
+  const days = new Map();
+  function day(date, city) {
+    const key = date + city.lat + ',' + city.lon + city.tz;
+    if (days.has(key)) return days.get(key);
+    if (days.size > 1500) days.clear();
+    const obs = new A.Observer(city.lat, city.lon, 0), find = (dir, t, lim) => { const x = A.SearchRiseSet('Sun', obs, dir, new Date(t), lim); return x && +x.date; };
+    const rise = find(1, zoned(date, 0, city.tz), 1), set = rise && find(-1, rise, 1), next = set && find(1, set, 1);
+    let d = null;
+    if (rise && set && next && next - rise < 1.2 * DAY) {
+      const w = weekday(date), p8 = (set - rise) / 8, m = (set - rise) / 15, n = (next - set) / 15;
+      const eighth = k => ({ s: rise + (k - 1) * p8, e: rise + k * p8 });
+      const nak = spans('nak', rise, next);
+      const ghati = (x, g, id) => { const L = (x.e - x.s) / 60; return { id, s: x.s + g * L, e: x.s + (g + 4) * L }; };
+      const inDay = x => x.e > rise && x.s < next;
+      const wide = spans('nak', rise - DAY, next + DAY);
+      d = {
+        date, city, rise, set, next, vara: w, nak,
+        tithi: spans('tithi', rise, next), yoga: spans('yoga', rise, next), karana: spans('karana', rise, next), rashi: spans('rashi', rise, next),
+        avoid: [
+          { id: 'rahu', ...eighth(RAHU[w]) }, { id: 'yama', ...eighth(YAMA[w]) }, { id: 'gulika', ...eighth(GULI[w]) },
+          ...DURM[w].map(k => k > 0 ? { id: 'durm', s: rise + (k - 1) * m, e: rise + k * m } : { id: 'durm', s: set + (-k - 1) * n, e: set - k * n }),
+          ...wide.flatMap(x => VARJ[x.i].map(g => ghati(x, g, 'varj'))).filter(inDay)
+        ].sort((a, b) => a.s - b.s),
+        amrita: wide.map(x => ghati(x, AMRT[x.i], 'amrita')).filter(inDay),
+        abhijit: w === 3 ? null : { s: rise + 7 * m, e: rise + 8 * m },
+        masa: masa(rise, date), moudhyam: moudhyam(rise),
+        dhanur: sunRashi(rise) === 8, sankranti: sunRashi(rise) !== sunRashi(next)
+      };
+    }
+    days.set(key, d);
+    return d;
+  }
+
+  // ---------- people ----------
+  /** star 0-26, pada 0-3 or null -> possible moon signs */
+  const rashisOf = p => p.pada == null ? [...new Set([0, 1, 2, 3].map(q => Math.floor((p.star * 4 + q) / 9)))] : [Math.floor((p.star * 4 + p.pada) / 9)];
+  const tara = (star, now) => mod(now - star, 27) % 9; // 0 Janma .. 8 Parama Mitra
+
+  // ---------- judging a moment ----------
+  const PART_YOGA = { 0: 3, 5: 6, 8: 5, 9: 6, 12: 9, 14: 9, 18: 30 }; // ghatis to skip at the start
+  const isVishti = k => k >= 1 && k <= 56 && (k - 1) % 7 === 6;
+  /** Returns {block, fail, minor, good}: arrays of {id, ...details}. */
+  function judge(t, d, L, act, people, opt) {
+    const r = { block: [], fail: [], minor: [], good: [] }, w = d.vara, isDay = t >= d.rise && t < d.set;
+    for (const a of d.avoid) if (t >= a.s && t < a.e) (a.id === 'gulika' ? r.minor : r.block).push({ id: a.id, e: a.e });
+    const T = at(d.tithi, t), N = at(d.nak, t), Y = at(d.yoga, t), K = at(d.karana, t), M = at(d.rashi, t), lg = at(L, t);
+    const gh = x => (t - x.s) / (x.e - x.s) * 60;
+    if (isVishti(K.i)) r.block.push({ id: 'bhadra', e: K.e });
+    if (Y.i === 16 || Y.i === 26) r.block.push({ id: 'yoga', i: Y.i, e: Y.e });
+    else if (Y.i in PART_YOGA && gh(Y) < PART_YOGA[Y.i]) r.minor.push({ id: 'yogaPart', i: Y.i });
+
+    const tn = T.i % 15 + 1;                                  // 1..15 within the paksha
+    const tOK = act.tithis ? act.tithis.includes(T.i) : !Rules.BAD_TITHI.includes(T.i);
+    if (!tOK || (tn === 6 && gh(T) < 9) || (tn === 12 && gh(T) < 10)) r.fail.push({ id: 'tithi', i: T.i });
+    else r.good.push({ id: 'tithi', i: T.i });
+    (act.stars.includes(N.i) ? r.good : r.fail).push({ id: 'star', i: N.i });
+    const wOK = act.days.includes(w) || (act.nightDays && !isDay && act.nightDays.includes(w));
+    (wOK ? r.good : r.fail).push({ id: 'vara', i: w });
+
+    if (act.months) {
+      if (d.masa.adhika) r.fail.push({ id: 'adhika' });
+      else if (act.months.best.includes(d.masa.i)) r.good.push({ id: 'masa', i: d.masa.i });
+      else if (act.months.ok.includes(d.masa.i)) r.minor.push({ id: 'masaOk', i: d.masa.i });
+      else r.fail.push({ id: 'masa', i: d.masa.i });
+      if (d.dhanur) r.fail.push({ id: 'dhanur' });
+      if (d.moudhyam.guru) r.fail.push({ id: 'guru' });
+      if (d.moudhyam.shukra) r.fail.push({ id: 'shukra' });
+    }
+    if (d.sankranti) r.fail.push({ id: 'sankranti' });
+    const near = eclipses(new Date(t).getUTCFullYear()).some(e => Math.abs(e - t) < (act.major ? 3.5 : 0.75) * DAY);
+    if (near) (act.major ? r.fail : r.minor).push({ id: 'eclipse' });
+    if (act.beforeNoon && t >= (d.rise + d.set) / 2) r.fail.push({ id: 'noon' });
+
+    const soft = act.major ? r.fail : r.minor;
+    if (act.lagnas && !act.lagnas.includes(lg.i)) r.fail.push({ id: 'lagna', i: lg.i });
+    else if (act.lagnas) r.good.push({ id: 'lagna', i: lg.i });
+    const mh = mod(M.i - lg.i, 12) + 1;
+    if (mh === 6 || mh === 8 || mh === 12) soft.push({ id: 'moonLagna', h: mh });
+    if ((lg.i % 4 === 3 && lg.e - t < 12 * MIN) || (lg.i % 4 === 0 && t - lg.s < 12 * MIN && lg.s > d.rise)) soft.push({ id: 'gandanta' });
+    const pk = (T.i + 1 + w + 1 + N.i + 1 + lg.i + 1) % 9;
+    if (pk === 1) r.fail.push({ id: 'panchaka', i: pk }); else if (act.panchaka.includes(pk)) soft.push({ id: 'panchaka', i: pk });
+
+    if (act.travel && opt && opt.dir != null) {
+      if (Rules.SHOOLA[w] === opt.dir && ![0, 7, 12, 16].includes(N.i)) r.fail.push({ id: 'shoola', dir: opt.dir });
+      if (opt.dir === 1 && N.i >= 22) r.fail.push({ id: 'south', i: N.i });
+    }
+    people.forEach((p, who) => {
+      const ta = tara(p.star, N.i);
+      ([0, 2, 4, 6].includes(ta) ? r.fail : r.good).push({ id: 'tara', i: ta, who });
+      const hs = rashisOf(p).map(x => mod(M.i - x, 12) + 1), waxing = T.i < 15;
+      const bad = hs.find(h => [4, 8, 12].includes(h)), mid = hs.find(h => [2, 5, 9].includes(h) && !waxing);
+      if (bad) r.fail.push({ id: 'chandra', h: bad, who }); else if (mid) r.minor.push({ id: 'chandra', h: mid, who }); else r.good.push({ id: 'chandra', h: hs[0], who });
+      if (rashisOf(p).some(x => mod(lg.i - x, 12) === 7)) soft.push({ id: 'lagna8', who });
+    });
+    r.grade = r.block.length ? 0 : r.fail.length ? 1 : r.minor.length > 1 ? 2 : r.minor.length ? 3 : 4;
+    r.lagna = lg.i;
+    return r;
+  }
+
+  /** Judged stretches covering [a,b] within one panchangam day; neighbours with the same verdict are merged. */
+  function stretches(d, act, people, opt, a, b) {
+    a = Math.max(a, d.rise); b = Math.min(b, d.next);
+    if (b - a < MIN) return [];
+    const L = lagnas(d.rise, d.next, d.city), cut = new Set([a, b]), add = t => { if (t > a && t < b) cut.add(t); };
+    for (const l of [d.tithi, d.nak, d.yoga, d.karana, d.rashi, d.avoid, L]) for (const x of l) { add(x.s); add(x.e); }
+    for (const x of d.tithi) { const u = (x.e - x.s) / 60; if (x.i % 15 === 5) add(x.s + 9 * u); if (x.i % 15 === 11) add(x.s + 10 * u); }
+    for (const x of d.yoga) if (x.i in PART_YOGA) add(x.s + PART_YOGA[x.i] * (x.e - x.s) / 60);
+    for (const x of L) { if (x.i % 4 === 3) add(x.e - 12 * MIN); if (x.i % 4 === 0) add(x.s + 12 * MIN); }
+    add(d.set); add((d.rise + d.set) / 2);
+    const c = [...cut].sort((x, y) => x - y), out = [];
+    for (let j = 0; j + 1 < c.length; j++) {
+      const v = judge((c[j] + c[j + 1]) / 2, d, L, act, people, opt), key = v.grade + JSON.stringify([v.block, v.fail, v.minor].map(z => z.map(q => q.id + (q.i ?? q.h ?? '') + (q.who ?? ''))));
+      const last = out[out.length - 1];
+      if (last && last.key === key) { last.e = c[j + 1]; if (!last.lagnas.includes(v.lagna)) last.lagnas.push(v.lagna); }
+      else out.push({ s: c[j], e: c[j + 1], key, lagnas: [v.lagna], d, ...v });
+    }
+    return out;
+  }
+
+  /** Judged stretches for a calendar date between opt.from and opt.to (minutes, from=null means sunrise). */
+  function plan(date, city, act, people, opt) {
+    const d = day(date, city); if (!d) return null;
+    const a = opt.from == null ? d.rise : zoned(date, opt.from, city.tz), b = zoned(date, opt.to, city.tz);
+    const prev = a < d.rise ? day(addDays(date, -1), city) : null;
+    return [...(prev ? stretches(prev, act, people, opt, a, Math.min(b, d.rise)) : []), ...stretches(d, act, people, opt, a, b)];
+  }
+  const inDay = x => +(x.s >= x.d.rise && x.s < x.d.set);
+  /** Usable windows, best first (daytime before night when otherwise equal). Whole minutes, never spilling into a bad period. */
+  function windows(list, after, minLen = 20) {
+    return list.filter(x => x.grade > 0).map(x => ({ ...x, s: Math.ceil(Math.max(x.s, after || 0) / MIN) * MIN, e: Math.floor(x.e / MIN) * MIN }))
+      .filter(x => x.e - x.s >= minLen * MIN)
+      .sort((x, y) => y.grade - x.grade || (x.grade === 1 ? x.fail.length - y.fail.length : 0) || x.minor.length - y.minor.length || inDay(y) - inDay(x) || (y.e - y.s) - (x.e - x.s));
+  }
+
+  // ---------- birth ----------
+  function birth(date, minutes, city) {
+    const lon = t => mod(moonLon(t) - ayan(t), 360);
+    const one = t => { const q = Math.floor(lon(t) / (NAK / 4)); return { star: q >> 2, pada: q & 3, rashi: Math.floor(q / 9) }; };
+    if (minutes == null) {
+      const a = zoned(date, 0, city.tz), b = zoned(date, 1440, city.tz);
+      return { options: spans('nak', a, b).map(x => ({ star: x.i, s: Math.max(x.s, a), e: Math.min(x.e, b) })) };
+    }
+    const t = zoned(date, minutes, city.tz), sp = spans('nak', t, t + 1)[0];
+    return { ...one(t), t, lagna: lagnaIdx(t, city), edge: Math.min(t - sp.s, sp.e - t) < 45 * MIN ? (t - sp.s < sp.e - t ? mod(sp.i - 1, 27) : (sp.i + 1) % 27) : null };
+  }
+
+  return { day, plan, windows, birth, zoned, dateIn, addDays, weekday, tara, rashisOf, lagnas, isVishti, moudhyam, at, parts, MIN, DAY };
+});

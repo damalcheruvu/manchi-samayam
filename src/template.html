@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manchi Samayam: Telugu panchangam</title>
+<meta name="description" content="Free Telugu panchangam and muhurtham finder. Good times for your activity, city and birth star. No login, no ads.">
+<meta name="theme-color" content="#f7b916">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f7b916'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23a51c28'/%3E%3C/svg%3E">
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top"><h1 data-t="name"></h1><button type="button" id="lang"></button></div>
+  <p data-t="sub"></p>
+  <div class="fields">
+    <label><span data-t="what"></span><select id="act"></select></label>
+    <div><div class="combo"><label><span data-t="where"></span><input id="city" role="combobox" aria-expanded="false" aria-controls="cities" aria-autocomplete="list" autocomplete="off" spellcheck="false"></label><ul id="cities" role="listbox" hidden></ul></div>
+      <button type="button" class="link" id="locate" data-t="locate"></button> <span id="locmsg" role="status"></span></div>
+    <div><span class="lbl" data-t="who" id="wl"></span><button type="button" class="pickstar" id="star" aria-labelledby="wl star"></button></div>
+    <label id="dirBox" hidden><span data-t="dir"></span><select id="dir"></select></label>
+  </div>
+</div></header>
+<main class="wrap">
+  <div id="tabs" role="tablist"><button type="button" role="tab" data-tab="today" data-t="today" aria-controls="out"></button><button type="button" role="tab" data-tab="day" data-t="pick" aria-controls="out"></button><button type="button" role="tab" data-tab="find" data-t="find" aria-controls="out"></button></div>
+  <div id="ctl"></div>
+  <div id="out" role="tabpanel"></div>
+</main>
+<footer id="how"><div class="wrap">
+  <h2 data-t="how"></h2>
+  <div class="how">
+    <p>Sun and moon positions are calculated on your device with the modern (Drik) method and the Lahiri ayanamsa. The day runs from sunrise to sunrise in your city, including daylight saving. The older Poorva Paddhati method can differ by a few hours, so a printed panchangam that follows it may not match.</p>
+    <p>A time is never suggested during Rahu Kalam, Yamagandam, Durmuhurtham, Varjyam, Bhadra, or Vyatipata and Vaidhriti yogams. After that it is graded:</p>
+    <ul><li><b>Excellent</b>: every rule checked here passes.</li><li><b>Good</b>: one lesser fault.</li><li><b>Acceptable</b>: two or more lesser faults.</li><li><b>Only if you must</b>: outside the bad periods, but a main rule fails.</li></ul>
+    <p><b>These rules have not yet been checked by a purohit.</b> Families and regions differ. Planet positions in the lagna chart and kartari are not checked. For gruhapravesam and other major ceremonies, confirm the time with your purohit.</p>
+    <p>No login, ads or tracking. Your city, stars, activity and language are remembered in this browser only. Birth details are never saved.</p>
+  </div>
+  <div class="how" hidden>
+    <p>సూర్య చంద్రుల స్థానాలను దృక్ పద్ధతిలో, లాహిరి అయనాంశతో మీ పరికరంలోనే లెక్కిస్తుంది. రోజు అంటే మీ ఊరి సూర్యోదయం నుండి మరుసటి సూర్యోదయం వరకు. పూర్వ పద్ధతి పంచాంగాలతో కొన్ని గంటల తేడా ఉండవచ్చు.</p>
+    <p>రాహు కాలం, యమగండం, దుర్ముహూర్తం, వర్జ్యం, భద్ర, వ్యతీపాత, వైధృతి యోగాలలో ఏ సమయాన్నీ సూచించదు. మిగిలిన సమయాలను ఇలా విభజిస్తుంది:</p>
+    <ul><li><b>చాలా మంచిది</b>: ఇక్కడ చూసే అన్ని నియమాలూ సరిపోయాయి.</li><li><b>మంచిది</b>: ఒక చిన్న దోషం ఉంది.</li><li><b>పరవాలేదు</b>: రెండు లేదా ఎక్కువ చిన్న దోషాలు ఉన్నాయి.</li><li><b>తప్పనిసరైతేనే</b>: చెడు సమయం కాదు, కానీ ఒక ముఖ్య నియమం సరిపోలేదు.</li></ul>
+    <p><b>ఈ నియమాలను ఇంకా పురోహితులు పరిశీలించలేదు.</b> కుటుంబాన్ని, ప్రాంతాన్ని బట్టి ఆచారాలు మారుతాయి. లగ్న కుండలిలో గ్రహ స్థితులు, కర్తరి చూడదు. గృహప్రవేశం వంటి ముఖ్య కార్యాలకు మీ పురోహితుని సంప్రదించండి.</p>
+    <p>లాగిన్, ప్రకటనలు, ట్రాకింగ్ లేవు. ఊరు, నక్షత్రాలు, పని, భాష ఈ బ్రౌజర్‌లో మాత్రమే గుర్తుంటాయి. పుట్టిన వివరాలు దాచదు.</p>
+  </div>
+  <div id="rules"></div>
+</div></footer>
+<dialog id="dlg" aria-labelledby="dt">
+  <h2 id="dt" data-t="dlg"></h2>
+  <div id="people"></div>
+  <details id="birth"><summary data-t="dontKnow"></summary>
+    <div class="fields"><label><span data-t="dob"></span><input type="date" id="bd" min="1900-01-01" max="2099-12-31"></label><label><span data-t="tob"></span><input type="time" id="bt"></label></div>
+    <label class="chk"><input type="checkbox" id="bu"><span data-t="noTime"></span></label>
+    <div class="combo"><label><span data-t="pob"></span><input id="bp" role="combobox" aria-expanded="false" aria-controls="bplaces" aria-autocomplete="list" autocomplete="off" spellcheck="false"></label><ul id="bplaces" role="listbox" hidden></ul></div>
+    <p class="msg" data-t="private"></p>
+    <button type="button" class="go" id="bcalc" data-t="calc"></button>
+    <div id="bres" aria-live="polite"></div>
+  </details>
+  <form method="dialog"><button class="go" data-t="done"></button></form>
+</dialog>
+<script>/*ASTRO*/</script>
+<script>/*CODE*/</script>
+</body>
+</html>
