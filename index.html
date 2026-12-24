@@ -128,7 +128,9 @@ fieldset{border:0;border-bottom:1px solid var(--line);margin:0;padding:.75rem 0;
 @media (min-width:860px){.stepper,.back{max-width:30rem}}
 
 .ask{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem 1.25rem;background:var(--tint);border-radius:8px;padding:.875rem 1.125rem}.ask p{margin:0;flex:1 1 14rem}.ask strong{display:block}
-.whom,.send{margin:0}
+.whom{margin:0}
+.wa{display:inline-grid;place-items:center;width:2.75rem;height:2.75rem;margin:-.625rem;flex:none}.wa svg{width:1.625rem;height:1.625rem;fill:#1a9f55}.wa:hover svg{fill:var(--ink)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:1rem}.head .wa{margin-right:-.5rem}
 </style>
 </head>
 <body>
@@ -1131,6 +1133,8 @@ const grade = g => `<b class="g g${g}">${t('g' + g)}</b>`;
 
 // Pieces used on more than one page: sharing, calendar files, city search, location
 const wins = [];
+/** WhatsApp button: the icon alone, with its meaning for screen readers and on hover. Icon from Simple Icons (CC0). */
+const waIcon = (text, label, id = '') => `<a class="wa"${id && ` id="${id}"`} href="${waLink(text)}" target="_blank" rel="noopener" aria-label="${label}" title="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a>`;
 const waLink = text => 'https://wa.me/?text=' + encodeURIComponent(text);
 /** Link to a day here. With GPS it carries the nearest listed city, never the exact place. */
 function siteLink(date, act) {
@@ -1140,7 +1144,7 @@ function siteLink(date, act) {
 function actions(x, date, id) {
   const i = wins.push({ x, id }) - 1;
   const text = `${actName(id)}: ${dayLong(date)}, ${range(x.s, x.e)} (${cityName(S.city)}). ${t('g' + x.grade)}. ${siteLink(date, id)}`.trim();
-  return `<p class="acts"><button type="button" class="link" data-ics="${i}">${t('cal')}</button><a href="${waLink(text)}" target="_blank" rel="noopener">${t('wa')}</a></p>`;
+  return `<p class="acts"><button type="button" class="link" data-ics="${i}">${t('cal')}</button>${waIcon(text, t('wa'))}</p>`;
 }
 const stamp = ms => new Date(ms).toISOString().replace(/[-:]|\.\d+/g, ''), icsText = s => s.replace(/([,;\\])/g, '\\$1');
 function download(events) {
@@ -1278,8 +1282,8 @@ async function showDay(date, id) {
   out.innerHTML = `${nav}${isToday && S.from === 'guess' ? `<p class="guess">${S.lang ? `మీ టైమ్ జోన్ బట్టి ${esc(cityShort(S.city))} చూపుతోంది.` : `Showing ${esc(cityShort(S.city))}, from your time zone.`} <button type="button" class="link" data-city-open>${t('notThere')}</button></p>` : ''}<p id="festNow" class="festnow" hidden></p>
     <div class="cols"><div class="stack">${id ? actCard(date, id, isToday) : ''}${isToday && !id ? nowHtml(around) : ''}
       <dl class="facts">${fact(t('tithiL'), tithiName(T.i), till(T, d.tithi, tithiName))}${fact(t('starL'), w(W.stars, N.i), till(N, d.nak, i => w(W.stars, i)))}${fact(t('riseL'), time(d.rise))}${fact(t('setL'), time(d.set))}</dl>
-      ${forWhom()}<section class="times"><div><h2 class="rule ok">${t(isToday ? 'goodLeft' : 'goodTimes')}</h2>${show.length ? `<ul class="wins">${show.map(x => `<li><span>${range(x.s, x.e)}</span> ${grade(x.grade)}</li>`).join('')}</ul>` : `<p class="msg">${t(isToday ? 'noneToday' : 'none')}</p>`}</div>
-      <div><h2 class="rule bad">${t('avoidT')}</h2><ul class="wins">${bad.map(a => `<li${isToday && a.e < now ? ' class="past"' : ''}><span>${rangeOn(a.s, a.e, date)}</span> <small>${a.names.join(', ')}</small></li>`).join('')}</ul></div></section>${strip(d, list, isToday)}<p class="send"><a class="go" id="send" href="${waLink(dayMessage(d, []))}" target="_blank" rel="noopener">${t(isToday ? 'sendToday' : 'sendDay')}</a></p></div>
+      ${forWhom()}<section class="times"><div><div class="rule head"><h2 class="ok">${t(isToday ? 'goodLeft' : 'goodTimes')}</h2>${waIcon(dayMessage(d, []), t(isToday ? 'sendToday' : 'sendDay'), 'send')}</div>${show.length ? `<ul class="wins">${show.map(x => `<li><span>${range(x.s, x.e)}</span> ${grade(x.grade)}</li>`).join('')}</ul>` : `<p class="msg">${t(isToday ? 'noneToday' : 'none')}</p>`}</div>
+      <div><h2 class="rule bad">${t('avoidT')}</h2><ul class="wins">${bad.map(a => `<li${isToday && a.e < now ? ' class="past"' : ''}><span>${rangeOn(a.s, a.e, date)}</span> <small>${a.names.join(', ')}</small></li>`).join('')}</ul></div></section>${strip(d, list, isToday)}</div>
     <div class="stack"><section class="plan"><h2>${t('planT')}</h2><div class="chips">${['apply', 'interview', 'job', 'vehicle', 'gruha', 'travel'].map(a => `<a href="#find/${a}">${actName(a)}</a>`).join('')}<a href="#find">${t('moreActs')}</a></div></section>
       ${personal(d)}<section id="soon"></section></div></div>
     <details class="full"><summary>${t('fullP')}</summary>${table([row(t('year'), w(W.years, d.masa.samvatsara)), row(t('month'), masaName(d.masa)), row(t('tithi'), limb(d, d.tithi, tithiName)), row(t('star'), limb(d, d.nak, i => w(W.stars, i))), row(t('yoga'), limb(d, d.yoga, i => w(W.yogas, i))), row(t('karana'), limb(d, d.karana, karName)), row(t('moon'), limb(d, d.rashi, i => w(W.rashis, i))),

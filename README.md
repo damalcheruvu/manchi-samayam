@@ -52,4 +52,4 @@ The engine has no page code in it, so it can later be used unchanged from a fram
 - "Use my location" takes the time zone from the device.
 
 ## Third-party work
-Astronomy Engine (MIT, Don Cross), city-timezones (MIT), Anek Telugu font (SIL OFL 1.1, licence in `vendor/`).
+Astronomy Engine (MIT, Don Cross), city-timezones (MIT), WhatsApp icon from Simple Icons (CC0), Anek Telugu font (SIL OFL 1.1, licence in `vendor/`).

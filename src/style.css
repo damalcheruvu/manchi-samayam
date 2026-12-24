@@ -118,4 +118,6 @@ fieldset{border:0;border-bottom:1px solid var(--line);margin:0;padding:.75rem 0;
 @media (min-width:860px){.stepper,.back{max-width:30rem}}
 
 .ask{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem 1.25rem;background:var(--tint);border-radius:8px;padding:.875rem 1.125rem}.ask p{margin:0;flex:1 1 14rem}.ask strong{display:block}
-.whom,.send{margin:0}
+.whom{margin:0}
+.wa{display:inline-grid;place-items:center;width:2.75rem;height:2.75rem;margin:-.625rem;flex:none}.wa svg{width:1.625rem;height:1.625rem;fill:#1a9f55}.wa:hover svg{fill:var(--ink)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:1rem}.head .wa{margin-right:-.5rem}
