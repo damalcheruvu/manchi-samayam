@@ -9,7 +9,7 @@ function strip(d, list, isToday) {
   const a = d.rise, b = Math.max(d.set, list.length ? list[list.length - 1].e : 0), pc = x => ((x - a) / (b - a) * 100).toFixed(2), now = Date.now();
   let ticks = '';
   for (let h = 0; h < 24; h += 3) { const x = E.zoned(d.date, h * 60, S.city.tz); if (x > a + (b - a) * .04 && x < b - (b - a) * .04) ticks += `<i style="left:${pc(x)}%">${time(x).replace(':00', '')}</i>`; }
-  return `<div class="strip" aria-hidden="true"><div class="bar">${list.filter(x => x.e > a).map(x => `<span class="s${x.grade}" style="left:${pc(Math.max(a, x.s))}%;width:${(pc(x.e) - pc(Math.max(a, x.s))).toFixed(2)}%"></span>`).join('')}${isToday && now > a && now < b ? `<span class="now" style="left:${pc(now)}%"></span>` : ''}</div>
+  return `<div class="strip" aria-hidden="true"><div class="bar">${joined(list).filter(x => x.e > a).map(x => `<span class="s${x.grade}" style="left:${pc(Math.max(a, x.s))}%;width:${(pc(x.e) - pc(Math.max(a, x.s))).toFixed(2)}%"></span>`).join('')}${isToday && now > a && now < b ? `<span class="now" style="left:${pc(now)}%"></span>` : ''}</div>
     <div class="ticks">${ticks}</div>${key([4, 3, 2, 1, 0].filter(g => list.some(x => x.grade === g)))}</div>`;
 }
 
@@ -48,14 +48,15 @@ async function showDay(date, id) {
   const G = actOf('other'), end = isToday && now > E.zoned(date, 20 * 60, S.city.tz) ? 1440 : DAY_END, list = E.plan(date, S.city, G, S.people, opt(null, end));
   const good = joined(list.map(x => ({ ...x, s: Math.max(x.s, isToday ? now : 0) })).filter(x => x.e - x.s >= MIN)).map(whole).filter(x => x.e - x.s >= 20 * MIN);
   const strong = good.filter(x => x.grade > 2), show = strong.length ? strong : good.filter(x => x.grade === 2), around = isToday ? E.plan(date, S.city, G, S.people, opt(0, 2160)) : [];
-  const bad = d.avoid.filter(a => a.id !== 'gulika').map(a => [a.id, a]).concat(d.karana.filter(k => E.isVishti(k.i)).map(k => ['bhadra', { s: Math.max(k.s, d.rise), e: Math.min(k.e, d.next) }])).filter(([, a]) => a.s < E.zoned(date, 1440, S.city.tz)).sort((a, b) => a[1].s - b[1].s);
+  const bad = d.avoid.filter(a => a.id !== 'gulika').map(a => [a.id, a]).concat(d.karana.filter(k => E.isVishti(k.i)).map(k => ['bhadra', { s: Math.max(k.s, d.rise), e: Math.min(k.e, d.next) }])).filter(([, a]) => a.s < E.zoned(date, 1440, S.city.tz)).sort((a, b) => a[1].s - b[1].s)
+    .reduce((o, [k, a]) => { const p = o[o.length - 1], n = W.avoid[k][S.lang]; if (p && a.s <= p.e) { p.e = Math.max(p.e, a.e); if (!p.names.includes(n)) p.names.push(n); } else o.push({ s: a.s, e: a.e, names: [n] }); return o; }, []);   // overlapping periods share one line
   const guli = d.avoid.find(a => a.id === 'gulika'), first = l => l[0], T = first(d.tithi), N = first(d.nak);
   const fact = (l, v, e) => `<div><dt>${l}</dt><dd>${v}${e ? `<small>${e}</small>` : ''}</dd></div>`, till = (x, l, nm) => x.e < d.next ? `${until(timeOn(x.e, date))}${l[1] ? `, ${t('then')} ${nm(l[1].i)}` : ''}` : t('allDayL');
   out.innerHTML = `${nav}${isToday && S.from === 'guess' ? `<p class="guess">${S.lang ? `మీ టైమ్ జోన్ బట్టి ${esc(cityShort(S.city))} చూపుతోంది.` : `Showing ${esc(cityShort(S.city))}, from your time zone.`} <button type="button" class="link" data-city-open>${t('notThere')}</button></p>` : ''}<p id="festNow" class="festnow" hidden></p>
     <div class="cols"><div class="stack">${id ? actCard(date, id, isToday) : ''}${isToday && !id ? nowHtml(around) : ''}
       <dl class="facts">${fact(t('tithiL'), tithiName(T.i), till(T, d.tithi, tithiName))}${fact(t('starL'), w(W.stars, N.i), till(N, d.nak, i => w(W.stars, i)))}${fact(t('riseL'), time(d.rise))}${fact(t('setL'), time(d.set))}</dl>
       <section class="times"><div><h2 class="rule ok">${t(isToday ? 'goodLeft' : 'goodTimes')}</h2>${show.length ? `<ul class="wins">${show.map(x => `<li><span>${range(x.s, x.e)}</span> ${grade(x.grade)}</li>`).join('')}</ul>` : `<p class="msg">${t(isToday ? 'noneToday' : 'none')}</p>`}</div>
-      <div><h2 class="rule bad">${t('avoidT')}</h2><ul class="wins">${bad.map(([k, a]) => `<li${isToday && a.e < now ? ' class="past"' : ''}><span>${rangeOn(a.s, a.e, date)}</span> <small>${W.avoid[k][S.lang]}</small></li>`).join('')}</ul></div></section>${strip(d, list, isToday)}</div>
+      <div><h2 class="rule bad">${t('avoidT')}</h2><ul class="wins">${bad.map(a => `<li${isToday && a.e < now ? ' class="past"' : ''}><span>${rangeOn(a.s, a.e, date)}</span> <small>${a.names.join(', ')}</small></li>`).join('')}</ul></div></section>${strip(d, list, isToday)}</div>
     <div class="stack"><section class="plan"><h2>${t('planT')}</h2><div class="chips">${['apply', 'interview', 'job', 'vehicle', 'gruha', 'travel'].map(a => `<a href="#find/${a}">${actName(a)}</a>`).join('')}<a href="#find">${t('moreActs')}</a></div></section>
       ${personal(d)}<section id="soon"></section></div></div>
     <details class="full"><summary>${t('fullP')}</summary>${table([row(t('year'), w(W.years, d.masa.samvatsara)), row(t('month'), masaName(d.masa)), row(t('tithi'), limb(d, d.tithi, tithiName)), row(t('star'), limb(d, d.nak, i => w(W.stars, i))), row(t('yoga'), limb(d, d.yoga, i => w(W.yogas, i))), row(t('karana'), limb(d, d.karana, karName)), row(t('moon'), limb(d, d.rashi, i => w(W.rashis, i))),
