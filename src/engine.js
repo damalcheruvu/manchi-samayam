@@ -1,9 +1,11 @@
-/* Telugu panchangam engine: Drik (modern) positions, Lahiri ayanamsa, amanta months.
+/* Telugu panchangam engine, amanta months. Two methods, chosen with setMethod():
+     drik   modern positions, Lahiri ayanamsa
+     surya  traditional Surya Siddhanta sun and moon (src/surya.js). Sunrise, lagna, the other planets and eclipses stay modern.
    Times are epoch milliseconds. Indexes are 0-based unless stated. */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('../vendor/astronomy.browser.min.js'), require('./rules.js'), require('./festivals.js'));
-  else root.Engine = factory(root.Astronomy, root.Rules, root.Festivals);
-})(typeof self !== 'undefined' ? self : this, function (A, Rules, Festivals) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('../vendor/astronomy.browser.min.js'), require('./rules.js'), require('./festivals.js'), require('./surya.js'));
+  else root.Engine = factory(root.Astronomy, root.Rules, root.Festivals, root.Surya);
+})(typeof self !== 'undefined' ? self : this, function (A, Rules, Festivals, Surya) {
   'use strict';
   const RAD = Math.PI / 180, MIN = 6e4, HR = 36e5, DAY = 864e5, NAK = 360 / 27;
   const mod = (x, n) => ((x % n) + n) % n;
@@ -18,12 +20,19 @@
   }
   const sunLon = t => A.SunPosition(new Date(t)).elon;
   const moonLon = t => A.EclipticGeoMoon(new Date(t)).lon;
+  // sidereal sun and moon by the method in use; everything that depends on it is cached per method
+  const METHODS = { drik: { sun: t => sunLon(t) - ayan(t), moon: t => moonLon(t) - ayan(t) }, surya: Surya };
+  let method = 'drik';
+  const setMethod = m => { method = m in METHODS ? m : 'drik'; }, getMethod = () => method;
+  /** Runs f with another method, then puts the current one back. */
+  const using = (m, f) => { const old = method; setMethod(m); try { return f(); } finally { method = old; } };
+  const sidSun = t => METHODS[method].sun(t), sidMoon = t => METHODS[method].moon(t);
   const KIND = {
-    tithi:  { step: 12,  n: 30, f: t => moonLon(t) - sunLon(t) },
-    karana: { step: 6,   n: 60, f: t => moonLon(t) - sunLon(t) },
-    nak:    { step: NAK, n: 27, f: t => moonLon(t) - ayan(t) },
-    yoga:   { step: NAK, n: 27, f: t => moonLon(t) + sunLon(t) - 2 * ayan(t) },
-    rashi:  { step: 30,  n: 12, f: t => moonLon(t) - ayan(t) }
+    tithi:  { step: 12,  n: 30, f: t => sidMoon(t) - sidSun(t) },
+    karana: { step: 6,   n: 60, f: t => sidMoon(t) - sidSun(t) },
+    nak:    { step: NAK, n: 27, f: sidMoon },
+    yoga:   { step: NAK, n: 27, f: t => sidMoon(t) + sidSun(t) },
+    rashi:  { step: 30,  n: 12, f: sidMoon }
   };
   const idx = (k, t) => Math.floor(mod(KIND[k].f(t), 360) / KIND[k].step) % KIND[k].n;
 
@@ -34,7 +43,7 @@
   }
   const BLOCK = 8 * DAY, cache = {};
   function crossings(k, b) {
-    const key = k + b;
+    const key = method + k + b;
     if (cache[key]) return cache[key];
     const out = [], g = t => idx(k, t), step = 3 * HR;
     let t = b * BLOCK, v = g(t);
@@ -90,7 +99,7 @@
   }
 
   // ---------- slow-moving facts ----------
-  const sunRashi = t => Math.floor(mod(sunLon(t) - ayan(t), 360) / 30);
+  const sunRashi = t => Math.floor(mod(sidSun(t), 360) / 30);
   function masa(t, date) {                                   // t: any moment in the month; date: its civil date
     const sp = spans('tithi', t - 32 * DAY, t + 32 * DAY).filter(x => x.i === 0);
     const start = sp.filter(x => x.s <= t).pop(), next = sp.find(x => x.s > t);
@@ -124,7 +133,7 @@
   const AMRT = [42, 48, 54, 52, 38, 35, 54, 44, 56, 54, 44, 42, 45, 44, 38, 38, 34, 38, 44, 48, 44, 34, 34, 42, 40, 48, 54];
   const days = new Map();
   function day(date, city) {
-    const key = date + city.lat + ',' + city.lon + city.tz;
+    const key = method + date + city.lat + ',' + city.lon + city.tz;
     if (days.has(key)) return days.get(key);
     if (days.size > 1500) days.clear();
     const obs = new A.Observer(city.lat, city.lon, 0), find = (dir, t, lim) => { const x = A.SearchRiseSet('Sun', obs, dir, new Date(t), lim); return x && +x.date; };
@@ -260,10 +269,10 @@
 
   // ---------- birth and jathakam ----------
   const BODIES = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'];
-  /** Sidereal longitudes: 0 Sun .. 6 Saturn, 7 Rahu, 8 Ketu (mean nodes). */
+  /** Sidereal longitudes (Sun and Moon by the method in use, the others always modern): 0 Sun .. 6 Saturn, 7 Rahu, 8 Ketu (mean nodes). */
   function planets(t) {
     const lon = (b, x) => b === 'Moon' ? moonLon(x) : b === 'Sun' ? sunLon(x) : geoLon(b, x);
-    const out = BODIES.map(b => ({ lon: mod(lon(b, t) - ayan(t), 360), retro: mod(lon(b, t + DAY / 4) - lon(b, t) + 180, 360) < 180 }));
+    const out = BODIES.map(b => ({ lon: mod(b === 'Moon' ? sidMoon(t) : b === 'Sun' ? sidSun(t) : lon(b, t) - ayan(t), 360), retro: mod(lon(b, t + DAY / 4) - lon(b, t) + 180, 360) < 180 }));
     const T = J(t) / 36525, rahu = mod(125.0445479 - 1934.1362891 * T + 0.0020754 * T * T - meanAyan(t), 360);
     out.push({ lon: rahu, retro: true }, { lon: mod(rahu + 180, 360), retro: true });
     return out;
@@ -301,10 +310,10 @@
       const a = zoned(date, 0, city.tz), b = zoned(date, 1440, city.tz);
       return { options: spans('nak', a, b).map(x => ({ star: x.i, s: Math.max(x.s, a), e: Math.min(x.e, b) })) };
     }
-    const t = zoned(date, minutes, city.tz), sp = spans('nak', t, t + 1)[0], pl = planets(t), lagna = lagnaLon(t, city), d = dayAt(t, city), T = spans('tithi', t, t + 1)[0];
+    const t = zoned(date, minutes, city.tz), sp = spans('nak', t, t + 1)[0], pl = planets(t), moon = pl[1].lon, lagna = lagnaLon(t, city), d = dayAt(t, city), T = spans('tithi', t, t + 1)[0];
     const L = lagnas(t - 15 * MIN, t + 15 * MIN, city);
     return {
-      ...starOf(pl[1].lon), t, planets: pl.map(p => ({ ...p, ...starOf(p.lon) })), lagna: { lon: lagna, ...starOf(lagna) }, dashas: dashas(pl[1].lon, t),
+      ...starOf(moon), t, planets: pl.map(p => ({ ...p, ...starOf(p.lon) })), lagna: { lon: lagna, ...starOf(lagna) }, dashas: dashas(moon, t),
       tithi: T.i, vara: d ? d.vara : null, masa: masa(t, date),
       edge: Math.min(t - sp.s, sp.e - t) < 45 * MIN ? (t - sp.s < sp.e - t ? mod(sp.i - 1, 27) : (sp.i + 1) % 27) : null,
       lagnaEdge: L.length > 1 ? L.map(x => x.i).find(i => i !== Math.floor(lagna / 30)) : null
@@ -380,5 +389,5 @@
     return n && x.s + (x.e - x.s) / 2 > POINT.mid(d) && x.e > n.rise + (n.set - n.rise) * .875 ? n.date : date;
   }
 
-  return { festivals, starNear, day, dayAt, plan, windows, birth, planets, dashas, starLord, starOf, tithiDay, spans, zoned, dateIn, addDays, weekday, tara, rashisOf, lagnas, isVishti, moudhyam, at, parts, MIN, DAY };
+  return { setMethod, getMethod, using, festivals, starNear, day, dayAt, plan, windows, birth, planets, dashas, starLord, starOf, tithiDay, spans, zoned, dateIn, addDays, weekday, tara, rashisOf, lagnas, isVishti, moudhyam, at, parts, MIN, DAY };
 });

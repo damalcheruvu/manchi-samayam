@@ -17,6 +17,7 @@ function load() {
   return {
     lang: v.lang === 1 ? 1 : 0, act: isAct(v.act) ? v.act : 'apply', city: saved ? v.city : guessCity(),
     from: saved ? (v.city.here ? 'gps' : v.from || 'chosen') : 'guess',      // how the city was set: gps, chosen or guess
+    method: v.method === 'drik' ? 'drik' : 'surya',                           // traditional unless the user picked modern
     asked: !!v.asked,                                                         // the browser has already asked for the location once
     people: (Array.isArray(v.people) ? v.people : []).filter(p => p && p.star >= 0 && p.star < 27).slice(0, 4).map(p => ({ star: p.star, pada: p.pada >= 0 && p.pada !== null ? p.pada : null, name: String(p.name || '').slice(0, 30) })),
     births: (Array.isArray(v.births) ? v.births : []).filter(okBirth)         // only ever filled when the user ticks "remember"
@@ -24,7 +25,7 @@ function load() {
 }
 const S = { ...load(), dir: null, find: null, guest: false, chart: null, how: null };
 /** Keeps settings in this browser. A city that came from a shared link is not kept. */
-function save() { if (S.guest) return; try { localStorage.setItem(KEY, JSON.stringify({ lang: S.lang, act: S.act, city: S.from === 'guess' ? null : S.city, from: S.from, asked: S.asked, people: S.people, births: S.births })); } catch (e) { } }
+function save() { if (S.guest) return; try { localStorage.setItem(KEY, JSON.stringify({ lang: S.lang, act: S.act, city: S.from === 'guess' ? null : S.city, from: S.from, method: S.method, asked: S.asked, people: S.people, births: S.births })); } catch (e) { } }
 
 const t = k => U[k][S.lang], w = (list, i) => list[i][S.lang], actName = id => W.acts[id][S.lang], fest = id => W.fest[id][S.lang];
 const today = () => E.dateIn(Date.now(), S.city.tz), pause = () => new Promise(r => setTimeout(r));

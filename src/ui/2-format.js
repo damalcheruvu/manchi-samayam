@@ -24,3 +24,6 @@ const icon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path 
 const dayNear = d => d === today() ? t('today') : d === E.addDays(today(), 1) ? t('tomorrow') : dayShort(d);
 const table = rows => `<table>${rows.filter(Boolean).join('')}</table>`;
 const until = x => S.lang ? `${x} ${t('until')}` : `${t('until')} ${x}`;
+const otherMethod = () => S.method === 'surya' ? 'drik' : 'surya';
+/** Which panchangam method is in use, with a switch to the other one. */
+const methodLine = () => `<p class="meth">${t('m_' + S.method)} <button type="button" class="link" data-method="${otherMethod()}">${t('to_' + otherMethod())}</button></p>`;

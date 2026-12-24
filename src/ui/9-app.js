@@ -7,7 +7,7 @@ function route() {
 /** A shared link can carry its own city; it applies to this visit without replacing the saved one. */
 function readShared() { const [a, o] = (route().q.get('at') || '').split(',').map(Number), c = a && CITIES.find(x => x.lat === a && x.lon === o); if (c && !(S.city.lat === a && S.city.lon === o)) { S.city = c; S.guest = true; } }
 function frame() {
-  const tab = TABS[route().view];
+  const tab = TABS[route().view]; E.setMethod(S.method);
   document.documentElement.lang = S.lang ? 'te' : 'en'; document.title = `${t('name')}: ${S.lang ? 'తెలుగు పంచాంగం' : 'Telugu panchangam'}`;
   document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); }); $('#lang').textContent = t('other'); $('#lang').lang = S.lang ? 'en' : 'te'; $('#nav').setAttribute('aria-label', t('nav'));
   $('#cityBtn').innerHTML = `${icon('pin')}<span>${esc(cityShort(S.city))}</span>`; $('#cityBtn').setAttribute('aria-label', `${t('where')} ${cityName(S.city)}`); $('#guest').hidden = !S.guest;
@@ -33,7 +33,7 @@ $('#lang').onclick = () => { S.lang = 1 - S.lang; if (S.guest) { const g = S.cit
 $('#cityBtn').onclick = openCity;
 $('#mine').onclick = () => { Object.assign(S, load(), { guest: false, find: null, lang: S.lang }); if (location.hash === '#today') render(); else location.hash = '#today'; };
 $('#out').addEventListener('change', e => { if (e.target.id === 'dd' && e.target.value) location.hash = '#day/' + e.target.value; });
-document.addEventListener('click', e => { const b = e.target.closest('[data-ics],[data-city-open]'); if (!b) return; if (b.dataset.ics) ics(+b.dataset.ics); else openCity(); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-ics],[data-city-open],[data-method]'); if (!b) return; if (b.dataset.method) { S.method = b.dataset.method; S.find = null; update(); } else if (b.dataset.ics) ics(+b.dataset.ics); else openCity(); });
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
 addEventListener('hashchange', () => { readShared(); if (TABS[route().view] !== 'star') S.chart = null; render(); scrollTo(0, 0); });
 // keep the main page current without disturbing someone who is reading an opened section
