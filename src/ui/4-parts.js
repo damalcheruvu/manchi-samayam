@@ -1,16 +1,18 @@
-// Pieces used on more than one page: sharing, city search, star picker
+// Pieces used on more than one page: sharing, calendar files, city search, location
 const wins = [];
-function actions(x, date) {
-  const i = wins.push({ x, date }) - 1, at = S.city.here ? '' : `&at=${S.city.lat},${S.city.lon}`;
-  const link = location.protocol.startsWith('http') ? ` ${location.href.split('#')[0]}#day/${date}?act=${S.act}${at}` : '';
-  const text = `${actName()}: ${dayLong(date)}, ${range(x.s, x.e)} (${cityName(S.city)}). ${t('g' + x.grade)}.${link}`;
+function actions(x, date, id) {
+  const i = wins.push({ x, id }) - 1, c = S.city.here ? S.city.near : S.city, at = c ? `&at=${c.lat},${c.lon}` : '';
+  const link = location.protocol.startsWith('http') ? ` ${location.href.split('#')[0]}#day/${date}?act=${id}${at}` : '';
+  const text = `${actName(id)}: ${dayLong(date)}, ${range(x.s, x.e)} (${cityName(S.city)}). ${t('g' + x.grade)}.${link}`;
   return `<p class="acts"><button type="button" class="link" data-ics="${i}">${t('cal')}</button><a href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">${t('wa')}</a></p>`;
 }
-function ics(i) {
-  const { x } = wins[i], st = ms => new Date(ms).toISOString().replace(/[-:]|\.\d+/g, ''), txt = s => s.replace(/([,;\\])/g, '\\$1');
-  const b = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Manchi Samayam//EN', 'BEGIN:VEVENT', 'UID:' + x.s + '-' + S.act + '@manchi-samayam', 'DTSTAMP:' + st(Date.now()), 'DTSTART:' + st(x.s), 'DTEND:' + st(x.e), 'SUMMARY:' + txt(actName()), 'LOCATION:' + txt(cityName(S.city)), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+const stamp = ms => new Date(ms).toISOString().replace(/[-:]|\.\d+/g, ''), icsText = s => s.replace(/([,;\\])/g, '\\$1');
+function download(events) {
+  const b = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Manchi Samayam//EN', ...events.flatMap(e => ['BEGIN:VEVENT', 'UID:' + e.uid + '@manchi-samayam', 'DTSTAMP:' + stamp(Date.now()), ...e.lines, 'SUMMARY:' + icsText(e.title), 'END:VEVENT']), 'END:VCALENDAR', ''].join('\r\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([b], { type: 'text/calendar' })); a.download = 'manchi-samayam.ics'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e3);
 }
+const ics = i => { const { x, id } = wins[i]; download([{ uid: x.s + '-' + id, title: actName(id), lines: ['DTSTART:' + stamp(x.s), 'DTEND:' + stamp(x.e), 'LOCATION:' + icsText(cityName(S.city))] }]); };
+const festIcs = list => download(list.map(f => ({ uid: f.date + '-' + f.id, title: fest(f.id), lines: ['DTSTART;VALUE=DATE:' + f.date.replace(/-/g, ''), 'DTEND;VALUE=DATE:' + E.addDays(f.date, 1).replace(/-/g, ''), 'TRANSP:TRANSPARENT'] })));
 
 /** Turns an input and a list into a city search. onPick gets the city; current() gives the city to show again on leaving. */
 function cityPicker(input, box, onPick, current) {
@@ -36,38 +38,30 @@ function cityPicker(input, box, onPick, current) {
 }
 const combo = (id, label) => `<div class="combo"><label>${label}<input id="${id}" role="combobox" aria-expanded="false" aria-controls="${id}-l" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="${t('cityHint')}"></label><ul id="${id}-l" role="listbox" hidden></ul></div>`;
 
-// ---- city dialog ----
+// ---- location and city dialog ----
+/** Asks the browser for the location and uses it, rounded to about 1 km. */
+function locate(onNo) {
+  if (!navigator.geolocation) return onNo && onNo();
+  navigator.geolocation.getCurrentPosition(p => {
+    const lat = +p.coords.latitude.toFixed(2), lon = +p.coords.longitude.toFixed(2), far = c => Math.hypot(c.lat - lat, (c.lon - lon) * Math.cos(lat * Math.PI / 180));
+    const near = CITIES.reduce((a, c) => far(c) < far(a) ? c : a), { name, region, cc } = near;
+    S.city = { here: 1, name: '', lat, lon, tz: deviceTz, near: far(near) < .6 ? { name, region, cc, lat: near.lat, lon: near.lon } : null };
+    S.from = 'gps'; S.asked = true; S.find = null; $('#cityDlg').close(); save(); frame(); if (TABS[route().view] !== 'star') render();
+  }, () => { S.asked = true; save(); if (onNo) onNo(); }, { timeout: 1e4, maximumAge: 6e5 });
+}
+/** First visit: ask for the location. Later visits: refresh it quietly, only if it is in use and already allowed. */
+async function autoLocate() {
+  if (S.guest || !isSecureContext) return;
+  if (S.from === 'guess' && !S.asked) return locate();
+  if (S.from !== 'gps' || !navigator.permissions) return;
+  try { if ((await navigator.permissions.query({ name: 'geolocation' })).state === 'granted') { const c = S.city; navigator.geolocation.getCurrentPosition(p => { if (S.city === c && Math.abs(p.coords.latitude - c.lat) + Math.abs(p.coords.longitude - c.lon) > .1) locate(); }, () => { }, { maximumAge: 6e5 }); } } catch (e) { }
+}
 function openCity() {
-  $('#cityBody').innerHTML = `<h2 id="cityT" tabindex="-1" autofocus>${t('cityDlg')}</h2>${combo('city', t('where'))}<button type="button" class="link" id="locate">${t('locate')}</button> <span id="locmsg" role="status"></span>
+  $('#cityBody').innerHTML = `<h2 id="cityT" tabindex="-1" autofocus>${t('cityDlg')}</h2><p class="acts"><button type="button" class="go" id="locate">${t('locate')}</button> <span id="locmsg" role="status"></span></p>${combo('city', t('orCity'))}
     <h3>${t('popular')}</h3><div class="chips">${POPULAR.map(([n, c]) => `<button type="button" data-city="${n}|${c}">${n}</button>`).join('')}</div><p class="msg">${t('cityWhy')}</p>`;
-  const set = c => { S.city = c; S.find = null; $('#cityDlg').close(); update(); };
+  const set = c => { S.city = c; S.from = 'chosen'; S.find = null; $('#cityDlg').close(); update(); };
   $('#city').value = cityName(S.city); cityPicker($('#city'), $('#city-l'), set, () => S.city);
   $('#cityBody').querySelectorAll('[data-city]').forEach(b => { b.onclick = () => { const { key, ...c } = byName(...b.dataset.city.split('|')); set(c); }; });
-  $('#locate').onclick = () => {
-    const no = () => { if ($('#locmsg')) $('#locmsg').textContent = t('noLoc'); };
-    if (!navigator.geolocation) return no();
-    navigator.geolocation.getCurrentPosition(p => set({ here: 1, name: '', lat: +p.coords.latitude.toFixed(2), lon: +p.coords.longitude.toFixed(2), tz: deviceTz }), no, { timeout: 1e4 });
-  };
+  $('#locate').onclick = () => { $('#locmsg').textContent = '…'; locate(() => { if ($('#locmsg')) $('#locmsg').textContent = t('noLoc'); }); };
   $('#cityDlg').showModal();
 }
-
-// ---- star dialog ----
-let blank = false;
-function drawPeople() {
-  const P = S.people.length && !blank ? S.people : [...S.people, { star: -1, pada: null, name: '' }];
-  $('#starBody').innerHTML = `<h2 id="starT" tabindex="-1" autofocus>${t('dlg')}</h2>` + P.map((p, i) => `<fieldset data-p="${i}"><legend>${t('person')} ${i + 1}</legend>
-    <label>${t('who')}<select data-f="star"><option value="-1">${t('choose')}</option>${W.stars.map((s, k) => `<option value="${k}"${p.star === k ? ' selected' : ''}>${s[S.lang]}</option>`).join('')}</select></label>
-    <label>${t('padam')}<select data-f="pada"><option value="">${t('unsure')}</option>${[0, 1, 2, 3].map(k => `<option value="${k}"${p.pada === k ? ' selected' : ''}>${k + 1}</option>`).join('')}</select></label>
-    ${p.star >= 0 ? `<label class="wide">${t('nameOpt')}<input data-f="name" maxlength="30" value="${esc(p.name || '')}" autocomplete="off"></label><button type="button" class="link" data-rem="${i}">${t('rem')}</button>` : ''}</fieldset>`).join('')
-    + `<p class="acts">${S.people.length && !blank && S.people.length < 4 ? `<button type="button" class="link" data-add>${t('addP')}</button>` : ''}<a href="#star" data-close>${t('findBirth')}</a></p>`;
-}
-function openStar() { blank = false; drawPeople(); $('#starDlg').showModal(); }
-$('#starBody').addEventListener('change', e => {
-  const box = e.target.closest('fieldset'), i = +box.dataset.p, v = f => { const x = box.querySelector(`[data-f=${f}]`); return x ? x.value : ''; };
-  if (+v('star') < 0) S.people.splice(i, 1); else S.people[i] = { star: +v('star'), pada: v('pada') === '' ? null : +v('pada'), name: v('name').trim() };
-  blank = false; const f = e.target.dataset.f; update(); drawPeople(); const again = $(`fieldset[data-p="${i}"] [data-f=${f}]`); if (again && f !== 'name') again.focus();
-});
-$('#starBody').addEventListener('click', e => {
-  const b = e.target.closest('[data-rem],[data-add]'); if (!b) return;
-  if (b.dataset.rem) { S.people.splice(+b.dataset.rem, 1); update(); drawPeople(); } else { blank = true; drawPeople(); $('#starBody fieldset:last-of-type select').focus(); }
-});

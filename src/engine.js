@@ -1,9 +1,9 @@
 /* Telugu panchangam engine: Drik (modern) positions, Lahiri ayanamsa, amanta months.
    Times are epoch milliseconds. Indexes are 0-based unless stated. */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('../vendor/astronomy.browser.min.js'), require('./rules.js'));
-  else root.Engine = factory(root.Astronomy, root.Rules);
-})(typeof self !== 'undefined' ? self : this, function (A, Rules) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('../vendor/astronomy.browser.min.js'), require('./rules.js'), require('./festivals.js'));
+  else root.Engine = factory(root.Astronomy, root.Rules, root.Festivals);
+})(typeof self !== 'undefined' ? self : this, function (A, Rules, Festivals) {
   'use strict';
   const RAD = Math.PI / 180, MIN = 6e4, HR = 36e5, DAY = 864e5, NAK = 360 / 27;
   const mod = (x, n) => ((x % n) + n) % n;
@@ -148,7 +148,7 @@
         amrita: wide.map(x => ghati(x, AMRT[x.i], 'amrita')).filter(inDay),
         abhijit: w === 3 ? null : { s: rise + 7 * m, e: rise + 8 * m },
         masa: masa(rise, date), moudhyam: moudhyam(rise),
-        dhanur: sunRashi(rise) === 8, sankranti: sunRashi(rise) !== sunRashi(next)
+        dhanur: sunRashi(rise) === 8, uttarayana: [9, 10, 11, 0, 1, 2].includes(sunRashi(rise)), sankranti: sunRashi(rise) !== sunRashi(next)
       };
     }
     days.set(key, d);
@@ -190,6 +190,7 @@
       if (d.moudhyam.guru) r.fail.push({ id: 'guru' });
       if (d.moudhyam.shukra) r.fail.push({ id: 'shukra' });
     }
+    if (act.uttarayana && !d.uttarayana) r.fail.push({ id: 'dakshina' });
     if (d.sankranti) r.fail.push({ id: 'sankranti' });
     const near = eclipses(new Date(t).getUTCFullYear()).some(e => Math.abs(e - t) < (act.major ? 3.5 : 0.75) * DAY);
     if (near) (act.major ? r.fail : r.minor).push({ id: 'eclipse' });
@@ -216,7 +217,8 @@
       if (bad) r.fail.push({ id: 'chandra', h: bad, who }); else if (mid) r.minor.push({ id: 'chandra', h: mid, who }); else r.good.push({ id: 'chandra', h: hs[0], who });
       if (rashisOf(p).some(x => mod(lg.i - x, 12) === 7)) soft.push({ id: 'lagna8', who });
     });
-    r.grade = r.block.length ? 0 : r.fail.length ? 1 : r.minor.length > 1 ? 2 : r.minor.length ? 3 : 4;
+    const faults = r.fail.length + r.minor.length;
+    r.grade = r.block.length ? 0 : act.light ? Math.max(1, 4 - faults) : r.fail.length ? 1 : r.minor.length > 1 ? 2 : r.minor.length ? 3 : 4;
     r.lagna = lg.i;
     return r;
   }
@@ -268,6 +270,14 @@
   }
   const starOf = lon => { const q = Math.floor(lon / (NAK / 4)); return { star: q >> 2, pada: q & 3, rashi: Math.floor(lon / 30), navamsa: Math.floor(lon / (10 / 3)) % 12 }; };
 
+  /** When a star (and padam, if given) last or next ran, nearest to moment t: {s, e}. */
+  function starNear(star, pada, t) {
+    const gap = x => t < x.s ? x.s - t : t > x.e ? t - x.e : 0, x = spans('nak', t - 28 * DAY, t + 28 * DAY).filter(q => q.i === star).sort((a, b) => gap(a) - gap(b))[0];
+    if (pada == null) return { s: x.s, e: x.e };
+    const f = z => Math.floor(mod(KIND.nak.f(z) - star * NAK, 360) / (NAK / 4)), edge = k => { let a = x.s + 2 * MIN, b = x.e - 2 * MIN; for (let i = 0; i < 14; i++) { const c = (a + b) / 2; if (f(c) < k) a = c; else b = c; } return b; };
+    return { s: pada === 0 ? x.s : edge(pada), e: pada === 3 ? x.e : edge(pada + 1) };
+  }
+
   // Vimshottari: Ketu, Shukra, Ravi, Chandra, Kuja, Rahu, Guru, Shani, Budha
   const DASHA_YEARS = [7, 20, 6, 10, 7, 18, 16, 19, 17], DASHA_PLANET = [8, 5, 0, 1, 2, 7, 4, 6, 3], YEAR = 365.25 * DAY;
   const starLord = star => DASHA_PLANET[star % 9];
@@ -313,5 +323,62 @@
     return null;
   }
 
-  return { day, dayAt, plan, windows, birth, planets, dashas, starLord, starOf, tithiDay, spans, zoned, dateIn, addDays, weekday, tara, rashisOf, lagnas, isVishti, moudhyam, at, parts, MIN, DAY };
+  // ---------- festivals and vratams ----------
+  const riseMoon = {};
+  function moonrise(d) {
+    const k = d.date + d.city.lat + ',' + d.city.lon; if (k in riseMoon) return riseMoon[k];
+    const x = A.SearchRiseSet('Moon', new A.Observer(d.city.lat, d.city.lon, 0), 1, new Date(d.set - 3 * HR), 1);
+    return riseMoon[k] = x ? +x.date : null;
+  }
+  const POINT = {
+    rise: d => d.rise, early: d => d.rise + (d.set - d.rise) / 5, noon: d => (d.rise + d.set) / 2, after: d => d.rise + (d.set - d.rise) * .7,
+    dusk: d => d.set + 10 * MIN, mid: d => (d.set + d.next) / 2, moon: moonrise, dawn: d => d.rise - 1.5 * HR
+  };
+  /** The day {date} on which tithi span x is observed under rule r. */
+  function observed(x, r, city) {
+    const c = []; let begins = null, dawn = null, most = 0, longest = null;
+    for (let dt = addDays(dateIn(x.s, city.tz), -1), end = dateIn(x.e, city.tz); dt <= end; dt = addDays(dt, 1)) {
+      const d = day(dt, city); if (!d) continue;
+      if (x.s >= d.rise && x.s < d.next) begins = dt;
+      if (!dawn && d.rise >= x.s && d.rise < x.e) dawn = dt;
+      if (r.at === 'evening') { const len = Math.min(x.e, d.set + (d.next - d.set) / 5) - Math.max(x.s, d.set); if (len > 0 && len >= most) { most = len; longest = dt; } continue; }
+      const p = POINT[r.at](d); if (p != null && p >= x.s && p < x.e) c.push(d);
+    }
+    const best = r.also ? c.filter(d => { const p = POINT[r.also](d); return p >= x.s && p < x.e; }) : [], l = best.length ? best : c;
+    return l.length ? l[r.last ? l.length - 1 : 0].date : longest || (r.at === 'early' ? begins : dawn) || begins;
+  }
+  /** Festivals and vratams [{id, date, yearly}] with from <= date <= to, in date order. */
+  function festivals(from, to, city) {
+    const out = [], t0 = zoned(from, 0, city.tz) - 3 * DAY, t1 = zoned(to, 1440, city.tz) + 9 * DAY, add = (id, date, yearly) => { if (date && date >= from && date <= to) out.push({ id, date, yearly }); };
+    for (const x of spans('tithi', t0, t1)) {
+      const yr = Festivals.YEARLY.filter(r => r.t === x.i), mo = Festivals.MONTHLY.filter(r => r.t === x.i), k = yr.length || x.i === 10 || x.i === 14 ? masa((x.s + x.e) / 2, dateIn(x.s, city.tz)) : null;
+      if (k && !k.adhika) {
+        for (const r of yr) if (r.m === k.i) add(r.id, observed(x, r, city), true);
+        if (x.i === 14 && k.i === 4) { let f = observed(x, { at: 'rise' }, city); while (f && weekday(f) !== 5) f = addDays(f, -1); add('varalakshmi', f, true); }
+        if (x.i === 14 && k.i === 11) { const h = holika(x, city); add('kama', h, true); if (h) add('holi', addDays(h, 1), true); }
+      }
+      for (const r of mo) {
+        let date = observed(x, r, city), id = r.id, yearly = false;
+        if (id === 'eka' && date) {                                // if Dwadashi misses the next sunrise, the fast moves a day earlier
+          const d = day(date, city), n = d && day(addDays(date, 1), city);
+          if (n && d.rise >= x.s && spans('tithi', n.rise, n.rise + 1)[0].i % 15 === 12) date = addDays(date, -1);
+        }
+        if (x.i === 10) { const d = date && day(date, city); if (d && d.dhanur) { id = 'mukkoti'; yearly = true; } else if (!k.adhika && k.i === 3) { id = 'toli'; yearly = true; } }
+        if (!(id === 'shi' && masa((x.s + x.e) / 2, dateIn(x.s, city.tz)).i === 10)) add(id, date, yearly);
+      }
+    }
+    for (let y = +from.slice(0, 4); y <= +to.slice(0, 4); y++) {   // the sun enters Makara; after sunset counts as the next day
+      let a = Date.UTC(y, 0, 10), b = Date.UTC(y, 0, 20); if (sunRashi(a) !== 8) continue;
+      const t = bisect(sunRashi, a, b, 24), dt = dateIn(t, city.tz), d = day(dt, city), s = d && t >= d.set ? addDays(dt, 1) : dt;
+      add('bhogi', addDays(s, -1), true); add('sankranti', s, true); add('kanuma', addDays(s, 1), true);
+    }
+    return out.sort((p, q) => p.date < q.date ? -1 : p.date > q.date ? 1 : q.yearly - p.yearly);
+  }
+  /** Kamadahanam: Pournami evening; the next evening if Bhadra fills the night and Pournami lasts through most of the next day. */
+  function holika(x, city) {
+    const date = observed(x, { at: 'dusk' }, city), d = date && day(date, city), n = d && day(addDays(date, 1), city);
+    return n && x.s + (x.e - x.s) / 2 > POINT.mid(d) && x.e > n.rise + (n.set - n.rise) * .875 ? n.date : date;
+  }
+
+  return { festivals, starNear, day, dayAt, plan, windows, birth, planets, dashas, starLord, starOf, tithiDay, spans, zoned, dateIn, addDays, weekday, tara, rashisOf, lagnas, isVishti, moudhyam, at, parts, MIN, DAY };
 });

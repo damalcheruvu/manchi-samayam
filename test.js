@@ -53,11 +53,20 @@ console.log('Planets: worst difference ' + worstArc.toFixed(2) + ' arcmin');
 // lagna changes, New Delhi 24 Dec 2026
 const del = { lat: 28.63576, lon: 77.22445, tz: 'Asia/Kolkata' }, L0 = E.lagnas(E.zoned('2026-12-24', 420, del.tz), E.zoned('2026-12-24', 1430, del.tz), del);
 ['08:43', '10:25', '11:53', '13:18', '14:53', '16:49', '19:03', '21:24', '23:41'].forEach((x, i) => { const [h, m] = x.split(':'); cmp('del 2026-12-24 lagna' + i, L0[i].e - 3e4, E.zoned('2026-12-24', +h * 60 + +m, del.tz)); });
+// festival and vratam dates published by Drik Panchang (Telugu calendar, read 24 Dec 2026)
+const FEST = require('./test-festivals.json'); let fn = 0;
+for (const [k, r] of Object.entries(FEST)) {
+  const [c, y] = k.split(' '), got = E.festivals(y + '-01-01', y + '-12-31', C[c === 'dal' ? 'dal' : c]);
+  for (const [id, list] of Object.entries(r)) for (const x of list.split(' ')) { fn++; if (!got.some(f => f.date === `${y}-${x}` && (f.id === id || (id === 'eka' && ['toli', 'mukkoti'].includes(f.id))))) { bad++; console.log('FESTIVAL', k, id, 'published', x, 'ours', got.filter(f => f.id === id).map(f => f.date.slice(5)).join(' ')); } }
+}
+console.log(fn + ' published festival and vratam dates compared');
 // every activity needs wording in both languages, and every text needs both versions
 const W = require('./src/words.js');
 for (const x of Rules.ACTIVITIES) if (!(W.acts[x.id] || []).every(Boolean) || (W.acts[x.id] || []).length !== 2) { bad++; console.log('NO WORDING for activity', x.id); }
 const keys = [...require('fs').readFileSync(__dirname + '/src/words.js', 'utf8').split('    ui: {')[1].matchAll(/(?:^|[\s,])(\w+): \[/g)].map(m => m[1]);
 keys.filter((k, i) => keys.indexOf(k) !== i).forEach(k => { bad++; console.log('SAME KEY TWICE in words.js:', k); });
+for (const id of [...new Set([...require('./src/festivals.js').YEARLY, ...require('./src/festivals.js').MONTHLY].map(f => f.id)), 'varalakshmi', 'kama', 'holi', 'bhogi', 'sankranti', 'kanuma', 'mukkoti', 'toli']) if ((W.fest[id] || []).filter(Boolean).length !== 2) { bad++; console.log('NO WORDING for festival', id); }
+for (const x of Rules.ACTIVITIES) if (!W.groups[x.group]) { bad++; console.log('NO GROUP', x.id); }
 for (const [k, v] of Object.entries(W.ui)) if (v.length !== 2 || !v[0] || !v[1]) { bad++; console.log('MISSING LANGUAGE', k); }
 // no suggested window may ever touch a blocked period
 let win = 0;
