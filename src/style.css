@@ -107,5 +107,10 @@ fieldset{border:0;border-bottom:1px solid var(--line);margin:0;padding:.75rem 0;
 }
 @media(min-width:58rem){.cols{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.cols:has(.grid){grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}}
 
-.meth{margin:.75rem 0;font-size:.9375rem}
+#basis{margin-top:2.5rem;padding-top:1.25rem;border-top:2px solid var(--line)}
+.methods{display:grid;gap:.75rem;margin:1rem 0}
+.methods button{display:grid;gap:.25rem;align-content:start;padding:.875rem 1rem;text-align:left;font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:.5rem;cursor:pointer}
+.methods button[aria-pressed=true]{border:2px solid var(--green);padding:calc(.875rem - 1px) calc(1rem - 1px)}
+.methods em{font-style:normal;font-weight:600;text-decoration:underline;margin-top:.25rem}.methods [aria-pressed=true] em{color:var(--green);text-decoration:none}
+@media (min-width:700px){.methods{grid-template-columns:1fr 1fr}}
 .other{margin:1rem 0;padding-top:.75rem;border-top:1px solid var(--line)}

@@ -12,10 +12,10 @@ function frame() {
   document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); }); $('#lang').textContent = t('other'); $('#lang').lang = S.lang ? 'en' : 'te'; $('#nav').setAttribute('aria-label', t('nav'));
   $('#cityBtn').innerHTML = `${icon('pin')}<span>${esc(cityShort(S.city))}</span>`; $('#cityBtn').setAttribute('aria-label', `${t('where')} ${cityName(S.city)}`); $('#guest').hidden = !S.guest;
   document.querySelectorAll('#nav a').forEach(a => { if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  document.querySelectorAll('.how').forEach((e, i) => { e.hidden = i !== S.lang; }); $('#rules').innerHTML = rulesHtml();
+  document.querySelectorAll('.how').forEach((e, i) => { e.hidden = i !== S.lang; }); $('#rules').innerHTML = rulesHtml(); $('#basis').innerHTML = basisHtml();
 }
 function render() {
-  frame(); const { view, arg, q } = route(), okDay = /^\d{4}-\d\d-\d\d$/.test(arg) && !isNaN(Date.parse(arg));
+  $('#out').style.minHeight = ''; frame(); const { view, arg, q } = route(), okDay = /^\d{4}-\d\d-\d\d$/.test(arg) && !isNaN(Date.parse(arg));
   if (view === 'find') showFind(arg); else if (view === 'calendar' || view === 'month') showMonth(/^\d{4}-(0[1-9]|1[0-2])$/.test(arg) ? arg : today().slice(0, 7));
   else if (view === 'year') showYear(/^(19|20|21)\d\d$/.test(arg) ? +arg : +today().slice(0, 4)); else if (view === 'star') showStar();
   else showDay(view === 'day' && okDay ? arg : today(), isAct(q.get('act')) ? q.get('act') : null);
@@ -29,11 +29,18 @@ function rulesHtml() {
     row(t('tithi'), (a.tithis || [...Array(30).keys()].filter(x => !Rules.BAD_TITHI.includes(x))).map(tithiName).join(', ')), a.months && row(t('month'), n(W.masas, [...a.months.best, ...a.months.ok])), a.lagnas && row(t('lagna'), n(W.rashis, a.lagnas))])}</details>`).join('');
 }
 
-$('#lang').onclick = () => { S.lang = 1 - S.lang; if (S.guest) { const g = S.city; S.city = load().city; S.guest = false; save(); S.city = g; S.guest = true; render(); } else update(); };
+/** Saves a language or method change, even while a shared link is showing another city. */
+const keep = () => { if (S.guest) { const g = S.city; S.city = load().city; S.guest = false; save(); S.city = g; S.guest = true; render(); } else update(); };
+/** Recalculates the page by the other method and keeps the reader where they are, at the bottom of the page. */
+function setMethod(m) {
+  if (m === S.method) return; const out = $('#out'), h = out.offsetHeight, y = $('#basis').getBoundingClientRect().top;
+  S.method = m; keep(); out.style.minHeight = h + 'px'; scrollBy(0, $('#basis').getBoundingClientRect().top - y); $(`#basis [data-method=${m}]`).focus({ preventScroll: true });
+}
+$('#lang').onclick = () => { S.lang = 1 - S.lang; keep(); };
 $('#cityBtn').onclick = openCity;
 $('#mine').onclick = () => { Object.assign(S, load(), { guest: false, find: null, lang: S.lang }); if (location.hash === '#today') render(); else location.hash = '#today'; };
 $('#out').addEventListener('change', e => { if (e.target.id === 'dd' && e.target.value) location.hash = '#day/' + e.target.value; });
-document.addEventListener('click', e => { const b = e.target.closest('[data-ics],[data-city-open],[data-method]'); if (!b) return; if (b.dataset.method) { S.method = b.dataset.method; S.find = null; update(); } else if (b.dataset.ics) ics(+b.dataset.ics); else openCity(); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-ics],[data-city-open],[data-method]'); if (!b) return; if (b.dataset.method) setMethod(b.dataset.method); else if (b.dataset.ics) ics(+b.dataset.ics); else openCity(); });
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
 addEventListener('hashchange', () => { readShared(); if (TABS[route().view] !== 'star') S.chart = null; render(); scrollTo(0, 0); });
 // keep the main page current without disturbing someone who is reading an opened section

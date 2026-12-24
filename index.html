@@ -117,7 +117,12 @@ fieldset{border:0;border-bottom:1px solid var(--line);margin:0;padding:.75rem 0;
 }
 @media(min-width:58rem){.cols{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.cols:has(.grid){grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}}
 
-.meth{margin:.75rem 0;font-size:.9375rem}
+#basis{margin-top:2.5rem;padding-top:1.25rem;border-top:2px solid var(--line)}
+.methods{display:grid;gap:.75rem;margin:1rem 0}
+.methods button{display:grid;gap:.25rem;align-content:start;padding:.875rem 1rem;text-align:left;font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:.5rem;cursor:pointer}
+.methods button[aria-pressed=true]{border:2px solid var(--green);padding:calc(.875rem - 1px) calc(1rem - 1px)}
+.methods em{font-style:normal;font-weight:600;text-decoration:underline;margin-top:.25rem}.methods [aria-pressed=true] em{color:var(--green);text-decoration:none}
+@media (min-width:700px){.methods{grid-template-columns:1fr 1fr}}
 .other{margin:1rem 0;padding-top:.75rem;border-top:1px solid var(--line)}
 </style>
 </head>
@@ -132,7 +137,7 @@ fieldset{border:0;border-bottom:1px solid var(--line);margin:0;padding:.75rem 0;
   <a href="#calendar" data-tab="calendar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.500h16M8.500 3v5M15.500 3v5"/></svg><span data-t="navCal"></span></a>
   <a href="#star" data-tab="star"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z"/></svg><span data-t="navStar"></span></a>
 </div></nav>
-<main class="wrap"><p id="guest" hidden><span data-t="shared"></span> <button type="button" class="link" id="mine" data-t="mine"></button></p><div id="out"></div></main>
+<main class="wrap"><p id="guest" hidden><span data-t="shared"></span> <button type="button" class="link" id="mine" data-t="mine"></button></p><div id="out"></div><section id="basis"></section></main>
 <footer id="how"><div class="wrap">
   <details><summary data-t="how"></summary>
   <div class="how">
@@ -962,13 +967,18 @@ const W = (() => {
       // frame
       name: ['Manchi Samayam', 'మంచి సమయం'], other: ['తెలుగు', 'English'], nav: ['Main', 'ప్రధాన'],
       sub: ['Telugu panchangam and good times for your city.', 'మీ ఊరి తెలుగు పంచాంగం, మంచి సమయాలు.'],
-      today: ['Today', 'ఈ రోజు'], tomorrow: ['Tomorrow', 'రేపు'], navFind: ['Good time', 'మంచి సమయం'], navCal: ['Festivals', 'పండుగలు'], navStar: ['My star', 'నా నక్షత్రం'], how: ['How this is worked out', 'ఇది ఎలా లెక్కిస్తుంది'],
+      today: ['Today', 'ఈ రోజు'], tomorrow: ['Tomorrow', 'రేపు'], navFind: ['Good time', 'మంచి సమయం'], navCal: ['Festivals', 'పండుగలు'], navStar: ['My star', 'నా నక్షత్రం'], how: ['Rules, sources and privacy', 'నియమాలు, ఆధారాలు, గోప్యత'],
       shared: ['Showing the city from the link you opened.', 'మీరు తెరిచిన లింక్‌లోని ఊరు చూపుతోంది.'], mine: ['Use my city', 'నా ఊరు చూపు'],
       // place
       where: ['Where?', 'ఎక్కడ?'], cityDlg: ['Where are you?', 'మీరు ఎక్కడ ఉన్నారు?'], locate: ['Use my location', 'నా ప్రదేశం వాడు'], orCity: ['Or type a city', 'లేదా ఊరి పేరు ఇవ్వండి'], here: ['My location', 'నా ప్రదేశం'], cityHint: ['Type a city', 'ఊరి పేరు (ఇంగ్లీషులో)'], popular: ['Popular places', 'ఎక్కువగా ఎంచుకునే ఊళ్లు'], cityWhy: ['Panchangam times follow the local sunrise, so they change from city to city.', 'పంచాంగం సమయాలు స్థానిక సూర్యోదయాన్ని బట్టి మారుతాయి.'],
       noCity: ['No match. Try the nearest larger town.', 'దొరకలేదు. దగ్గరి పెద్ద ఊరి పేరు ప్రయత్నించండి.'], noLoc: ['Your location is not available. Please choose a city.', 'మీ ప్రదేశం దొరకలేదు. ఊరిని ఎంచుకోండి.'], notThere: ['Change place', 'ఊరు మార్చు'], done: ['Close', 'మూసివేయి'],
       // panchangam method
-      m_surya: ['Traditional panchangam (Surya Siddhanta).', 'సంప్రదాయ పంచాంగం (సూర్య సిద్ధాంతం).'], m_drik: ['Modern panchangam (Drik).', 'దృక్ పంచాంగం.'], to_surya: ['Switch to traditional', 'సంప్రదాయ పంచాంగం చూపు'], to_drik: ['Switch to modern (Drik)', 'దృక్ పంచాంగం చూపు'],
+      basisT: ['How these times are calculated', 'ఈ సమయాలు ఎలా లెక్కించాం'], basisQ: ['Does your family or purohit follow the other method? Choose it here.', 'మీ ఇంట్లో లేదా పురోహితులు వేరే పద్ధతి పాటిస్తారా? ఇక్కడ ఎంచుకోండి.'],
+      now_surya: ['Everything above follows the traditional method, for your city.', 'పైన ఉన్నవన్నీ మీ ఊరికి సంప్రదాయ పద్ధతిలో లెక్కించినవి.'], now_drik: ['Everything above follows the modern method, for your city.', 'పైన ఉన్నవన్నీ మీ ఊరికి దృక్ పద్ధతిలో లెక్కించినవి.'],
+      name_surya: ['Traditional (Surya Siddhanta)', 'సంప్రదాయ (సూర్య సిద్ధాంతం)'], name_drik: ['Modern (Drik)', 'దృక్'],
+      about_surya: ['Uses the formulas of an ancient Indian text. Many printed Telugu panchangams and purohits follow it.', 'ప్రాచీన గ్రంథంలోని సూత్రాలతో లెక్క. చాలా ముద్రిత తెలుగు పంచాంగాలు, పురోహితులు దీన్ని పాటిస్తారు.'], about_drik: ['Uses where the Sun and Moon really are in the sky today. Many apps and some temples follow it.', 'ఆకాశంలో సూర్య చంద్రుల నిజ స్థానాలతో లెక్క. చాలా యాప్‌లు, కొన్ని ఆలయాలు దీన్ని పాటిస్తాయి.'],
+      inUse: ['✓ In use', '✓ ఇప్పుడు వాడుతున్నది'], switchTo: ['Switch to this', 'దీనికి మార్చు'], basisN: ['The two can differ by a few hours, and now and then by a day for a festival or by a birth star. Neither is a mistake.', 'రెండింటికీ కొన్ని గంటల తేడా ఉండవచ్చు. అప్పుడప్పుడు పండుగ రోజు, జన్మ నక్షత్రం కూడా మారవచ్చు. ఏదీ తప్పు కాదు.'],
+      by_surya: ['By the traditional method (Surya Siddhanta)', 'సంప్రదాయ పద్ధతి (సూర్య సిద్ధాంతం) ప్రకారం'], by_drik: ['By the modern method (Drik)', 'దృక్ పద్ధతి ప్రకారం'],
       gives_surya: ['The traditional method (Surya Siddhanta) gives', 'సంప్రదాయ పద్ధతి (సూర్య సిద్ధాంతం) ప్రకారం:'], gives_drik: ['The modern method (Drik) gives', 'దృక్ పద్ధతి ప్రకారం:'], bothSame: ['The traditional and modern methods both give this star and padam.', 'సంప్రదాయ, దృక్ పద్ధతులు రెండూ ఇదే నక్షత్రం, పాదం ఇస్తున్నాయి.'],
       bothWhy: ['The two methods place the Moon slightly differently. Use the one your family or purohit follows.', 'రెండు పద్ధతుల్లో చంద్రుని స్థానం కొద్దిగా వేరు. మీ ఇంట్లో లేదా పురోహితులు పాటించే పద్ధతి వాడండి.'], useO: ['Use this one instead', 'బదులుగా ఇది వాడు'],
       fits_surya: ['That matches the traditional method (Surya Siddhanta).', 'ఇది సంప్రదాయ పద్ధతితో (సూర్య సిద్ధాంతం) సరిపోతుంది.'], fits_drik: ['That matches the modern method (Drik).', 'ఇది దృక్ పద్ధతితో సరిపోతుంది.'],
@@ -1075,8 +1085,10 @@ const dayNear = d => d === today() ? t('today') : d === E.addDays(today(), 1) ? 
 const table = rows => `<table>${rows.filter(Boolean).join('')}</table>`;
 const until = x => S.lang ? `${x} ${t('until')}` : `${t('until')} ${x}`;
 const otherMethod = () => S.method === 'surya' ? 'drik' : 'surya';
-/** Which panchangam method is in use, with a switch to the other one. */
-const methodLine = () => `<p class="meth">${t('m_' + S.method)} <button type="button" class="link" data-method="${otherMethod()}">${t('to_' + otherMethod())}</button></p>`;
+/** The panel at the bottom of every page: what the times are based on, what each method means, and the choice between them. */
+const basisHtml = () => `<h2>${t('basisT')}</h2><p id="basisNow" role="status">${t('now_' + S.method)}</p><p>${t('basisQ')}</p>
+  <div class="methods" role="group" aria-label="${t('basisQ')}">${['surya', 'drik'].map(m => `<button type="button" data-method="${m}" aria-pressed="${m === S.method}"><strong>${t('name_' + m)}</strong><span>${t('about_' + m)}</span><em>${t(m === S.method ? 'inUse' : 'switchTo')}</em></button>`).join('')}</div>
+  <p class="msg">${t('basisN')}</p>`;
 
 // Why a time was graded as it was. English uses everyday words with the panchangam term in brackets.
 function reason(x) {
@@ -1235,7 +1247,7 @@ async function showDay(date, id) {
   const fact = (l, v, e) => `<div><dt>${l}</dt><dd>${v}${e ? `<small>${e}</small>` : ''}</dd></div>`, till = (x, l, nm) => x.e < d.next ? `${until(timeOn(x.e, date))}${l[1] ? `, ${t('then')} ${nm(l[1].i)}` : ''}` : t('allDayL');
   out.innerHTML = `${nav}${isToday && S.from === 'guess' ? `<p class="guess">${S.lang ? `మీ టైమ్ జోన్ బట్టి ${esc(cityShort(S.city))} చూపుతోంది.` : `Showing ${esc(cityShort(S.city))}, from your time zone.`} <button type="button" class="link" data-city-open>${t('notThere')}</button></p>` : ''}<p id="festNow" class="festnow" hidden></p>
     <div class="cols"><div class="stack">${id ? actCard(date, id, isToday) : ''}${isToday && !id ? nowHtml(around) : ''}
-      <dl class="facts">${fact(t('tithiL'), tithiName(T.i), till(T, d.tithi, tithiName))}${fact(t('starL'), w(W.stars, N.i), till(N, d.nak, i => w(W.stars, i)))}${fact(t('riseL'), time(d.rise))}${fact(t('setL'), time(d.set))}</dl>${methodLine()}
+      <dl class="facts">${fact(t('tithiL'), tithiName(T.i), till(T, d.tithi, tithiName))}${fact(t('starL'), w(W.stars, N.i), till(N, d.nak, i => w(W.stars, i)))}${fact(t('riseL'), time(d.rise))}${fact(t('setL'), time(d.set))}</dl>
       <section class="times"><div><h2 class="rule ok">${t(isToday ? 'goodLeft' : 'goodTimes')}</h2>${show.length ? `<ul class="wins">${show.map(x => `<li><span>${range(x.s, x.e)}</span> ${grade(x.grade)}</li>`).join('')}</ul>` : `<p class="msg">${t(isToday ? 'noneToday' : 'none')}</p>`}</div>
       <div><h2 class="rule bad">${t('avoidT')}</h2><ul class="wins">${bad.map(([k, a]) => `<li${isToday && a.e < now ? ' class="past"' : ''}><span>${rangeOn(a.s, a.e, date)}</span> <small>${W.avoid[k][S.lang]}</small></li>`).join('')}</ul></div></section>${strip(d, list, isToday)}</div>
     <div class="stack"><section class="plan"><h2>${t('planT')}</h2><div class="chips">${['apply', 'interview', 'job', 'vehicle', 'gruha', 'travel'].map(a => `<a href="#find/${a}">${actName(a)}</a>`).join('')}<a href="#find">${t('moreActs')}</a></div></section>
@@ -1313,12 +1325,12 @@ async function showMonth(ym) {
       return `<a href="#day/${x}" class="cell${f.length ? ' fest' : ''}${x === now ? ' is' : ''}"${x === now ? ' aria-current="date"' : ''} aria-label="${esc(label)}"><b>${+x.slice(8)}</b>${k ? `<i class="moon ${k.id}"></i>` : ''}<small>${f.length ? f.map(q => fest(q.id)).join(', ') : v.length ? fest(v[0].id) : d ? w(W.tithis, T === 29 ? 15 : T % 15) : ''}</small>${v.length && !f.length ? '<u></u>' : ''}</a>`; }).join('')}</div>
     <p class="key"><span><i class="kf"></i>${t('festK')}</span><span><i class="kv"></i>${t('vratK')}</span><span><i class="moon pou"></i>${fest('pou')}</span><span><i class="moon ama"></i>${fest('ama')}</span></p></section>
     <section><h2 class="rule">${t('festT')}</h2>${big.length ? listOf(big) : `<p class="msg">${t('noFest')}</p>`}<p class="acts"><a href="#year/${y}">${t('allYear')} ${y}</a></p><h2 class="rule gap">${t('vratT')}</h2>${listOf(small)}
-    ${stars ? `<details><summary>${t('starDays')}</summary>${stars}</details>` : ''}<p class="msg">${t('festNote')}</p>${methodLine()}</section></div>`;
+    ${stars ? `<details><summary>${t('starDays')}</summary>${stars}</details>` : ''}<p class="msg">${t('festNote')}</p></section></div>`;
   if (mine !== run) return;
 }
 async function showYear(y) {
   const mine = ++run, out = $('#out'), all = [];
-  out.innerHTML = `<div class="stepper"><a class="step" href="#year/${y - 1}" aria-label="${y - 1}">${icon('left')}</a><h1 class="when"><strong>${t('festOf')} ${y}</strong><span>${esc(cityShort(S.city))}</span></h1><a class="step" href="#year/${y + 1}" aria-label="${y + 1}">${icon('right')}</a></div><p class="acts"><button type="button" class="go" id="addAll" disabled>${t('addAll')}</button><a href="#calendar">${t('backCal')}</a></p><div id="yr" class="yr" aria-live="polite"></div><p class="msg">${t('festNote')}</p>${methodLine()}`;
+  out.innerHTML = `<div class="stepper"><a class="step" href="#year/${y - 1}" aria-label="${y - 1}">${icon('left')}</a><h1 class="when"><strong>${t('festOf')} ${y}</strong><span>${esc(cityShort(S.city))}</span></h1><a class="step" href="#year/${y + 1}" aria-label="${y + 1}">${icon('right')}</a></div><p class="acts"><button type="button" class="go" id="addAll" disabled>${t('addAll')}</button><a href="#calendar">${t('backCal')}</a></p><div id="yr" class="yr" aria-live="polite"></div><p class="msg">${t('festNote')}</p>`;
   for (let m = 1; m <= 12; m++) {
     await pause(); if (mine !== run) return;
     const a = `${y}-${String(m).padStart(2, '0')}-01`, l = E.festivals(a, E.addDays(a, new Date(Date.UTC(y, m, 0)).getUTCDate() - 1), S.city).filter(f => f.yearly); all.push(...l);
@@ -1341,8 +1353,8 @@ function chartHtml(q) {
   const o = E.using(otherMethod(), () => E.birth(q.date, q.min, q.city)), same = o.star === b.star && o.pada === b.pada;
   const both = same ? `<p class="msg">${t('bothSame')}</p>` : `<div class="other"><p>${t('gives_' + otherMethod())} <strong>${starPada(o.star, o.pada)}</strong>, ${w(W.rashis, o.rashi)} ${t('rashi').toLowerCase()}.</p><p class="msg">${t('bothWhy')}</p><p class="acts"><button type="button" class="link" data-use="${o.star},${o.pada}">${t('useO')}</button></p></div>`;
   const D = b.dashas, cur = D.find(x => now >= x.s && now < x.e), sub = cur && cur.sub.find(x => now >= x.s && now < x.e);
-  return `<div class="sum"><p>${q.name ? esc(q.name) + ', ' : ''}${dayLong(q.date)}, ${timeIn(b.t, q.city.tz)}, ${esc(cityName(q.city))}</p><h1 class="big">${w(W.stars, b.star)}</h1><p class="padam">${t('padam')} ${b.pada + 1}, ${w(W.rashis, b.rashi)} ${t('rashi').toLowerCase()}</p>
-    ${warn.map(x => `<p class="warn">${x}</p>`).join('')}<p class="acts">${used ? `<span class="ok">✓ ${t('using')}</span>` : `<button type="button" class="go" data-use="${b.star},${b.pada}">${t('useIt')}</button>`}<button type="button" class="link" data-edit>${t('editB')}</button></p>${both}${methodLine()}</div>
+  return `<div class="sum"><p>${q.name ? esc(q.name) + ', ' : ''}${dayLong(q.date)}, ${timeIn(b.t, q.city.tz)}, ${esc(cityName(q.city))}</p><h1 class="big">${w(W.stars, b.star)}</h1><p class="padam">${t('padam')} ${b.pada + 1}, ${w(W.rashis, b.rashi)} ${t('rashi').toLowerCase()}</p><p class="msg">${t('by_' + S.method)}</p>
+    ${warn.map(x => `<p class="warn">${x}</p>`).join('')}<p class="acts">${used ? `<span class="ok">✓ ${t('using')}</span>` : `<button type="button" class="go" data-use="${b.star},${b.pada}">${t('useIt')}</button>`}<button type="button" class="link" data-edit>${t('editB')}</button></p>${both}</div>
     ${table([row(t('letters'), L.map((x, i) => i === b.pada ? `<strong class="pick">${x}</strong>` : x).join(', ')), row(t('tithiB'), tithiName(b.tithi) + ', ' + masaName(b.masa)), nb && row(t('nextB'), `<a href="#day/${nb}">${dayLong(nb)}</a> <small>(${esc(cityShort(S.city))})</small>`)])}
     <details class="full" id="told"${q.told ? ' open' : ''}><summary>${t('toldT')}</summary><p class="lead">${t('toldP')}</p><div class="form in"><label>${t('star')}<select id="ts">${opts([['', t('choose')], ...W.stars.map((x, i) => [i, x[S.lang]])])}</select></label><label>${t('padam')}<select id="tp">${opts([['', t('unsure')], ...[0, 1, 2, 3].map(i => [i, i + 1])])}</select></label></div><div id="tr" aria-live="polite"></div></details>
     <details class="full"><summary>${t('fullC')}</summary><div class="cols"><section><h2 class="rule">${t('born')}</h2>${table([row(t('lagna'), w(W.rashis, b.lagna.rashi) + (b.lagnaEdge != null ? ` <small>${S.lang ? `${W.rashis[b.lagnaEdge][1]} లగ్నానికి 15 నిమిషాల లోపు` : `within 15 minutes of ${W.rashis[b.lagnaEdge][0]}`}</small>` : '')), row(t('lord'), w(W.planets, E.starLord(b.star))), row(t('deity'), w(W.deities, b.star)), b.vara != null && row(t('vara'), w(W.varas, b.vara)), row(t('year'), w(W.years, b.masa.samvatsara))])}</section>
@@ -1425,10 +1437,10 @@ function frame() {
   document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); }); $('#lang').textContent = t('other'); $('#lang').lang = S.lang ? 'en' : 'te'; $('#nav').setAttribute('aria-label', t('nav'));
   $('#cityBtn').innerHTML = `${icon('pin')}<span>${esc(cityShort(S.city))}</span>`; $('#cityBtn').setAttribute('aria-label', `${t('where')} ${cityName(S.city)}`); $('#guest').hidden = !S.guest;
   document.querySelectorAll('#nav a').forEach(a => { if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  document.querySelectorAll('.how').forEach((e, i) => { e.hidden = i !== S.lang; }); $('#rules').innerHTML = rulesHtml();
+  document.querySelectorAll('.how').forEach((e, i) => { e.hidden = i !== S.lang; }); $('#rules').innerHTML = rulesHtml(); $('#basis').innerHTML = basisHtml();
 }
 function render() {
-  frame(); const { view, arg, q } = route(), okDay = /^\d{4}-\d\d-\d\d$/.test(arg) && !isNaN(Date.parse(arg));
+  $('#out').style.minHeight = ''; frame(); const { view, arg, q } = route(), okDay = /^\d{4}-\d\d-\d\d$/.test(arg) && !isNaN(Date.parse(arg));
   if (view === 'find') showFind(arg); else if (view === 'calendar' || view === 'month') showMonth(/^\d{4}-(0[1-9]|1[0-2])$/.test(arg) ? arg : today().slice(0, 7));
   else if (view === 'year') showYear(/^(19|20|21)\d\d$/.test(arg) ? +arg : +today().slice(0, 4)); else if (view === 'star') showStar();
   else showDay(view === 'day' && okDay ? arg : today(), isAct(q.get('act')) ? q.get('act') : null);
@@ -1442,11 +1454,18 @@ function rulesHtml() {
     row(t('tithi'), (a.tithis || [...Array(30).keys()].filter(x => !Rules.BAD_TITHI.includes(x))).map(tithiName).join(', ')), a.months && row(t('month'), n(W.masas, [...a.months.best, ...a.months.ok])), a.lagnas && row(t('lagna'), n(W.rashis, a.lagnas))])}</details>`).join('');
 }
 
-$('#lang').onclick = () => { S.lang = 1 - S.lang; if (S.guest) { const g = S.city; S.city = load().city; S.guest = false; save(); S.city = g; S.guest = true; render(); } else update(); };
+/** Saves a language or method change, even while a shared link is showing another city. */
+const keep = () => { if (S.guest) { const g = S.city; S.city = load().city; S.guest = false; save(); S.city = g; S.guest = true; render(); } else update(); };
+/** Recalculates the page by the other method and keeps the reader where they are, at the bottom of the page. */
+function setMethod(m) {
+  if (m === S.method) return; const out = $('#out'), h = out.offsetHeight, y = $('#basis').getBoundingClientRect().top;
+  S.method = m; keep(); out.style.minHeight = h + 'px'; scrollBy(0, $('#basis').getBoundingClientRect().top - y); $(`#basis [data-method=${m}]`).focus({ preventScroll: true });
+}
+$('#lang').onclick = () => { S.lang = 1 - S.lang; keep(); };
 $('#cityBtn').onclick = openCity;
 $('#mine').onclick = () => { Object.assign(S, load(), { guest: false, find: null, lang: S.lang }); if (location.hash === '#today') render(); else location.hash = '#today'; };
 $('#out').addEventListener('change', e => { if (e.target.id === 'dd' && e.target.value) location.hash = '#day/' + e.target.value; });
-document.addEventListener('click', e => { const b = e.target.closest('[data-ics],[data-city-open],[data-method]'); if (!b) return; if (b.dataset.method) { S.method = b.dataset.method; S.find = null; update(); } else if (b.dataset.ics) ics(+b.dataset.ics); else openCity(); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-ics],[data-city-open],[data-method]'); if (!b) return; if (b.dataset.method) setMethod(b.dataset.method); else if (b.dataset.ics) ics(+b.dataset.ics); else openCity(); });
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
 addEventListener('hashchange', () => { readShared(); if (TABS[route().view] !== 'star') S.chart = null; render(); scrollTo(0, 0); });
 // keep the main page current without disturbing someone who is reading an opened section

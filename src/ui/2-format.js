@@ -25,5 +25,7 @@ const dayNear = d => d === today() ? t('today') : d === E.addDays(today(), 1) ? 
 const table = rows => `<table>${rows.filter(Boolean).join('')}</table>`;
 const until = x => S.lang ? `${x} ${t('until')}` : `${t('until')} ${x}`;
 const otherMethod = () => S.method === 'surya' ? 'drik' : 'surya';
-/** Which panchangam method is in use, with a switch to the other one. */
-const methodLine = () => `<p class="meth">${t('m_' + S.method)} <button type="button" class="link" data-method="${otherMethod()}">${t('to_' + otherMethod())}</button></p>`;
+/** The panel at the bottom of every page: what the times are based on, what each method means, and the choice between them. */
+const basisHtml = () => `<h2>${t('basisT')}</h2><p id="basisNow" role="status">${t('now_' + S.method)}</p><p>${t('basisQ')}</p>
+  <div class="methods" role="group" aria-label="${t('basisQ')}">${['surya', 'drik'].map(m => `<button type="button" data-method="${m}" aria-pressed="${m === S.method}"><strong>${t('name_' + m)}</strong><span>${t('about_' + m)}</span><em>${t(m === S.method ? 'inUse' : 'switchTo')}</em></button>`).join('')}</div>
+  <p class="msg">${t('basisN')}</p>`;

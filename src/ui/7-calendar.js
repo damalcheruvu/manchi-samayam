@@ -13,12 +13,12 @@ async function showMonth(ym) {
       return `<a href="#day/${x}" class="cell${f.length ? ' fest' : ''}${x === now ? ' is' : ''}"${x === now ? ' aria-current="date"' : ''} aria-label="${esc(label)}"><b>${+x.slice(8)}</b>${k ? `<i class="moon ${k.id}"></i>` : ''}<small>${f.length ? f.map(q => fest(q.id)).join(', ') : v.length ? fest(v[0].id) : d ? w(W.tithis, T === 29 ? 15 : T % 15) : ''}</small>${v.length && !f.length ? '<u></u>' : ''}</a>`; }).join('')}</div>
     <p class="key"><span><i class="kf"></i>${t('festK')}</span><span><i class="kv"></i>${t('vratK')}</span><span><i class="moon pou"></i>${fest('pou')}</span><span><i class="moon ama"></i>${fest('ama')}</span></p></section>
     <section><h2 class="rule">${t('festT')}</h2>${big.length ? listOf(big) : `<p class="msg">${t('noFest')}</p>`}<p class="acts"><a href="#year/${y}">${t('allYear')} ${y}</a></p><h2 class="rule gap">${t('vratT')}</h2>${listOf(small)}
-    ${stars ? `<details><summary>${t('starDays')}</summary>${stars}</details>` : ''}<p class="msg">${t('festNote')}</p>${methodLine()}</section></div>`;
+    ${stars ? `<details><summary>${t('starDays')}</summary>${stars}</details>` : ''}<p class="msg">${t('festNote')}</p></section></div>`;
   if (mine !== run) return;
 }
 async function showYear(y) {
   const mine = ++run, out = $('#out'), all = [];
-  out.innerHTML = `<div class="stepper"><a class="step" href="#year/${y - 1}" aria-label="${y - 1}">${icon('left')}</a><h1 class="when"><strong>${t('festOf')} ${y}</strong><span>${esc(cityShort(S.city))}</span></h1><a class="step" href="#year/${y + 1}" aria-label="${y + 1}">${icon('right')}</a></div><p class="acts"><button type="button" class="go" id="addAll" disabled>${t('addAll')}</button><a href="#calendar">${t('backCal')}</a></p><div id="yr" class="yr" aria-live="polite"></div><p class="msg">${t('festNote')}</p>${methodLine()}`;
+  out.innerHTML = `<div class="stepper"><a class="step" href="#year/${y - 1}" aria-label="${y - 1}">${icon('left')}</a><h1 class="when"><strong>${t('festOf')} ${y}</strong><span>${esc(cityShort(S.city))}</span></h1><a class="step" href="#year/${y + 1}" aria-label="${y + 1}">${icon('right')}</a></div><p class="acts"><button type="button" class="go" id="addAll" disabled>${t('addAll')}</button><a href="#calendar">${t('backCal')}</a></p><div id="yr" class="yr" aria-live="polite"></div><p class="msg">${t('festNote')}</p>`;
   for (let m = 1; m <= 12; m++) {
     await pause(); if (mine !== run) return;
     const a = `${y}-${String(m).padStart(2, '0')}-01`, l = E.festivals(a, E.addDays(a, new Date(Date.UTC(y, m, 0)).getUTCDate() - 1), S.city).filter(f => f.yearly); all.push(...l);
