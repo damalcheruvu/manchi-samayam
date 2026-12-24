@@ -1,4 +1,4 @@
-/* All wording, English then Telugu. */
+/* All wording of the Telugu edition, English then Telugu. */
 const W = (() => {
   const z = (en, te) => en.split(',').map((e, i) => [e.trim(), te.split(',')[i].trim()]);
   return {
@@ -34,6 +34,31 @@ const W = (() => {
     planets: z('Ravi (Sun),Chandra (Moon),Kuja (Mars),Budha (Mercury),Guru (Jupiter),Shukra (Venus),Shani (Saturn),Rahu,Ketu', 'రవి,చంద్రుడు,కుజుడు,బుధుడు,గురువు,శుక్రుడు,శని,రాహువు,కేతువు'),
     short: z('Su,Mo,Ma,Me,Ju,Ve,Sa,Ra,Ke,La', 'ర,చం,కు,బు,గు,శు,శ,రా,కే,ల'),
     deities: z('Ashwini Devatas,Yama,Agni,Brahma,Chandra,Rudra,Aditi,Brihaspati,Sarpas (Nagas),Pitru Devatas,Bhaga,Aryama,Savita (Surya),Tvashta (Vishvakarma),Vayu,Indra and Agni,Mitra,Indra,Nirruti,Apah (the waters),Vishve Devas,Vishnu,Ashta Vasus,Varuna,Ajaikapada,Ahirbudhnya,Pusha', 'అశ్వినీ దేవతలు,యముడు,అగ్ని,బ్రహ్మ,చంద్రుడు,రుద్రుడు,అదితి,బృహస్పతి,సర్పాలు,పితృ దేవతలు,భగుడు,అర్యముడు,సవిత (సూర్యుడు),త్వష్ట (విశ్వకర్మ),వాయువు,ఇంద్రాగ్నులు,మిత్రుడు,ఇంద్రుడు,నిరృతి,జలం,విశ్వేదేవులు,విష్ణువు,అష్ట వసువులు,వరుణుడు,అజైకపాదుడు,అహిర్బుధ్న్యుడు,పూషుడు'),
+    // sentences with something filled in: [English, Telugu]
+    say: {
+      from: c => [`Showing ${c}, from your time zone.`, `మీ టైమ్ జోన్ బట్టి ${c} చూపుతోంది.`], house: n => [`House ${n}`, `${n}వ ఇంట`], nightOnly: () => ['night only', 'రాత్రి మాత్రమే'],
+      // reasons for a grade
+      tithiOk: s => [`Good lunar day (${s})`, `${s} అనుకూల తిథి`], tithiNo: s => [`Not a good lunar day for this (${s})`, `${s} ఈ పనికి పనికిరాదు`],
+      starOk: s => [`The day's star, ${s}, suits this`, `${s} నక్షత్రం ఈ పనికి అనుకూలం`], starNo: s => [`The day's star, ${s}, does not suit this`, `${s} నక్షత్రం ఈ పనికి అనుకూలం కాదు`],
+      varaOk: s => [`${s} is a good day for this`, `${s} అనుకూల వారం`], varaNo: s => [`${s} is not usually chosen for this`, `${s} ఈ పనికి సాధారణంగా ఎంచుకోరు`],
+      masaOk: s => [`${s} is one of the best months for this`, `${s} ఉత్తమ మాసం`], masaNo: s => [`Not done in the month of ${s}`, `${s} మాసం ఈ పనికి పనికిరాదు`], masaMid: s => [`${s} is an average month for this`, `${s} మధ్యమ మాసం`],
+      adhika: () => ['Not done in an extra month (Adhika masam)', 'అధిక మాసం'], dhanur: () => ['Not done in Dhanurmasam', 'ధనుర్మాసం'], dakshina: () => ['This is done between mid January and mid July (Uttarayanam)', 'ఇది ఉత్తరాయణంలో చేయాలి'],
+      guru: () => ['Jupiter is hidden by the sun (Guru moudhyam)', 'గురు మౌఢ్యం'], shukra: () => ['Venus is hidden by the sun (Shukra moudhyam)', 'శుక్ర మౌఢ్యం'], sankranti: () => ['The sun changes sign on this day (Sankramanam)', 'సంక్రమణ దినం'],
+      eclipse: () => ['An eclipse falls close to this (it may not be visible here)', 'గ్రహణం దగ్గరలో ఉంది (ఇక్కడ కనిపించకపోవచ్చు)'], noon: () => ['This should be done before noon', 'ఇది మధ్యాహ్నం లోపు చేయాలి'],
+      lagnaOk: s => [`Good rising sign (${s} lagna)`, `${s} లగ్నం అనుకూలం`], lagnaNo: s => [`The rising sign does not suit this (${s} lagna)`, `${s} లగ్నం అనుకూలం కాదు`], moonLagna: h => [`The Moon is weakly placed (house ${h} from the lagna)`, `లగ్నం నుండి చంద్రుడు ${h}వ స్థానంలో`],
+      gandanta: () => ['The rising sign is just changing (lagna sandhi)', 'లగ్న గండాంతం'], panchaka: s => [`A small clash between the day, star and rising sign (${s} panchakam)`, `${s} పంచకం`],
+      shoola: d => [`Travel ${d.toLowerCase()} is avoided on this weekday (Shoola)`, `ఈ రోజు ${d} దిశకు శూల`], south: s => [`Travel south is avoided under ${s}`, `${s} నక్షత్రంలో దక్షిణ ప్రయాణం వద్దు`],
+      taraOk: (n, s) => [`Good match with ${n}'s star (${s} tara)`, `${n}: ${s} తార, తారాబలం ఉంది`], taraNo: (n, s) => [`Not a good match with ${n}'s star (${s} tara)`, `${n}: ${s} తార, తారాబలం లేదు`],
+      chandraOk: (n, h) => [`The Moon is well placed for ${n} (house ${h})`, `${n}: చంద్రుడు ${h}వ ఇంట, చంద్రబలం ఉంది`], chandraNo: (n, h) => [`The Moon is not well placed for ${n} (house ${h})`, `${n}: చంద్రుడు ${h}వ ఇంట, చంద్రబలం తక్కువ`],
+      lagna8: n => [`The rising sign is 8th from ${n}'s sign`, `${n}: జన్మ రాశి నుండి అష్టమ లగ్నం`], yogaPart: s => [`The opening part of ${s} yogam`, `${s} యోగం మొదటి భాగం`], yoga: s => [`${s} yogam`, `${s} యోగం`],
+      // birth star
+      edge: s => [`This birth is within 45 minutes of a star change. If the time is slightly off, the star could be ${s}.`, `పుట్టిన సమయం నక్షత్రం మారే సమయానికి దగ్గర. కొద్ది తేడా ఉంటే ${s} కావచ్చు.`], lagnaEdge: s => [`within 15 minutes of ${s}`, `${s} లగ్నానికి 15 నిమిషాల లోపు`],
+      ran: (n, a, b) => [`${n} ran from ${a} to ${b}.`, `${n}: ${a} నుండి ${b} వరకు ఉంది.`], after: l => [`That is ${l} after the birth time you entered.`, `ఇచ్చిన సమయానికి ${l} తర్వాత.`], before: l => [`That is ${l} before the birth time you entered.`, `ఇచ్చిన సమయానికి ${l} ముందు.`],
+      match: () => ['That matches this calculation.', 'ఇది మా లెక్కతో సరిపోతుంది.'], padamOnly: p => [`The star agrees. Only the padam differs: the calculation gives padam ${p}.`, `నక్షత్రం సరిపోతుంది, పాదం మాత్రమే వేరు: లెక్క ప్రకారం ${p}వ పాదం.`],
+      byRashi: (n, r, p, r2) => [`${n} is ${r} rashi and padam ${p} is ${r2} rashi, so the rashi you were told settles which is right.`, `${n} ${r} రాశి, ${p}వ పాదం ${r2} రాశి. మీకు చెప్పిన రాశి ఏదో చూస్తే సరైన పాదం తెలుస్తుంది.`],
+      otherDay: d => [`At the same clock time on ${d} it was exactly this star. Check whether the date of birth is right.`, `${d} న ఇదే సమయానికి ఈ నక్షత్రమే ఉంది. పుట్టిన తేదీ సరిచూసుకోండి.`], ampm: () => ['It fits if morning and evening were swapped. Check AM and PM.', 'ఉదయం, సాయంత్రం మారితే ఈ నక్షత్రం వస్తుంది. సమయం సరిచూసుకోండి.'],
+      small: () => ['A gap this small can come from a different panchangam, or from the birth time being slightly off.', 'వేరే పంచాంగంతో చూస్తే, లేదా సమయం కొద్దిగా తేడా ఉంటే ఇలా రావచ్చు.'], big: () => ['That gap is too big to come from the method. Check the date, the time, or the star you were told.', 'పద్ధతుల తేడా వల్ల ఇంత తేడా రాదు. తేదీ, సమయం, లేదా చెప్పిన నక్షత్రం సరిచూసుకోండి.']
+    },
     ui: {
       // frame
       name: ['Manchi Samayam', 'మంచి సమయం'], other: ['తెలుగు', 'English'], nav: ['Main', 'ప్రధాన'],

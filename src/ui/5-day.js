@@ -51,7 +51,7 @@ function personal(d) {
       const m = (cut[j] + cut[j + 1]) / 2, ta = E.tara(p.star, E.at(d.nak, m).i), h = E.rashisOf(p).map(r => (E.at(d.rashi, m).i - r + 12) % 12 + 1), badT = [0, 2, 4, 6].includes(ta), badM = h.find(z => [4, 8, 12].includes(z));
       const g = badT && badM ? 'no' : badT || badM ? 'weak' : 'yes', l = seg[seg.length - 1]; if (l && l.g === g) l.e = cut[j + 1]; else seg.push({ g, e: cut[j + 1] });
     }
-    const tara = limb(d, d.nak.map(x => ({ ...x, i: E.tara(p.star, x.i) })), k => `${w(W.taras, k)}: ${t([0, 2, 4, 6].includes(k) ? 'low' : 'ok')}`), moon = limb(d, d.rashi.map(x => ({ ...x, i: E.rashisOf(p).map(r => (x.i - r + 12) % 12 + 1) })), hs => { const b = hs.find(z => [4, 8, 12].includes(z)); return `${S.lang ? `${b || hs[0]}వ ఇంట` : `House ${b || hs[0]}`}: ${t(b ? 'low' : 'ok')}`; });
+    const tara = limb(d, d.nak.map(x => ({ ...x, i: E.tara(p.star, x.i) })), k => `${w(W.taras, k)}: ${t([0, 2, 4, 6].includes(k) ? 'low' : 'ok')}`), moon = limb(d, d.rashi.map(x => ({ ...x, i: E.rashisOf(p).map(r => (x.i - r + 12) % 12 + 1) })), hs => { const b = hs.find(z => [4, 8, 12].includes(z)); return `${say('house', b || hs[0])}: ${t(b ? 'low' : 'ok')}`; });
     return `<h3>${esc(personName(i))}</h3><p>${seg.map((x, j) => `<b class="p${x.g}">${t('p' + x.g)}</b>${j < seg.length - 1 ? ` ${until(timeOn(x.e, d.date))}` : ''}`).join(`, ${t('then')} `)}</p><details><summary>${t('why')}</summary>${table([row(t('tara'), tara), row(t('chandra'), moon)])}</details>`;
   }).join('')}</section>`;
 }
@@ -71,7 +71,7 @@ async function showDay(date, id) {
   const show = goodOf(list, isToday ? now : 0), bad = badOf(d), around = isToday ? E.plan(date, S.city, G, S.people, opt(0, 2160)) : [];
   const guli = d.avoid.find(a => a.id === 'gulika'), first = l => l[0], T = first(d.tithi), N = first(d.nak);
   const fact = (l, v, e) => `<div><dt>${l}</dt><dd>${v}${e ? `<small>${e}</small>` : ''}</dd></div>`, till = (x, l, nm) => x.e < d.next ? `${until(timeOn(x.e, date))}${l[1] ? `, ${t('then')} ${nm(l[1].i)}` : ''}` : t('allDayL');
-  out.innerHTML = `${nav}${isToday && S.from === 'guess' ? `<p class="guess">${S.lang ? `మీ టైమ్ జోన్ బట్టి ${esc(cityShort(S.city))} చూపుతోంది.` : `Showing ${esc(cityShort(S.city))}, from your time zone.`} <button type="button" class="link" data-city-open>${t('notThere')}</button></p>` : ''}<p id="festNow" class="festnow" hidden></p>
+  out.innerHTML = `${nav}${isToday && S.from === 'guess' ? `<p class="guess">${say('from', esc(cityShort(S.city)))} <button type="button" class="link" data-city-open>${t('notThere')}</button></p>` : ''}<p id="festNow" class="festnow" hidden></p>
     <div class="cols"><div class="stack">${id ? actCard(date, id, isToday) : ''}${isToday && !id ? nowHtml(around) : ''}
       <dl class="facts">${fact(t('tithiL'), tithiName(T.i), till(T, d.tithi, tithiName))}${fact(t('starL'), w(W.stars, N.i), till(N, d.nak, i => w(W.stars, i)))}${fact(t('riseL'), time(d.rise))}${fact(t('setL'), time(d.set))}</dl>
       ${forWhom()}<section class="times"><div><div class="rule head"><h2 class="ok">${t(isToday ? 'goodLeft' : 'goodTimes')}</h2>${waIcon(dayMessage(d, []), t(isToday ? 'sendToday' : 'sendDay'), 'send')}</div>${show.length ? `<ul class="wins">${show.map(x => `<li><span>${range(x.s, x.e)}</span> ${grade(x.grade)}</li>`).join('')}</ul>` : `<p class="msg">${t(isToday ? 'noneToday' : 'none')}</p>`}</div>
@@ -81,7 +81,7 @@ async function showDay(date, id) {
     <details class="full"><summary>${t('fullP')}</summary>${table([row(t('year'), w(W.years, d.masa.samvatsara)), row(t('month'), masaName(d.masa)), row(t('tithi'), limb(d, d.tithi, tithiName)), row(t('star'), limb(d, d.nak, i => w(W.stars, i))), row(t('yoga'), limb(d, d.yoga, i => w(W.yogas, i))), row(t('karana'), limb(d, d.karana, karName)), row(t('moon'), limb(d, d.rashi, i => w(W.rashis, i))),
       d.amrita.length && row(t('amrita'), d.amrita.map(a => rangeOn(a.s, a.e, date)).join('<br>')), d.abhijit && row(t('abhijit'), range(d.abhijit.s, d.abhijit.e)), row(W.avoid.gulika[S.lang], range(guli.s, guli.e))])}</details>`;
   await pause(); if (mine !== run) return;
-  const F = E.festivals(date, E.addDays(date, 45), S.city), here = F.filter(f => f.date === date), next = F.filter(f => f.date > date);
+  const F = festivals(date, E.addDays(date, 45), S.city), here = F.filter(f => f.date === date), next = F.filter(f => f.date > date);
   $('#send').href = waLink(dayMessage(d, here));
   if (here.length) { $('#festNow').innerHTML = here.map(f => `<strong>${fest(f.id)}</strong>`).join(', '); $('#festNow').hidden = false; }
   const up = [...next.filter(f => f.yearly).slice(0, 3), ...next.filter(f => !f.yearly).slice(0, 3)].sort((a, b) => a.date < b.date ? -1 : 1);

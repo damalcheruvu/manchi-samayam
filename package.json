@@ -1,7 +1,7 @@
 {
   "name": "manchi-samayam",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
-  "description": "Telugu panchangam and muhurtham finder",
-  "scripts": { "build": "node build.js", "test": "node test.js && node test-traditional.js" }
+  "description": "Telugu and Kannada panchanga and muhurta finder",
+  "scripts": { "build": "node build.js", "test": "node test.js && node test-traditional.js && node test-kannada.js" }
 }

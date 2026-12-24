@@ -15,8 +15,8 @@ function actions(x, date, id) {
 }
 const stamp = ms => new Date(ms).toISOString().replace(/[-:]|\.\d+/g, ''), icsText = s => s.replace(/([,;\\])/g, '\\$1');
 function download(events) {
-  const b = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Manchi Samayam//EN', ...events.flatMap(e => ['BEGIN:VEVENT', 'UID:' + e.uid + '@manchi-samayam', 'DTSTAMP:' + stamp(Date.now()), ...e.lines, 'SUMMARY:' + icsText(e.title), 'END:VEVENT']), 'END:VCALENDAR', ''].join('\r\n');
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([b], { type: 'text/calendar' })); a.download = 'manchi-samayam.ics'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e3);
+  const b = ['BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//${U.name[0]}//EN`, ...events.flatMap(e => ['BEGIN:VEVENT', 'UID:' + e.uid + '@' + Site.key, 'DTSTAMP:' + stamp(Date.now()), ...e.lines, 'SUMMARY:' + icsText(e.title), 'END:VEVENT']), 'END:VCALENDAR', ''].join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([b], { type: 'text/calendar' })); a.download = Site.key + '.ics'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e3);
 }
 const ics = i => { const { x, id } = wins[i]; download([{ uid: x.s + '-' + id, title: actName(id), lines: ['DTSTART:' + stamp(x.s), 'DTEND:' + stamp(x.e), 'LOCATION:' + icsText(cityName(S.city))] }]); };
 const festIcs = list => download(list.map(f => ({ uid: f.date + '-' + f.id, title: fest(f.id), lines: ['DTSTART;VALUE=DATE:' + f.date.replace(/-/g, ''), 'DTEND;VALUE=DATE:' + E.addDays(f.date, 1).replace(/-/g, ''), 'TRANSP:TRANSPARENT'] })));
@@ -27,13 +27,13 @@ function cityPicker(input, box, onPick, current) {
   const close = () => { box.hidden = true; input.setAttribute('aria-expanded', 'false'); cur = -1; };
   const draw = () => {
     const q = plain(input.value.trim()).split(',')[0];
-    for (const c of CITIES) c.key = c.key || plain(c.name);
-    hits = q ? [...CITIES.filter(c => c.key.startsWith(q)), ...CITIES.filter(c => !c.key.startsWith(q) && c.key.includes(q))].slice(0, 6) : [];
+    for (const c of CITIES) if (!c.key) { c.key = plain(c.name); c.also = c.cc === 'IN' && CITY_ALSO[c.name] || ''; }
+    hits = q ? [...CITIES.filter(c => c.key.startsWith(q) || c.also.startsWith(q)), ...CITIES.filter(c => !c.key.startsWith(q) && !c.also.startsWith(q) && c.key.includes(q))].slice(0, 6) : [];
     box.innerHTML = hits.length ? hits.map((c, i) => `<li role="option" id="${box.id}${i}" data-i="${i}" aria-selected="${i === cur}">${esc(cityName(c))}</li>`).join('') : `<li class="none">${t('noCity')}</li>`;
     box.hidden = !q; input.setAttribute('aria-expanded', String(!!q));
     if (cur >= 0) input.setAttribute('aria-activedescendant', box.id + cur); else input.removeAttribute('aria-activedescendant');
   };
-  const pick = i => { if (hits[i]) { const { key, ...c } = hits[i]; close(); onPick(c); } };
+  const pick = i => { if (hits[i]) { const { key, also, ...c } = hits[i]; close(); onPick(c); } };
   input.addEventListener('focus', () => input.select());
   input.addEventListener('input', () => { cur = -1; draw(); });
   input.addEventListener('keydown', e => {
@@ -68,7 +68,7 @@ function openCity() {
     <h3>${t('popular')}</h3><div class="chips">${POPULAR.map(([n, c]) => `<button type="button" data-city="${n}|${c}">${n}</button>`).join('')}</div><p class="msg">${t('cityWhy')}</p>`;
   const set = c => { S.city = c; S.from = 'chosen'; S.find = null; $('#cityDlg').close(); update(); };
   $('#city').value = cityName(S.city); cityPicker($('#city'), $('#city-l'), set, () => S.city);
-  $('#cityBody').querySelectorAll('[data-city]').forEach(b => { b.onclick = () => { const { key, ...c } = byName(...b.dataset.city.split('|')); set(c); }; });
+  $('#cityBody').querySelectorAll('[data-city]').forEach(b => { b.onclick = () => { const { key, also, ...c } = byName(...b.dataset.city.split('|')); set(c); }; });
   $('#locate').onclick = () => { $('#locmsg').textContent = '…'; locate(() => { if ($('#locmsg')) $('#locmsg').textContent = t('noLoc'); }); };
   $('#cityDlg').showModal();
 }

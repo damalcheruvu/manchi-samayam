@@ -357,13 +357,16 @@
     return l.length ? l[r.last ? l.length - 1 : 0].date : longest || (r.at === 'early' ? begins : dawn) || begins;
   }
   /** Festivals and vratams [{id, date, yearly}] with from <= date <= to, in date order. */
+  /** Region whose festival customs apply: 'telugu' or 'kannada'. */
+  let custom = {};
+  const setRegion = r => { custom = r === 'kannada' ? Festivals.KANNADA : {}; };
   function festivals(from, to, city) {
     const out = [], t0 = zoned(from, 0, city.tz) - 3 * DAY, t1 = zoned(to, 1440, city.tz) + 9 * DAY, add = (id, date, yearly) => { if (date && date >= from && date <= to) out.push({ id, date, yearly }); };
     for (const x of spans('tithi', t0, t1)) {
       const yr = Festivals.YEARLY.filter(r => r.t === x.i), mo = Festivals.MONTHLY.filter(r => r.t === x.i), k = yr.length || x.i === 10 || x.i === 14 ? masa((x.s + x.e) / 2, dateIn(x.s, city.tz)) : null;
       if (k && !k.adhika) {
-        for (const r of yr) if (r.m === k.i) add(r.id, observed(x, r, city), true);
-        if (x.i === 14 && k.i === 4) { let f = observed(x, { at: 'rise' }, city); while (f && weekday(f) !== 5) f = addDays(f, -1); add('varalakshmi', f, true); }
+        for (const r of yr) if (r.m === k.i) add(r.id, observed(x, { ...r, ...custom[r.id] }, city), true);
+        if (x.i === 14 && k.i === 4) { let f = observed(x, { at: 'rise' }, city); if (f && custom.varalakshmi) f = addDays(f, -1); while (f && weekday(f) !== 5) f = addDays(f, -1); add('varalakshmi', f, true); }
         if (x.i === 14 && k.i === 11) { const h = holika(x, city); add('kama', h, true); if (h) add('holi', addDays(h, 1), true); }
       }
       for (const r of mo) {
@@ -389,5 +392,5 @@
     return n && x.s + (x.e - x.s) / 2 > POINT.mid(d) && x.e > n.rise + (n.set - n.rise) * .875 ? n.date : date;
   }
 
-  return { setMethod, getMethod, using, festivals, starNear, day, dayAt, plan, windows, birth, planets, dashas, starLord, starOf, tithiDay, spans, zoned, dateIn, addDays, weekday, tara, rashisOf, lagnas, isVishti, moudhyam, at, parts, MIN, DAY };
+  return { setRegion, setMethod, getMethod, using, festivals, starNear, day, dayAt, plan, windows, birth, planets, dashas, starLord, starOf, tithiDay, spans, zoned, dateIn, addDays, weekday, tara, rashisOf, lagnas, isVishti, moudhyam, at, parts, MIN, DAY };
 });

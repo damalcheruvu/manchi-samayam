@@ -2,7 +2,7 @@
 const listOf = l => `<ul class="fests">${l.map(f => `<li><a href="#day/${f.date}">${dayShort(f.date)}</a><strong>${fest(f.id)}</strong></li>`).join('')}</ul>`;
 async function showMonth(ym) {
   const mine = ++run, out = $('#out'), first = ym + '-01', [y, m] = ym.split('-').map(Number), n = new Date(Date.UTC(y, m, 0)).getUTCDate(), now = today();
-  const shift = k => new Date(Date.UTC(y, m - 1 + k, 1)).toISOString().slice(0, 7), lastD = E.addDays(first, n - 1), F = E.festivals(first, lastD, S.city), big = F.filter(f => f.yearly), small = F.filter(f => !f.yearly);
+  const shift = k => new Date(Date.UTC(y, m - 1 + k, 1)).toISOString().slice(0, 7), lastD = E.addDays(first, n - 1), F = festivals(first, lastD, S.city), big = F.filter(f => f.yearly), small = F.filter(f => !f.yearly);
   const days = Array.from({ length: n }, (_, i) => { const x = E.addDays(first, i); return { x, d: E.day(x, S.city), f: big.filter(q => q.date === x), v: small.filter(q => q.date === x) }; });
   const masas = [...new Set(days.filter(q => q.d).map(q => masaName(q.d.masa)))].join(', '), a = E.zoned(first, 0, S.city.tz), b = E.zoned(E.addDays(first, n), 0, S.city.tz), inM = x => x.e > a && x.s < b;
   const li = (l, s) => `<li><strong>${l}</strong><span>${whenLong(s.s, s.e)}</span></li>`;
@@ -21,7 +21,7 @@ async function showYear(y) {
   out.innerHTML = `<div class="stepper"><a class="step" href="#year/${y - 1}" aria-label="${y - 1}">${icon('left')}</a><h1 class="when"><strong>${t('festOf')} ${y}</strong><span>${esc(cityShort(S.city))}</span></h1><a class="step" href="#year/${y + 1}" aria-label="${y + 1}">${icon('right')}</a></div><p class="acts"><button type="button" class="go" id="addAll" disabled>${t('addAll')}</button><a href="#calendar">${t('backCal')}</a></p><div id="yr" class="yr" aria-live="polite"></div><p class="msg">${t('festNote')}</p>`;
   for (let m = 1; m <= 12; m++) {
     await pause(); if (mine !== run) return;
-    const a = `${y}-${String(m).padStart(2, '0')}-01`, l = E.festivals(a, E.addDays(a, new Date(Date.UTC(y, m, 0)).getUTCDate() - 1), S.city).filter(f => f.yearly); all.push(...l);
+    const a = `${y}-${String(m).padStart(2, '0')}-01`, l = festivals(a, E.addDays(a, new Date(Date.UTC(y, m, 0)).getUTCDate() - 1), S.city).filter(f => f.yearly); all.push(...l);
     if (l.length) $('#yr').insertAdjacentHTML('beforeend', `<section><h2 class="rule">${dateFmt(a, { month: 'long' })}</h2>${listOf(l)}</section>`);
   }
   $('#addAll').disabled = false; $('#addAll').onclick = () => festIcs(all);

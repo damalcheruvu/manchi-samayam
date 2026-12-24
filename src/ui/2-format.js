@@ -1,5 +1,5 @@
 // Dates, times and names as text
-const loc = () => S.lang ? 'te-IN' : 'en-GB', dtf = {};
+const loc = () => S.lang ? Site.locale : 'en-GB', dtf = {};
 const dt = (l, o) => { const k = l + JSON.stringify(o); return dtf[k] || (dtf[k] = new Intl.DateTimeFormat(l, o)); };
 const noNarrow = s => s.replace(/\u202f/g, ' ');
 const timeIn = (ms, tz) => noNarrow(dt('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit' }).format(new Date(ms)));
@@ -22,6 +22,8 @@ const row = (k, v) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`;
 const icon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${{ pin: 'M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21zM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z', star: 'M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z', left: 'M15 5l-7 7 7 7', right: 'M9 5l7 7-7 7' }[n]}"/></svg>`;
 /** "Today", "Tomorrow" or the weekday and date. */
 const dayNear = d => d === today() ? t('today') : d === E.addDays(today(), 1) ? t('tomorrow') : dayShort(d);
+/** Festivals this edition has a name for. */
+const festivals = (a, b, c) => E.festivals(a, b, c).filter(f => W.fest[f.id]);
 const table = rows => `<table>${rows.filter(Boolean).join('')}</table>`;
 const until = x => S.lang ? `${x} ${t('until')}` : `${t('until')} ${x}`;
 const otherMethod = () => S.method === 'surya' ? 'drik' : 'surya';

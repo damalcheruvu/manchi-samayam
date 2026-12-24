@@ -1,16 +1,15 @@
 // State, saved settings and small helpers. All files in src/ui/ share one scope, joined in name order by build.js.
-const E = Engine, MIN = E.MIN, $ = s => document.querySelector(s), U = W.ui;
+const E = Engine, Site = SITE, MIN = E.MIN, $ = s => document.querySelector(s), U = W.ui;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ø/g, 'o').replace(/ł/g, 'l');
 const CITIES = CITY_ROWS.split('\n').map(r => { const [n, g, c, a, o, z] = r.split('|'); return { name: n, region: CITY_REGIONS[g], cc: c, lat: +a, lon: +o, tz: CITY_ZONES[z] }; });
 const byName = (n, cc) => CITIES.find(c => c.name === n && c.cc === cc);
-const START = { 'America/Chicago': ['Dallas', 'US'], 'America/New_York': ['Edison', 'US'], 'America/Los_Angeles': ['San Jose', 'US'], 'Europe/London': ['London', 'GB'], 'Australia/Sydney': ['Sydney', 'AU'], 'Australia/Melbourne': ['Melbourne', 'AU'], 'Asia/Dubai': ['Dubai', 'AE'], 'Asia/Singapore': ['Singapore', 'SG'], 'America/Toronto': ['Toronto', 'CA'] };
-const POPULAR = [['Hyderabad', 'IN'], ['Vijayawada', 'IN'], ['Visakhapatnam', 'IN'], ['Tirupati', 'IN'], ['Dallas', 'US'], ['San Jose', 'US'], ['Edison', 'US'], ['Atlanta', 'US'], ['London', 'GB'], ['Toronto', 'CA'], ['Sydney', 'AU'], ['Melbourne', 'AU'], ['Dubai', 'AE'], ['Singapore', 'SG']];
+const START = Site.start, POPULAR = Site.popular;
 
-const KEY = 'manchi-samayam', deviceTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+const KEY = Site.key, deviceTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const isAct = id => Rules.ACTIVITIES.some(a => a.id === id), actOf = id => Rules.ACTIVITIES.find(a => a.id === id);
-// The first city: a well-known one for the time zone, else the first listed city in that zone, else Hyderabad
-const guessCity = () => byName(...(START[deviceTz] || ['Hyderabad', 'IN'])) && START[deviceTz] ? byName(...START[deviceTz]) : CITIES.find(c => c.tz === deviceTz && !/Kolkata|Calcutta/.test(deviceTz)) || byName('Hyderabad', 'IN');
+// The first city: a well-known one for the time zone, else the first listed city in that zone, else the edition's own
+const guessCity = () => byName(...(START[deviceTz] || Site.home)) && START[deviceTz] ? byName(...START[deviceTz]) : CITIES.find(c => c.tz === deviceTz && !/Kolkata|Calcutta/.test(deviceTz)) || byName(...Site.home);
 function load() {
   let v = {}; try { v = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { }
   const okBirth = b => b && /^\d{4}-\d\d-\d\d$/.test(b.date) && b.min >= 0 && b.min < 1440 && b.city && b.city.tz, saved = v.city && v.city.tz;
@@ -27,7 +26,7 @@ const S = { ...load(), dir: null, find: null, guest: false, chart: null, how: nu
 /** Keeps settings in this browser. A city that came from a shared link is not kept. */
 function save() { if (S.guest) return; try { localStorage.setItem(KEY, JSON.stringify({ lang: S.lang, act: S.act, city: S.from === 'guess' ? null : S.city, from: S.from, method: S.method, asked: S.asked, people: S.people, births: S.births })); } catch (e) { } }
 
-const t = k => U[k][S.lang], w = (list, i) => list[i][S.lang], actName = id => W.acts[id][S.lang], fest = id => W.fest[id][S.lang];
+const t = k => U[k][S.lang], say = (k, ...a) => W.say[k](...a)[S.lang], w = (list, i) => list[i][S.lang], actName = id => W.acts[id][S.lang], fest = id => W.fest[id][S.lang];
 const today = () => E.dateIn(Date.now(), S.city.tz), pause = () => new Promise(r => setTimeout(r));
 const personName = i => S.people[i].name || w(W.stars, S.people[i].star);
 const opt = (from, to) => ({ from, to, dir: S.dir });

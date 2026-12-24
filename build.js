@@ -1,9 +1,18 @@
-/* Joins src/ and vendor/ into the single file index.html. Run: node build.js */
+/* Joins src/ and vendor/ into one self-contained index.html for each edition. Run: node build.js
+   The Telugu edition is written here, where GitHub Pages serves it. Every other edition goes to out/<edition>/, ready for its own repository. */
 const fs = require('fs'), r = f => fs.readFileSync(__dirname + '/' + f, 'utf8'), b = f => 'data:font/woff2;base64,' + fs.readFileSync(__dirname + '/' + f).toString('base64');
-const css = r('src/style.css').replace('FONT_TELUGU', () => b('vendor/anek-telugu-telugu-wght-normal.woff2')).replace('FONT_LATIN', () => b('vendor/anek-telugu-latin-wght-normal.woff2'));
+const put = (s, map) => Object.entries(map).reduce((s, [k, v]) => s.split(k).join(v), s), safe = s => s.replace(/<\/script/gi, '<\\/script');
 // everything in src/ui/ shares one private scope, joined in file-name order
 const ui = fs.readdirSync(__dirname + '/src/ui').sort().map(f => r('src/ui/' + f)).join('\n');
-const code = ['rules', 'festivals', 'surya', 'engine', 'words', 'cities'].map(f => r(`src/${f}.js`)).join('\n') + `\n(() => {\n'use strict';\n${ui}\n})();`;
-const safe = s => s.replace(/<\/script/gi, '<\\/script');
-fs.writeFileSync(__dirname + '/index.html', r('src/template.html').replace('/*STYLE*/', () => css).replace('/*ASTRO*/', () => safe(r('vendor/astronomy.browser.min.js'))).replace('/*CODE*/', () => safe(code)));
-console.log('index.html', (fs.statSync(__dirname + '/index.html').size / 1024).toFixed(0) + ' KB');
+for (const ed of fs.readdirSync(__dirname + '/src/editions')) {
+  const dir = `src/editions/${ed}/`, site = require(`./${dir}site.js`), W = require(`./${dir}words.js`), out = __dirname + (ed === 'telugu' ? '/' : `/out/${ed}/`), title = `${W.ui.name[0]}: ${site.title[0]}`;
+  const css = put(r('src/style.css'), { FONT_LOCAL: b(`vendor/${site.font}-local.woff2`), FONT_LATIN: b(`vendor/${site.font}-latin.woff2`), FONT_RANGE: site.fontRange, 'lang(LANG)': `lang(${site.lang})` });
+  const code = ['src/rules.js', 'src/festivals.js', 'src/surya.js', 'src/engine.js', dir + 'site.js', dir + 'words.js', 'src/cities.js'].map(r).join('\n') + `\n(() => {\n'use strict';\n${ui}\n})();`;
+  fs.mkdirSync(out, { recursive: true });
+  fs.writeFileSync(out + 'index.html', put(r('src/template.html'), { '<!--TITLE-->': title, '<!--DESC-->': site.description, '<!--HOW-->': r(dir + 'how.html').trim(), '/*STYLE*/': css, '/*ASTRO*/': safe(r('vendor/astronomy.browser.min.js')), '/*CODE*/': safe(code) }));
+  // offline use and "Add to home screen"
+  fs.writeFileSync(out + 'sw.js', put(r('src/sw.js'), { SITE_KEY: site.key }));
+  fs.writeFileSync(out + 'manifest.webmanifest', JSON.stringify({ name: title, short_name: W.ui.name[0], description: site.appDescription, start_url: './#today', scope: './', display: 'standalone', background_color: '#f7b916', theme_color: '#f7b916', icons: [192, 512].map(n => ({ src: `icon-${n}.png`, sizes: `${n}x${n}`, type: 'image/png', purpose: n === 192 ? 'any' : 'any maskable' })) }, null, 2) + '\n');
+  if (ed !== 'telugu') { for (const n of [192, 512]) fs.copyFileSync(`${__dirname}/icon-${n}.png`, `${out}icon-${n}.png`); fs.writeFileSync(out + '.nojekyll', ''); }
+  console.log(`${out.slice(__dirname.length + 1)}index.html`, (fs.statSync(out + 'index.html').size / 1024).toFixed(0) + ' KB');
+}

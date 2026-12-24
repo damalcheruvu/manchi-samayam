@@ -60,14 +60,18 @@ for (const [k, r] of Object.entries(FEST)) {
   for (const [id, list] of Object.entries(r)) for (const x of list.split(' ')) { fn++; if (!got.some(f => f.date === `${y}-${x}` && (f.id === id || (id === 'eka' && ['toli', 'mukkoti'].includes(f.id))))) { bad++; console.log('FESTIVAL', k, id, 'published', x, 'ours', got.filter(f => f.id === id).map(f => f.date.slice(5)).join(' ')); } }
 }
 console.log(fn + ' published festival and vratam dates compared');
-// every activity needs wording in both languages, and every text needs both versions
-const W = require('./src/words.js');
-for (const x of Rules.ACTIVITIES) if (!(W.acts[x.id] || []).every(Boolean) || (W.acts[x.id] || []).length !== 2) { bad++; console.log('NO WORDING for activity', x.id); }
-const keys = [...require('fs').readFileSync(__dirname + '/src/words.js', 'utf8').split('    ui: {')[1].matchAll(/(?:^|[\s,])(\w+): \[/g)].map(m => m[1]);
-keys.filter((k, i) => keys.indexOf(k) !== i).forEach(k => { bad++; console.log('SAME KEY TWICE in words.js:', k); });
-for (const id of [...new Set([...require('./src/festivals.js').YEARLY, ...require('./src/festivals.js').MONTHLY].map(f => f.id)), 'varalakshmi', 'kama', 'holi', 'bhogi', 'sankranti', 'kanuma', 'mukkoti', 'toli']) if ((W.fest[id] || []).filter(Boolean).length !== 2) { bad++; console.log('NO WORDING for festival', id); }
-for (const x of Rules.ACTIVITIES) if (!W.groups[x.group]) { bad++; console.log('NO GROUP', x.id); }
-for (const [k, v] of Object.entries(W.ui)) if (v.length !== 2 || !v[0] || !v[1]) { bad++; console.log('MISSING LANGUAGE', k); }
+// in every edition: wording for each activity, both languages for every text, and the same texts as the Telugu edition
+const fs = require('fs'), base = require('./src/editions/telugu/words.js'), two = v => Array.isArray(v) && v.length === 2 && v.every(Boolean), NAMED = ['varalakshmi', 'kama', 'holi', 'bhogi', 'sankranti', 'kanuma', 'mukkoti', 'toli', ...['YEARLY', 'MONTHLY'].flatMap(k => require('./src/festivals.js')[k].map(f => f.id))], used = new Set();
+for (const ed of fs.readdirSync(__dirname + '/src/editions')) {
+  const W = require(`./src/editions/${ed}/words.js`), no = (...a) => { bad++; console.log(ed + ':', ...a); };
+  for (const x of Rules.ACTIVITIES) { if (!two(W.acts[x.id])) no('no wording for activity', x.id); if (!two(W.groups[x.group])) no('no group', x.group); }
+  for (const [id, v] of Object.entries(W.fest)) { used.add(id); if (!two(v)) no('festival needs both languages', id); if (!NAMED.includes(id)) no('no rule for festival', id); }
+  for (const k of Object.keys(base)) { if (Array.isArray(base[k])) { if (W[k].length !== base[k].length || !W[k].every(two)) no('list', k); } else if (k !== 'fest') for (const j of Object.keys(base[k])) if (!W[k][j]) no('missing', k, j); }
+  for (const [k, v] of Object.entries(W.ui)) if (!two(v) || !base.ui[k]) no('text', k);
+  for (const [k, f] of Object.entries(W.say)) if (!two(f('A', 'B', 'C', 'D')) || !base.say[k]) no('sentence', k);
+  const keys = [...fs.readFileSync(`${__dirname}/src/editions/${ed}/words.js`, 'utf8').split('    ui: {')[1].matchAll(/(?:^|[\s,])(\w+): \[/g)].map(m => m[1]); keys.filter((k, i) => keys.indexOf(k) !== i).forEach(k => no('same key twice', k));
+}
+for (const id of NAMED) if (!used.has(id)) { bad++; console.log('festival no edition names:', id); }
 // no suggested window may ever touch a blocked period
 let win = 0;
 for (const c of Object.values(C)) for (const act of Rules.ACTIVITIES) for (let i = 0; i < 120; i++) {
