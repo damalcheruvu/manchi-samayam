@@ -10,9 +10,11 @@
 
   // ---------- positions ----------
   // Lahiri ayanamsa plus nutation in longitude (positions below are "true of date", so both come off)
+  const J = t => t / DAY + 2440587.5 - 2451545;             // days since J2000
+  const meanAyan = t => 23.857092 + J(t) / 365.25 * 50.2882 / 3600;
   function ayan(t) {
-    const d = t / DAY + 2440587.5 - 2451545, om = (125.0445 - 0.0529538 * d) * RAD, L2 = 2 * (280.4665 + 0.98564736 * d) * RAD;
-    return 23.857092 + d / 365.25 * 50.2882 / 3600 + (-17.2 * Math.sin(om) - 1.32 * Math.sin(L2)) / 3600;
+    const d = J(t), om = (125.0445 - 0.0529538 * d) * RAD, L2 = 2 * (280.4665 + 0.98564736 * d) * RAD;
+    return meanAyan(t) + (-17.2 * Math.sin(om) - 1.32 * Math.sin(L2)) / 3600;
   }
   const sunLon = t => A.SunPosition(new Date(t)).elon;
   const moonLon = t => A.EclipticGeoMoon(new Date(t)).lon;
@@ -89,7 +91,7 @@
 
   // ---------- slow-moving facts ----------
   const sunRashi = t => Math.floor(mod(sunLon(t) - ayan(t), 360) / 30);
-  function masa(t, date) {
+  function masa(t, date) {                                   // t: any moment in the month; date: its civil date
     const sp = spans('tithi', t - 32 * DAY, t + 32 * DAY).filter(x => x.i === 0);
     const start = sp.filter(x => x.s <= t).pop(), next = sp.find(x => x.s > t);
     const a = sunRashi(start.s), b = sunRashi(next.s), i = (a + 1) % 12, adhika = a === b;
@@ -254,17 +256,62 @@
       .sort((x, y) => y.grade - x.grade || (x.grade === 1 ? x.fail.length - y.fail.length : 0) || x.minor.length - y.minor.length || inDay(y) - inDay(x) || (y.e - y.s) - (x.e - x.s));
   }
 
-  // ---------- birth ----------
+  // ---------- birth and jathakam ----------
+  const BODIES = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'];
+  /** Sidereal longitudes: 0 Sun .. 6 Saturn, 7 Rahu, 8 Ketu (mean nodes). */
+  function planets(t) {
+    const lon = (b, x) => b === 'Moon' ? moonLon(x) : b === 'Sun' ? sunLon(x) : geoLon(b, x);
+    const out = BODIES.map(b => ({ lon: mod(lon(b, t) - ayan(t), 360), retro: mod(lon(b, t + DAY / 4) - lon(b, t) + 180, 360) < 180 }));
+    const T = J(t) / 36525, rahu = mod(125.0445479 - 1934.1362891 * T + 0.0020754 * T * T - meanAyan(t), 360);
+    out.push({ lon: rahu, retro: true }, { lon: mod(rahu + 180, 360), retro: true });
+    return out;
+  }
+  const starOf = lon => { const q = Math.floor(lon / (NAK / 4)); return { star: q >> 2, pada: q & 3, rashi: Math.floor(lon / 30), navamsa: Math.floor(lon / (10 / 3)) % 12 }; };
+
+  // Vimshottari: Ketu, Shukra, Ravi, Chandra, Kuja, Rahu, Guru, Shani, Budha
+  const DASHA_YEARS = [7, 20, 6, 10, 7, 18, 16, 19, 17], DASHA_PLANET = [8, 5, 0, 1, 2, 7, 4, 6, 3], YEAR = 365.25 * DAY;
+  const starLord = star => DASHA_PLANET[star % 9];
+  /** Nine periods from birth, each {planet, s, e, sub:[{planet,s,e}]}; the first began before birth. */
+  function dashas(moon, t) {
+    const q = moon / NAK, first = Math.floor(q) % 9, out = [];
+    let s = t - (q % 1) * DASHA_YEARS[first] * YEAR;
+    for (let i = 0; i < 9; i++) {
+      const k = (first + i) % 9, len = DASHA_YEARS[k] * YEAR, sub = [];
+      for (let j = 0, x = s; j < 9; j++) { const m = (k + j) % 9, e = x + len * DASHA_YEARS[m] / 120; sub.push({ planet: DASHA_PLANET[m], s: x, e }); x = e; }
+      out.push({ planet: DASHA_PLANET[k], s, e: s + len, sub }); s += len;
+    }
+    return out;
+  }
+  /** The panchangam day a moment belongs to (before sunrise is still the previous day). */
+  function dayAt(t, city) { const date = dateIn(t, city.tz), d = day(date, city); return d && t < d.rise ? day(addDays(date, -1), city) : d; }
+
+  /** minutes = null when the birth time is unknown: returns only the possible stars. */
   function birth(date, minutes, city) {
-    const lon = t => mod(moonLon(t) - ayan(t), 360);
-    const one = t => { const q = Math.floor(lon(t) / (NAK / 4)); return { star: q >> 2, pada: q & 3, rashi: Math.floor(q / 9) }; };
     if (minutes == null) {
       const a = zoned(date, 0, city.tz), b = zoned(date, 1440, city.tz);
       return { options: spans('nak', a, b).map(x => ({ star: x.i, s: Math.max(x.s, a), e: Math.min(x.e, b) })) };
     }
-    const t = zoned(date, minutes, city.tz), sp = spans('nak', t, t + 1)[0];
-    return { ...one(t), t, lagna: lagnaIdx(t, city), edge: Math.min(t - sp.s, sp.e - t) < 45 * MIN ? (t - sp.s < sp.e - t ? mod(sp.i - 1, 27) : (sp.i + 1) % 27) : null };
+    const t = zoned(date, minutes, city.tz), sp = spans('nak', t, t + 1)[0], pl = planets(t), lagna = lagnaLon(t, city), d = dayAt(t, city), T = spans('tithi', t, t + 1)[0];
+    const L = lagnas(t - 15 * MIN, t + 15 * MIN, city);
+    return {
+      ...starOf(pl[1].lon), t, planets: pl.map(p => ({ ...p, ...starOf(p.lon) })), lagna: { lon: lagna, ...starOf(lagna) }, dashas: dashas(pl[1].lon, t),
+      tithi: T.i, vara: d ? d.vara : null, masa: masa(t, date),
+      edge: Math.min(t - sp.s, sp.e - t) < 45 * MIN ? (t - sp.s < sp.e - t ? mod(sp.i - 1, 27) : (sp.i + 1) % 27) : null,
+      lagnaEdge: L.length > 1 ? L.map(x => x.i).find(i => i !== Math.floor(lagna / 30)) : null
+    };
+  }
+  /** Next date on which a tithi of a lunar month is running at sunrise (or, if it misses every sunrise, the day it begins). */
+  function tithiDay(m, tithi, from, city) {
+    const t0 = zoned(from, 0, city.tz);
+    for (const x of spans('tithi', t0, t0 + 400 * DAY)) {
+      if (x.i !== tithi) continue;
+      const mid = (x.s + x.e) / 2, k = masa(mid, dateIn(mid, city.tz));
+      if (k.i !== m || k.adhika) continue;
+      for (const dt of [dateIn(x.s, city.tz), dateIn(x.e, city.tz)]) { const d = day(dt, city); if (d && d.rise >= x.s && d.rise < x.e && dt >= from) return dt; }
+      const dt = dateIn(x.s, city.tz); if (dt >= from) return dt;
+    }
+    return null;
   }
 
-  return { day, plan, windows, birth, zoned, dateIn, addDays, weekday, tara, rashisOf, lagnas, isVishti, moudhyam, at, parts, MIN, DAY };
+  return { day, dayAt, plan, windows, birth, planets, dashas, starLord, starOf, tithiDay, spans, zoned, dateIn, addDays, weekday, tara, rashisOf, lagnas, isVishti, moudhyam, at, parts, MIN, DAY };
 });

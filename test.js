@@ -30,9 +30,34 @@ for (const [c, date, r] of REF) {
 const run = k => { const o = []; let p = false; for (let t = Date.UTC(2027, 0, 1); t < Date.UTC(2028, 0, 1); t += E.DAY) { const v = E.moudhyam(t)[k]; if (v !== p) o.push(new Date(t).toISOString().slice(0, 10)); p = v; } return o.join(' to '); };
 console.log('Guru moudhyam 2027:', run('guru'), '(listed 2027-08-16 to 2027-09-15)');
 console.log('Shukra moudhyam 2027:', run('shukra'), '(listed 2027-07-06 to 2027-09-17)');
+// planet positions and lagna, Hyderabad 21:55:38, Lahiri, mean nodes (Drik Panchang sidereal positions)
+const dms = (r, d, m, s) => r * 30 + d + m / 60 + s / 3600;
+const CHARTS = [
+  ['2026-12-24', dms(4, 5, 36, 37), [dms(8, 8, 37, 39), dms(2, 17, 32, 49), dms(4, 14, 30, 37), dms(8, 4, 3, 37), dms(4, 2, 33, 46), dms(6, 22, 9, 20), dms(11, 13, 51, 42), dms(9, 28, 59, 16)], [4]],
+  ['1985-08-14', dms(11, 28, 55, 12), [dms(3, 28, 8, 57), dms(3, 6, 2, 39), dms(3, 19, 31, 54), dms(3, 21, 45, 3), dms(9, 17, 3, 27), dms(2, 20, 31, 11), dms(6, 28, 7, 24), dms(0, 19, 32, 17)], [3, 4]]
+];
+let worstArc = 0;
+for (const [date, lagna, pos, retro] of CHARTS) {
+  const b = E.birth(date, 21 * 60 + 55 + 38 / 60, C.hyd), arc = (x, y) => Math.abs((x - y + 540) % 360 - 180) * 60;
+  pos.forEach((p, i) => { n++; const e = arc(b.planets[i].lon, p); worstArc = Math.max(worstArc, e); if (e > 1.5) { bad++; console.log('PLANET', date, i, e.toFixed(2) + ' arcmin'); } });
+  // their snapshot is consistently 49 s off the printed clock time; our point is on the true horizon to 0.2 arcmin
+  n++; const e = arc(b.lagna.lon, lagna); if (e > 20) { bad++; console.log('LAGNA', date, e.toFixed(1) + ' arcmin'); } 
+  b.planets.slice(0, 7).forEach((p, i) => { if (p.retro !== retro.includes(i)) { bad++; console.log('RETRO', date, i, p.retro); } });
+  const D = b.dashas, yrs = (D[8].e - D[0].s) / (365.25 * E.DAY);
+  if (Math.abs(yrs - 120) > 1e-6 || !(D[0].s <= b.t && b.t < D[0].e) || D[0].planet !== E.starLord(b.star) || D.some(x => Math.abs(x.sub[8].e - x.e) > 1000)) { bad++; console.log('DASHA', date, yrs); }
+}
+// 5 Feb 1962: Sun to Saturn and Ketu were all in Makara, just after a new moon
+const g62 = E.birth('1962-02-05', 550, C.hyd);
+if (g62.planets.some((p, i) => p.rashi !== (i === 7 ? 3 : 9)) || g62.tithi !== 0 || g62.masa.i !== 10) { bad++; console.log('1962 GATHERING', g62.planets.map(p => p.rashi)); }
+console.log('Planets: worst difference ' + worstArc.toFixed(2) + ' arcmin');
+// lagna changes, New Delhi 24 Dec 2026
+const del = { lat: 28.63576, lon: 77.22445, tz: 'Asia/Kolkata' }, L0 = E.lagnas(E.zoned('2026-12-24', 420, del.tz), E.zoned('2026-12-24', 1430, del.tz), del);
+['08:43', '10:25', '11:53', '13:18', '14:53', '16:49', '19:03', '21:24', '23:41'].forEach((x, i) => { const [h, m] = x.split(':'); cmp('del 2026-12-24 lagna' + i, L0[i].e - 3e4, E.zoned('2026-12-24', +h * 60 + +m, del.tz)); });
 // every activity needs wording in both languages, and every text needs both versions
 const W = require('./src/words.js');
 for (const x of Rules.ACTIVITIES) if (!(W.acts[x.id] || []).every(Boolean) || (W.acts[x.id] || []).length !== 2) { bad++; console.log('NO WORDING for activity', x.id); }
+const keys = [...require('fs').readFileSync(__dirname + '/src/words.js', 'utf8').split('    ui: {')[1].matchAll(/(?:^|[\s,])(\w+): \[/g)].map(m => m[1]);
+keys.filter((k, i) => keys.indexOf(k) !== i).forEach(k => { bad++; console.log('SAME KEY TWICE in words.js:', k); });
 for (const [k, v] of Object.entries(W.ui)) if (v.length !== 2 || !v[0] || !v[1]) { bad++; console.log('MISSING LANGUAGE', k); }
 // no suggested window may ever touch a blocked period
 let win = 0;

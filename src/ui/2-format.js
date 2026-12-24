@@ -1,0 +1,21 @@
+// Dates, times and names as text
+const loc = () => S.lang ? 'te-IN' : 'en-GB', dtf = {};
+const dt = (l, o) => { const k = l + JSON.stringify(o); return dtf[k] || (dtf[k] = new Intl.DateTimeFormat(l, o)); };
+const noNarrow = s => s.replace(/\u202f/g, ' ');
+const timeIn = (ms, tz) => noNarrow(dt('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit' }).format(new Date(ms)));
+const time = ms => timeIn(ms, S.city.tz);
+const dateFmt = (d, o) => dt(loc(), { timeZone: 'UTC', ...o }).format(new Date(d + 'T12:00Z'));
+const dayLong = d => dateFmt(d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const dayShort = d => dateFmt(d, { weekday: 'short', day: 'numeric', month: 'short' });
+const range = (a, b) => { const x = time(a), y = time(b); return (x.slice(-2) === y.slice(-2) ? x.slice(0, -3) : x) + ' – ' + y; };
+const timeOn = (ms, date) => { const d = E.dateIn(ms, S.city.tz); return time(ms) + (d !== date ? ` (${dateFmt(d, { weekday: 'short' })})` : ''); };
+const rangeOn = (a, b, date) => E.dateIn(a, S.city.tz) === date && E.dateIn(b, S.city.tz) === date ? range(a, b) : timeOn(a, date) + ' – ' + timeOn(b, date);
+const whenLong = (a, b) => `${dayShort(E.dateIn(a, S.city.tz))}, ${time(a)} – ${dayShort(E.dateIn(b, S.city.tz))}, ${time(b)}`;
+const tithiName = i => { const n = i === 29 ? 15 : i % 15; return n >= 14 ? w(W.tithis, n) : (i < 15 ? t('shukla') : t('krishna')) + ' ' + w(W.tithis, n); };
+const karName = k => w(W.karanas, k === 0 ? 10 : k >= 57 ? k - 50 : (k - 1) % 7);
+const masaName = m => (m.adhika ? t('adhika') + ' ' : '') + w(W.masas, m.i);
+const cityName = c => c.here ? t('here') : [c.name, c.region && c.region !== c.name ? c.region : '', c.cc === 'GB' ? '' : c.cc].filter(Boolean).join(', ');
+const cityShort = c => c.here ? t('here') : c.name;
+const degree = lon => { const m = Math.floor(lon % 30 * 60 + 1e-6); return `${Math.floor(m / 60)}° ${String(m % 60).padStart(2, '0')}′`; };
+const row = (k, v) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`;
+const icon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${{ pin: 'M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21zM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z', star: 'M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z', left: 'M15 5l-7 7 7 7', right: 'M9 5l7 7-7 7' }[n]}"/></svg>`;
