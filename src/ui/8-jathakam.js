@@ -11,15 +11,16 @@ const starPada = (s, p) => w(W.stars, s) + (p == null ? '' : ` ${t('padam').toLo
 
 const running = (b, now) => { const i = b.dashas.findIndex(x => now >= x.s && now < x.e), m = b.dashas[i], k = m ? m.sub.findIndex(x => now >= x.s && now < x.e) : -1; return m && { m, a: m.sub[k], next: m.sub[k + 1] || (b.dashas[i + 1] || { sub: [] }).sub[0], nextM: b.dashas[i + 1] }; };
 
-const GOOD = { shani: [3, 6, 11], guru: [2, 5, 7, 9, 11] };        // Phaladeepika 26, Brihat Samhita 104
+// Good houses by Phaladeepika 26 and Brihat Samhita 104. Mixed: the books call them bad, astrologers today often do not
+const GOOD = { shani: [3, 6, 11], guru: [2, 5, 7, 9, 11] }, MIXED = { shani: [9, 10], guru: [1, 4, 10] }, rate = (k, h) => GOOD[k].includes(h) ? 'G' : MIXED[k].includes(h) ? 'M' : 'C';
 const dayY = ms => dateFmt(E.dateIn(ms, S.city.tz), { day: 'numeric', month: 'short', year: 'numeric' }).replace(/,(?=\d)/, ', ');
 const monY = ms => dateFmt(E.dateIn(ms, S.city.tz), { month: 'short', year: 'numeric' });
-const tag = good => `<span class="rate ${good ? 'pyes' : 'pweak'}">${t(good ? 'tagG' : 'tagC')}</span>`;
+const tag = x => `<span class="rate ${{ G: 'pyes', M: 'pmid', C: 'pweak' }[x]}">${t('tag' + x)}</span>`;
 const linked = planet => say('linked', w(W.dashaM, planet));
 /** What is running and what comes next, for one birth rashi. b and o are the birth by the chosen and the other method, if known. */
 function reading(rashi, b, o) {
   const now = Date.now(), g = E.gochara(rashi, now), sade = g.sadeSati, inSade = h => [12, 1, 2].includes(h), items = [], ahead = [], pl = i => w(W.planets, i);
-  const item = (h, until, text, good) => items.push(`<li><h3>${h}${good == null ? '' : ` ${tag(good)}`}</h3>${until ? `<small>${until}</small>` : ''}<p>${text}</p></li>`), add = (s, date, h, text, good) => ahead.push({ s, x: `<li><time>${date}</time><div><strong>${h}</strong>${good == null ? '' : ` ${tag(good)}`}<p>${text}</p></div></li>` });
+  const item = (h, until, text, good) => items.push(`<li><h3>${h}${!good ? '' : ` ${tag(good)}`}</h3>${until ? `<small>${until}</small>` : ''}<p>${text}</p></li>`), add = (s, date, h, text, good) => ahead.push({ s, x: `<li><time>${date}</time><div><strong>${h}</strong>${!good ? '' : ` ${tag(good)}`}<p>${text}</p></div></li>` });
   if (b) {
     const r = running(b, now), z = running(o, now), T = S.method === 'surya' ? r : z, D = S.method === 'surya' ? z : r;
     // a dasha gets a meaning only when both methods give the same one
@@ -31,13 +32,13 @@ function reading(rashi, b, o) {
     }
   }
   const sadeEnd = h => inSade(h) && sade ? ' ' + say('sadeTo', monY(sade.e)) : '';
-  item(say('inHouse', pl(6), g.shani.house), until(dayY(g.shani.until)), w(W.shaniM, g.shani.house - 1) + sadeEnd(g.shani.house), GOOD.shani.includes(g.shani.house));
-  item(say('inHouse', pl(4), g.guru.house), until(dayY(g.guru.until)), w(W.guruM, g.guru.house - 1), GOOD.guru.includes(g.guru.house));
+  item(say('inHouse', pl(6), g.shani.house), until(dayY(g.shani.until)), w(W.shaniM, g.shani.house - 1) + sadeEnd(g.shani.house), rate('shani', g.shani.house));
+  item(say('inHouse', pl(4), g.guru.house), until(dayY(g.guru.until)), w(W.guruM, g.guru.house - 1), rate('guru', g.guru.house));
   const easy = E.spans('rashi', now, now + 60 * 864e5).filter(x => x.e > now && (x.i - rashi + 12) % 12 === 7).slice(0, 2), range2 = x => `${dayY(x.s)} – ${dayY(x.e)}`;
   add(easy[0].s, easy.map(x => whenLong(x.s, x.e)).join('<br>'), t('ashtama').replace(/^.*\((.*)\)$/, '$1'), t('easyD'));
-  for (const x of g.shani.next.slice(0, 1)) add(x.s, range2(x), say('inHouse', pl(6), x.house), w(W.shaniM, x.house - 1) + sadeEnd(x.house), GOOD.shani.includes(x.house));
-  for (const x of g.guru.next) add(x.s, range2(x), say('inHouse', pl(4), x.house), w(W.guruM, x.house - 1), GOOD.guru.includes(x.house));
-  if (sade && !sade.started && !(g.shani.next[0] && g.shani.next[0].s >= sade.s)) add(sade.s, `${monY(sade.s)} – ${monY(sade.e)}`, t('sadeS'), w(W.shaniM, 11), false);
+  for (const x of g.shani.next.slice(0, 1)) add(x.s, range2(x), say('inHouse', pl(6), x.house), w(W.shaniM, x.house - 1) + sadeEnd(x.house), rate('shani', x.house));
+  for (const x of g.guru.next) add(x.s, range2(x), say('inHouse', pl(4), x.house), w(W.guruM, x.house - 1), rate('guru', x.house));
+  if (sade && !sade.started && !(g.shani.next[0] && g.shani.next[0].s >= sade.s)) add(sade.s, `${monY(sade.s)} – ${monY(sade.e)}`, t('sadeS'), w(W.shaniM, 11), 'C');
   return `<h2 class="rule">${t('nowH')}</h2><ul class="now">${items.join('')}</ul><p class="msg">${t('genM')} ${say('countF', w(W.rashis, rashi))}</p><h2 class="rule gap">${t('aheadT')}</h2><ul class="ahead">${ahead.sort((p, q) => p.s - q.s).map(x => x.x).join('')}</ul>`;
 }
 /** The same for a star that may fall in two rashis, with where the meanings come from. */

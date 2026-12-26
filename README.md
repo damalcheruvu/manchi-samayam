@@ -84,15 +84,17 @@ One entry in local storage, named after the edition's `key`: language, city, met
 `person()` in `src/ui/1-core.js` checks every saved or restored entry, and `join()` brings forward the two separate lists used before version 8. Keep both when the format changes, or returning visitors lose what they saved. "Save a copy" on the Family page downloads the same `people` list as a JSON file, and either site can restore it.
 
 ## Traditional meanings on the Jathakam page
-Each edition's `words.js` holds one short line for each dasha planet (`dashaM`), for Shani and Guru in each house from the birth rashi (`shaniM`, `guruM`), and for each house from the lagna (`houseM`). `GOOD` in `src/ui/8-jathakam.js` lists the houses marked as good. The rest say "Take care".
+Each edition's `words.js` holds one short line for each dasha planet (`dashaM`), for Shani and Guru in each house from the birth rashi (`shaniM`, `guruM`), and for each house from the lagna (`houseM`). `GOOD` and `MIXED` in `src/ui/8-jathakam.js` decide the label; every other house says "Take care".
 
 | Lines | Taken from |
 |---|---|
 | Shani and Guru by house | Phaladeepika 26.18-23 (V. Subrahmanya Sastri, 1950) and Brihat Samhita 104.25-45 (N. Chidambaram Iyer, 1884). Both name the same good houses: 3, 6, 11 for Shani and 2, 5, 7, 9, 11 for Guru |
-| Dashas | What each planet stands for in Phaladeepika 2.1-7, with 19.7-26 and Brihat Parashara Hora Shastra 47 (R. Santhanam). Spiritual interest for Ketu is common custom, not from these chapters |
-| Houses | Brihat Parashara Hora Shastra 11.2-13 |
+| Dashas | What each planet stands for in Phaladeepika 2.1-7, with 19.7-26 and Brihat Parashara Hora Shastra 47 (R. Santhanam). Spiritual interest for Ketu and slow results for Shani are common custom, not from these chapters |
+| Houses | Brihat Parashara Hora Shastra 11.2-13, but father in the 9th as in Phaladeepika 1.14 and southern custom; foreign travel in the 12th is present-day use |
 
 The books are blunter, and speak of illness, death and loss. These lines leave that out on purpose, say "said to" or "linked with", and never "you will". A dasha gets a meaning only when both methods give the same one. No purohit has checked the lines yet.
+
+On 26 December 2026 each line was compared with present-day pages: onlinejyotish.com (a page per rashi on Shani, and Guru balam), jagannathhora.com (a page per house), dekhopanchang.com (transit table) and ganeshaspeaks.com (dashas). All agree on the good houses and on the names Elinati, Ardhashtama and Ashtama Shani; Panchama Shani is from onlinejyotish.com. Five houses the books call bad are often called good or mixed today, so they are marked "Mixed": Shani in 9 and 10, Guru in 1, 4 and 10.
 
 ## Method and limits
 - Two methods, chosen by the user. Both use amanta months and sunrise-to-sunrise days.

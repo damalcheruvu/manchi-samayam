@@ -130,7 +130,7 @@ fieldset{border:0;border-bottom:1px solid var(--line);margin:0;padding:.75rem 0;
 .who button,.who a{flex:none;display:inline-flex;align-items:center;min-height:2.75rem;max-width:11rem;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border:1.5px solid var(--line);border-radius:99px;background:none;padding:.25rem .9375rem;font-weight:600;text-decoration:none}.who [aria-pressed=true]{background:var(--turmeric);border-color:var(--turmeric);color:var(--on)}
 .file{position:relative;cursor:pointer}.file input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}.file:focus-within{outline:3px solid var(--ink);outline-offset:3px}.sub{font-size:1.125rem;font-weight:600;margin:.25rem 0}
 .now,.ahead,.houses{list-style:none;margin:0;padding:0;max-width:44rem}.now li,.ahead li{padding:.75rem 0;border-bottom:1px solid var(--line)}.now h3{margin:0;font-size:1.125rem;line-height:1.4}.now p,.ahead p{margin:.125rem 0 0}.now+.msg{max-width:62ch}
-.rate{font-size:.875rem;font-weight:700;white-space:nowrap}.pyes.rate::before{content:"✓ "}.pweak.rate::before{content:"! "}.ahead time{display:block;color:var(--soft);font-size:.9375rem}.houses{counter-reset:h}.houses li{counter-increment:h;position:relative;padding:.4375rem 0 .4375rem 2rem;border-bottom:1px solid var(--line)}.houses li::before{content:counter(h);position:absolute;left:0;font-weight:700}.houses small{display:block}.houses b{color:var(--ink)}.ponly{display:none}
+.rate{font-size:.875rem;font-weight:700;white-space:nowrap}.pyes.rate::before{content:"✓ "}.pmid{color:var(--soft)}.pmid.rate::before{content:"~ "}.pweak.rate::before{content:"! "}.ahead time{display:block;color:var(--soft);font-size:.9375rem}.houses{counter-reset:h}.houses li{counter-increment:h;position:relative;padding:.4375rem 0 .4375rem 2rem;border-bottom:1px solid var(--line)}.houses li::before{content:counter(h);position:absolute;left:0;font-weight:700}.houses small{display:block}.houses b{color:var(--ink)}.ponly{display:none}
 @media(min-width:40rem){.ahead li{display:grid;grid-template-columns:13rem 1fr;gap:1rem}}
 .mean{margin:.5rem 0}.mean dt{font-weight:700}.mean dd{margin:0 0 .625rem}.part{margin-top:1.75rem}.title+.part{margin:.75rem 0 1.25rem}
 /* the chart on paper: black on white, without the page around it */
@@ -1061,7 +1061,7 @@ const W = (() => {
       ['learning, speaking well, skills and business', 'చదువు, మాట నేర్పు, నైపుణ్యం, వ్యాపారం'],
       ['knowledge, good conduct, children, devotion and respect', 'జ్ఞానం, మంచి గుణాలు, పిల్లలు, దైవభక్తి, గౌరవం'],
       ['marriage, comforts, vehicles and the arts', 'పెళ్లి, సుఖాలు, వాహనాలు, కళలు'],
-      ['steady hard work, service and patience', 'నిలకడగా కష్టపడడం, సేవ, ఓర్పు'],
+      ['steady hard work, service and patience, with results that come slowly', 'నిలకడగా కష్టపడడం, సేవ, ఓర్పు, నెమ్మదిగా వచ్చే ఫలితాలు'],
       ['foreign lands, change and a restless mind', 'విదేశాలు, మార్పులు, స్థిమితం లేని మనసు'],
       ['distant journeys, time alone and spiritual interest', 'దూర ప్రయాణాలు, ఏకాంతం, ఆధ్యాత్మికత']],
     shaniM: [
@@ -1069,25 +1069,25 @@ const W = (() => {
       ['Last part of Elinati Shani. A time to be careful with money and patient at home.', 'ఏలినాటి శని చివరి భాగం. డబ్బు విషయంలో జాగ్రత్త, ఇంట్లో ఓర్పు అవసరమైన కాలం.'],
       ['Said to bring a new position or job, gains and confidence.', 'కొత్త పదవి లేదా ఉద్యోగం, లాభాలు, ధైర్యం కలుగుతాయని చెబుతారు.'],
       ['Called Ardhashtama Shani. A time to look after home and family ties.', 'దీన్ని అర్ధాష్టమ శని అంటారు. ఇంటిని, బంధుత్వాలను జాగ్రత్తగా చూసుకోవలసిన కాలం.'],
-      ['Said to unsettle the mind. Think twice before big decisions.', 'మనసు స్థిమితంగా ఉండదని చెబుతారు. పెద్ద నిర్ణయాలకు ముందు రెండుసార్లు ఆలోచించండి.'],
+      ['Called Panchama Shani. Said to bring worry over children or studies. Think twice before big decisions.', 'దీన్ని పంచమ శని అంటారు. పిల్లలు లేదా చదువు గురించి ఆందోళన ఉంటుందని చెబుతారు. పెద్ద నిర్ణయాలకు ముందు రెండుసార్లు ఆలోచించండి.'],
       ['Said to clear opposition and bring ease all round.', 'అడ్డంకులు తొలగి, అన్ని విధాలా సుఖం కలుగుతుందని చెబుతారు.'],
       ['Said to bring travel. A time for patience with your spouse and business partners.', 'ప్రయాణాలు ఉంటాయని చెబుతారు. జీవిత భాగస్వామితో, వ్యాపార భాగస్వాములతో ఓర్పు అవసరమైన కాలం.'],
       ['Called Ashtama Shani. A time to go carefully and avoid big risks.', 'దీన్ని అష్టమ శని అంటారు. జాగ్రత్తగా ఉండి, పెద్ద సాహసాలు మానుకోవలసిన కాలం.'],
-      ['Said to put obstacles in the way of good plans. A time for patience.', 'మంచి పనులకు ఆటంకాలు వస్తాయని చెబుతారు. ఓర్పు అవసరమైన కాలం.'],
-      ['Said to bring pressure at work. A time to guard your good name.', 'పనిలో ఒత్తిడి ఉంటుందని చెబుతారు. మంచి పేరు కాపాడుకోవలసిన కాలం.'],
+      ['Old books speak of obstacles to good plans. Some astrologers today see luck slowly returning. A time for patience.', 'పాత గ్రంథాలు మంచి పనులకు ఆటంకాలు చెబుతాయి. అదృష్టం నెమ్మదిగా తిరిగి వస్తుందని నేటి కొందరు జ్యోతిష్యులు అంటారు. ఓర్పు అవసరమైన కాలం.'],
+      ['Said to bring heavy work and responsibility. Some astrologers today also see recognition. A time to guard your good name.', 'ఎక్కువ పని, బాధ్యతలు ఉంటాయని చెబుతారు. గుర్తింపు కూడా వస్తుందని నేటి కొందరు జ్యోతిష్యులు అంటారు. మంచి పేరు కాపాడుకోవలసిన కాలం.'],
       ['Said to bring income, respect and happiness.', 'ఆదాయం, గౌరవం, సంతోషం కలుగుతాయని చెబుతారు.'],
       ['First part of Elinati Shani. Said to bring expenses, and effort with little return.', 'ఏలినాటి శని మొదటి భాగం. ఖర్చులు, తక్కువ ఫలితం ఇచ్చే శ్రమ ఉంటాయని చెబుతారు.']],
     guruM: [
-      ['Said to bring a change of place and higher expenses.', 'స్థాన మార్పు, ఎక్కువ ఖర్చులు ఉంటాయని చెబుతారు.'],
+      ['Old books speak of a change of place and higher expenses. Some astrologers today see confidence and new beginnings.', 'పాత గ్రంథాలు స్థాన మార్పు, ఎక్కువ ఖర్చులు చెబుతాయి. ఆత్మవిశ్వాసం, కొత్త ఆరంభాలు ఉంటాయని నేటి కొందరు జ్యోతిష్యులు అంటారు.'],
       ['Said to bring money, a happy home and words that carry weight.', 'ధనలాభం, ఇంట్లో సంతోషం, మాటకు విలువ కలుగుతాయని చెబుతారు.'],
       ['Said to bring obstacles at work. A time for patience.', 'పనిలో ఆటంకాలు వస్తాయని చెబుతారు. ఓర్పు అవసరమైన కాలం.'],
-      ['Said to bring strain among relatives. A time for patience.', 'బంధువులతో ఇబ్బందులు వస్తాయని చెబుతారు. ఓర్పు అవసరమైన కాలం.'],
+      ['Old books speak of strain among relatives. Some astrologers today see comfort at home. A time for patience.', 'పాత గ్రంథాలు బంధువులతో ఇబ్బందులు చెబుతాయి. ఇంట్లో సుఖం ఉంటుందని నేటి కొందరు జ్యోతిష్యులు అంటారు. ఓర్పు అవసరమైన కాలం.'],
       ['Linked with children, good company and support from people in authority.', 'పిల్లలు, మంచి స్నేహాలు, అధికారుల ఆదరణకు మంచి కాలమని చెబుతారు.'],
       ['Said to bring rivals and extra effort.', 'పోటీదారులు, అదనపు శ్రమ ఉంటాయని చెబుతారు.'],
       ['Linked with auspicious journeys, marriage and a happy home.', 'శుభ ప్రయాణాలు, పెళ్లి, ఇంటి సంతోషానికి మంచి కాలమని చెబుతారు.'],
       ['Said to bring tiring journeys. A time to go slowly.', 'అలసట కలిగించే ప్రయాణాలు ఉంటాయని చెబుతారు. నిదానంగా ఉండవలసిన కాలం.'],
       ['Said to bring good fortune and success in work.', 'అదృష్టం, పనుల్లో విజయం కలుగుతాయని చెబుతారు.'],
-      ['Said to bring uncertainty about your position. A time for care at work.', 'పదవి విషయంలో అనిశ్చితి ఉంటుందని చెబుతారు. పనిలో జాగ్రత్త అవసరమైన కాలం.'],
+      ['Old books speak of uncertainty about your position. Some astrologers today see progress at work. A time for care at work.', 'పాత గ్రంథాలు పదవి విషయంలో అనిశ్చితి చెబుతాయి. పనిలో పురోగతి ఉంటుందని నేటి కొందరు జ్యోతిష్యులు అంటారు. పనిలో జాగ్రత్త అవసరమైన కాలం.'],
       ['Said to bring a new position, respect and gains.', 'కొత్త పదవి, గౌరవం, లాభాలు కలుగుతాయని చెబుతారు.'],
       ['Said to bring worry over expenses. A time for care with money.', 'ఖర్చుల గురించి ఆందోళన ఉంటుందని చెబుతారు. డబ్బు విషయంలో జాగ్రత్త అవసరమైన కాలం.']],
     houseM: [
@@ -1099,10 +1099,10 @@ const W = (() => {
       ['Rivals and obstacles', 'పోటీదారులు, అడ్డంకులు'],
       ['Marriage, travel and trade', 'పెళ్లి, ప్రయాణం, వ్యాపారం'],
       ['Hidden matters and inheritance', 'రహస్య విషయాలు, వారసత్వం'],
-      ['Good fortune, faith and pilgrimage', 'అదృష్టం, భక్తి, తీర్థయాత్రలు'],
-      ['Work, position and father', 'ఉద్యోగం, పదవి, తండ్రి'],
+      ['Good fortune, father, faith and pilgrimage', 'అదృష్టం, తండ్రి, భక్తి, తీర్థయాత్రలు'],
+      ['Work, position and honour', 'ఉద్యోగం, పదవి, గౌరవం'],
       ['Income and gains', 'ఆదాయం, లాభాలు'],
-      ['Expenses', 'ఖర్చులు']],
+      ['Expenses and foreign travel', 'ఖర్చులు, విదేశీ ప్రయాణం']],
     deities: z('Ashwini Devatas,Yama,Agni,Brahma,Chandra,Rudra,Aditi,Brihaspati,Sarpas (Nagas),Pitru Devatas,Bhaga,Aryama,Savita (Surya),Tvashta (Vishvakarma),Vayu,Indra and Agni,Mitra,Indra,Nirruti,Apah (the waters),Vishve Devas,Vishnu,Ashta Vasus,Varuna,Ajaikapada,Ahirbudhnya,Pusha', 'అశ్వినీ దేవతలు,యముడు,అగ్ని,బ్రహ్మ,చంద్రుడు,రుద్రుడు,అదితి,బృహస్పతి,సర్పాలు,పితృ దేవతలు,భగుడు,అర్యముడు,సవిత (సూర్యుడు),త్వష్ట (విశ్వకర్మ),వాయువు,ఇంద్రాగ్నులు,మిత్రుడు,ఇంద్రుడు,నిరృతి,జలం,విశ్వేదేవులు,విష్ణువు,అష్ట వసువులు,వరుణుడు,అజైకపాదుడు,అహిర్బుధ్న్యుడు,పూషుడు'),
     // sentences with something filled in: [English, Telugu]
     say: {
@@ -1187,7 +1187,7 @@ const W = (() => {
       // family
       whoL: ['Whose times to show', 'ఎవరి సమయాలు'], genN: ['General', 'అందరికీ'], addN: ['Add', 'చేర్చు'], hasB: ['Birth details saved', 'పుట్టిన వివరాలు ఉన్నాయి'], cancel: ['Cancel', 'వద్దు'], savedIs: ['Saved star:', 'భద్రపరచిన నక్షత్రం:'], copyT: ['Keep a copy', 'కాపీ ఉంచుకోండి'], copyP: ['Everyone here is saved only in this browser. Clearing its data or changing phones removes them. A copy is a small file you keep. It includes names and any birth details.', 'ఇక్కడి వివరాలు ఈ బ్రౌజర్‌లో మాత్రమే ఉంటాయి. దాని డేటా తొలగించినా, ఫోన్ మార్చినా పోతాయి. కాపీ అంటే మీరు దాచుకునే చిన్న ఫైల్. అందులో పేర్లు, పుట్టిన వివరాలు ఉంటాయి.'], saveC: ['Save a copy', 'కాపీ భద్రపరచు'], restC: ['Restore from a copy', 'కాపీ నుండి తిరిగి తెచ్చు'], badFile: ['This file is not a copy from this site.', 'ఇది ఈ సైట్ కాపీ ఫైల్ కాదు.'],
       // my jathakam
-      nowH: ['Now', 'ఇప్పుడు'], aheadT: ['Dates ahead', 'రాబోయే తేదీలు'], tagG: ['Traditionally good', 'మంచి కాలం'], tagC: ['Take care', 'జాగ్రత్త కాలం'], genM: ['General traditional meanings, not a prediction. A purohit looks at the whole chart.', 'ఇవి సంప్రదాయంలో చెప్పే సాధారణ అర్థాలు, జోస్యం కాదు. పురోహితులు పూర్తి జాతకం చూసి చెబుతారు.'], srcT: ['Where do these meanings come from?', 'ఈ అర్థాలు ఎక్కడివి?'], srcP: ['Shani and Guru come from Phaladeepika (chapter 26) and Brihat Samhita (chapter 104). Houses and dashas come mainly from Phaladeepika and Brihat Parashara Hora Shastra. For Ketu, spiritual interest is common custom. We chose gentle words: the old books also speak of illness and loss, and say the result depends on the whole chart.', 'శని, గురువు ఫలితాలు ఫలదీపిక (26వ అధ్యాయం), బృహత్ సంహిత (104వ అధ్యాయం) నుండి. స్థానాలు, దశల అర్థాలు ముఖ్యంగా ఫలదీపిక, బృహత్ పరాశర హోరా శాస్త్రం నుండి. కేతువుకు ఆధ్యాత్మికత అనేది వాడుకలో ఉన్న మాట. మెత్తని మాటలు వాడాం: పాత గ్రంథాలు అనారోగ్యం, నష్టాల గురించి కూడా చెబుతాయి, ఫలితం పూర్తి జాతకంపై ఆధారపడుతుందని అంటాయి.'], easyD: ['Traditionally days to go easy. Put off big starts if you can.', 'సంప్రదాయం ప్రకారం నిదానంగా ఉండవలసిన రోజులు. వీలైతే పెద్ద పనులు మొదలుపెట్టకండి.'], chHow: ['Each box is a rashi and each short name is a planet. The shaded box is your lagna, the 1st house. Count the others clockwise from it.', 'ప్రతి గడి ఒక రాశి, అందులోని అక్షరాలు గ్రహాలు. రంగు ఉన్న గడి మీ లగ్నం, అదే 1వ స్థానం. అక్కడి నుండి గడియారం దిశలో లెక్కించండి.'], houseT: ['What does each house stand for?', 'ఏ స్థానం దేనికి?'], allP: ['All dashas and Shani periods, with dates', 'అన్ని దశలు, శని కాలాలు, తేదీలతో'], needB: ['Dashas and the chakram need the date, time and place of birth.', 'దశలు, జాతక చక్రం చూడడానికి పుట్టిన తేదీ, సమయం, ఊరు కావాలి.'],
+      nowH: ['Now', 'ఇప్పుడు'], aheadT: ['Dates ahead', 'రాబోయే తేదీలు'], tagG: ['Traditionally good', 'మంచి కాలం'], tagM: ['Mixed', 'మిశ్రమ కాలం'], tagC: ['Take care', 'జాగ్రత్త కాలం'], genM: ['General traditional meanings, not a prediction. A purohit looks at the whole chart.', 'ఇవి సంప్రదాయంలో చెప్పే సాధారణ అర్థాలు, జోస్యం కాదు. పురోహితులు పూర్తి జాతకం చూసి చెబుతారు.'], srcT: ['Where do these meanings come from?', 'ఈ అర్థాలు ఎక్కడివి?'], srcP: ['Shani and Guru come from Phaladeepika (chapter 26) and Brihat Samhita (chapter 104). Houses and dashas come mainly from Phaladeepika and Brihat Parashara Hora Shastra. We compared the lines with the pages of present-day astrologers, and marked a house “Mixed” where they disagree with the books. We chose gentle words: the old books also speak of illness and loss, and say the result depends on the whole chart.', 'శని, గురువు ఫలితాలు ఫలదీపిక (26వ అధ్యాయం), బృహత్ సంహిత (104వ అధ్యాయం) నుండి. స్థానాలు, దశల అర్థాలు ముఖ్యంగా ఫలదీపిక, బృహత్ పరాశర హోరా శాస్త్రం నుండి. వీటిని నేటి జ్యోతిష్యుల పేజీలతో పోల్చాం. గ్రంథాలతో వారు విభేదించిన చోట “మిశ్రమ కాలం” అని చూపాం. మెత్తని మాటలు వాడాం: పాత గ్రంథాలు అనారోగ్యం, నష్టాల గురించి కూడా చెబుతాయి, ఫలితం పూర్తి జాతకంపై ఆధారపడుతుందని అంటాయి.'], easyD: ['Traditionally days to go easy. Put off big starts if you can.', 'సంప్రదాయం ప్రకారం నిదానంగా ఉండవలసిన రోజులు. వీలైతే పెద్ద పనులు మొదలుపెట్టకండి.'], chHow: ['Each box is a rashi and each short name is a planet. The shaded box is your lagna, the 1st house. Count the others clockwise from it.', 'ప్రతి గడి ఒక రాశి, అందులోని అక్షరాలు గ్రహాలు. రంగు ఉన్న గడి మీ లగ్నం, అదే 1వ స్థానం. అక్కడి నుండి గడియారం దిశలో లెక్కించండి.'], houseT: ['What does each house stand for?', 'ఏ స్థానం దేనికి?'], allP: ['All dashas and Shani periods, with dates', 'అన్ని దశలు, శని కాలాలు, తేదీలతో'], needB: ['Dashas and the chakram need the date, time and place of birth.', 'దశలు, జాతక చక్రం చూడడానికి పుట్టిన తేదీ, సమయం, ఊరు కావాలి.'],
       navJ: ['Jathakam', 'జాతకం'], forget: ['Forget these details', 'ఈ వివరాలు తొలగించు'], maha: ['Main period (mahadasha)', 'మహాదశ'], antar: ['Sub-period (antardasha)', 'అంతర్దశ'], dashaN: ['These dates can move by months between the two methods, and by days or weeks if the birth time is a few minutes out.', 'పద్ధతిని బట్టి ఈ తేదీలు కొన్ని నెలలు మారవచ్చు. పుట్టిన సమయం కొన్ని నిమిషాలు తేడా ఉన్నా రోజులు లేదా వారాలు మారవచ్చు.'], gochT: ['Shani and Guru now', 'ఇప్పుడు శని, గురువు'], sadeS: ['Elinati Shani (Sade Sati)', 'ఏలినాటి శని'], ashtaS: ['Ashtama Shani', 'అష్టమ శని'], ardhaS: ['Ardhashtama Shani', 'అర్ధాష్టమ శని'], guruB: ['Guru balam', 'గురు బలం'], gochN: ['Counted from the birth rashi. Elinati Shani: Shani in the 12th, 1st or 2nd. Ashtama: the 8th. Ardhashtama: the 4th. Guru balam: Guru in the 2nd, 5th, 7th, 9th or 11th. These are only dates. A purohit looks at the whole chart before saying what they mean for you.', 'జన్మ రాశి నుండి లెక్క. ఏలినాటి శని: శని 12, 1, 2 స్థానాల్లో. అష్టమ శని: 8. అర్ధాష్టమ శని: 4. గురు బలం: గురువు 2, 5, 7, 9, 11 స్థానాల్లో. ఇవి తేదీలు మాత్రమే. మీకు వాటి అర్థం ఏమిటో పురోహితులు పూర్తి జాతకం చూసి చెబుతారు.'], meanT: ['What do these words mean?', 'ఈ పదాల అర్థం ఏమిటి?'], mean_star: ['The star the Moon was in when you were born. Pujas and good times are based on it.', 'మీరు పుట్టినప్పుడు చంద్రుడు ఉన్న నక్షత్రం. పూజలకు, మంచి సమయాలకు దీన్నే వాడతారు.'], mean_rashi: ['The rashi, one of twelve, that the Moon was in. In the square it is the box with the Moon.', 'పన్నెండు రాశుల్లో చంద్రుడు ఉన్న రాశి. చక్రంలో చంద్రుడు ఉన్న గడి.'], mean_lagna: ['The rashi rising in the east when you were born. It changes about every two hours, so it needs the right birth time. It is the shaded box.', 'మీరు పుట్టినప్పుడు తూర్పున ఉదయిస్తున్న రాశి. సుమారు రెండు గంటలకోసారి మారుతుంది, కాబట్టి సరైన సమయం కావాలి. చక్రంలో రంగు ఉన్న గడి.'], mean_dasha: ['A cycle of 120 years shared between nine planets. Your birth star decides where it starts.', 'తొమ్మిది గ్రహాలు పంచుకునే 120 ఏళ్ల చక్రం. ఎక్కడ మొదలవుతుందో జన్మ నక్షత్రం నిర్ణయిస్తుంది.'], takeT: ['Take it to your purohit', 'పురోహితునికి చూపడానికి'], print: ['Print or save as PDF', 'ప్రింట్ లేదా PDF'], takeN: ['The printout also has the planet positions and navamsa. Both include the birth details, so send them only to someone you trust.', 'ప్రింట్‌లో గ్రహ స్థితులు, నవాంశ కూడా ఉంటాయి. రెండిటిలోనూ పుట్టిన వివరాలు ఉంటాయి. నమ్మిన వారికే పంపండి.'],
       nameT: ['Name letters and birthday', 'పేరు అక్షరాలు, పుట్టినరోజు'], notNow: ['Not now', 'ఇప్పుడు లేదు'], showJ: ['Show the jathakam', 'జాతకం చూపు'],
       fullC: ['Full birth chart', 'పూర్తి జాతక చక్రం'], born: ['At birth', 'పుట్టినప్పుడు'], lord: ['Ruling planet', 'నక్షత్రాధిపతి'], deity: ['Deity', 'అధిదేవత'], vara: ['Day', 'వారం'], chakram: ['Jathaka chakram', 'జాతక చక్రం'], rashiC: ['Rashi', 'రాశి'], navC: ['Navamsa', 'నవాంశ'], planetT: ['Planet positions', 'గ్రహ స్థితులు'], planet: ['Planet', 'గ్రహం'], retro: ['retrograde', 'వక్రం'], dasha: ['Vimshottari dasha', 'వింశోత్తరి దశ']
@@ -1575,15 +1575,16 @@ const starPada = (s, p) => w(W.stars, s) + (p == null ? '' : ` ${t('padam').toLo
 
 const running = (b, now) => { const i = b.dashas.findIndex(x => now >= x.s && now < x.e), m = b.dashas[i], k = m ? m.sub.findIndex(x => now >= x.s && now < x.e) : -1; return m && { m, a: m.sub[k], next: m.sub[k + 1] || (b.dashas[i + 1] || { sub: [] }).sub[0], nextM: b.dashas[i + 1] }; };
 
-const GOOD = { shani: [3, 6, 11], guru: [2, 5, 7, 9, 11] };        // Phaladeepika 26, Brihat Samhita 104
+// Good houses by Phaladeepika 26 and Brihat Samhita 104. Mixed: the books call them bad, astrologers today often do not
+const GOOD = { shani: [3, 6, 11], guru: [2, 5, 7, 9, 11] }, MIXED = { shani: [9, 10], guru: [1, 4, 10] }, rate = (k, h) => GOOD[k].includes(h) ? 'G' : MIXED[k].includes(h) ? 'M' : 'C';
 const dayY = ms => dateFmt(E.dateIn(ms, S.city.tz), { day: 'numeric', month: 'short', year: 'numeric' }).replace(/,(?=\d)/, ', ');
 const monY = ms => dateFmt(E.dateIn(ms, S.city.tz), { month: 'short', year: 'numeric' });
-const tag = good => `<span class="rate ${good ? 'pyes' : 'pweak'}">${t(good ? 'tagG' : 'tagC')}</span>`;
+const tag = x => `<span class="rate ${{ G: 'pyes', M: 'pmid', C: 'pweak' }[x]}">${t('tag' + x)}</span>`;
 const linked = planet => say('linked', w(W.dashaM, planet));
 /** What is running and what comes next, for one birth rashi. b and o are the birth by the chosen and the other method, if known. */
 function reading(rashi, b, o) {
   const now = Date.now(), g = E.gochara(rashi, now), sade = g.sadeSati, inSade = h => [12, 1, 2].includes(h), items = [], ahead = [], pl = i => w(W.planets, i);
-  const item = (h, until, text, good) => items.push(`<li><h3>${h}${good == null ? '' : ` ${tag(good)}`}</h3>${until ? `<small>${until}</small>` : ''}<p>${text}</p></li>`), add = (s, date, h, text, good) => ahead.push({ s, x: `<li><time>${date}</time><div><strong>${h}</strong>${good == null ? '' : ` ${tag(good)}`}<p>${text}</p></div></li>` });
+  const item = (h, until, text, good) => items.push(`<li><h3>${h}${!good ? '' : ` ${tag(good)}`}</h3>${until ? `<small>${until}</small>` : ''}<p>${text}</p></li>`), add = (s, date, h, text, good) => ahead.push({ s, x: `<li><time>${date}</time><div><strong>${h}</strong>${!good ? '' : ` ${tag(good)}`}<p>${text}</p></div></li>` });
   if (b) {
     const r = running(b, now), z = running(o, now), T = S.method === 'surya' ? r : z, D = S.method === 'surya' ? z : r;
     // a dasha gets a meaning only when both methods give the same one
@@ -1595,13 +1596,13 @@ function reading(rashi, b, o) {
     }
   }
   const sadeEnd = h => inSade(h) && sade ? ' ' + say('sadeTo', monY(sade.e)) : '';
-  item(say('inHouse', pl(6), g.shani.house), until(dayY(g.shani.until)), w(W.shaniM, g.shani.house - 1) + sadeEnd(g.shani.house), GOOD.shani.includes(g.shani.house));
-  item(say('inHouse', pl(4), g.guru.house), until(dayY(g.guru.until)), w(W.guruM, g.guru.house - 1), GOOD.guru.includes(g.guru.house));
+  item(say('inHouse', pl(6), g.shani.house), until(dayY(g.shani.until)), w(W.shaniM, g.shani.house - 1) + sadeEnd(g.shani.house), rate('shani', g.shani.house));
+  item(say('inHouse', pl(4), g.guru.house), until(dayY(g.guru.until)), w(W.guruM, g.guru.house - 1), rate('guru', g.guru.house));
   const easy = E.spans('rashi', now, now + 60 * 864e5).filter(x => x.e > now && (x.i - rashi + 12) % 12 === 7).slice(0, 2), range2 = x => `${dayY(x.s)} – ${dayY(x.e)}`;
   add(easy[0].s, easy.map(x => whenLong(x.s, x.e)).join('<br>'), t('ashtama').replace(/^.*\((.*)\)$/, '$1'), t('easyD'));
-  for (const x of g.shani.next.slice(0, 1)) add(x.s, range2(x), say('inHouse', pl(6), x.house), w(W.shaniM, x.house - 1) + sadeEnd(x.house), GOOD.shani.includes(x.house));
-  for (const x of g.guru.next) add(x.s, range2(x), say('inHouse', pl(4), x.house), w(W.guruM, x.house - 1), GOOD.guru.includes(x.house));
-  if (sade && !sade.started && !(g.shani.next[0] && g.shani.next[0].s >= sade.s)) add(sade.s, `${monY(sade.s)} – ${monY(sade.e)}`, t('sadeS'), w(W.shaniM, 11), false);
+  for (const x of g.shani.next.slice(0, 1)) add(x.s, range2(x), say('inHouse', pl(6), x.house), w(W.shaniM, x.house - 1) + sadeEnd(x.house), rate('shani', x.house));
+  for (const x of g.guru.next) add(x.s, range2(x), say('inHouse', pl(4), x.house), w(W.guruM, x.house - 1), rate('guru', x.house));
+  if (sade && !sade.started && !(g.shani.next[0] && g.shani.next[0].s >= sade.s)) add(sade.s, `${monY(sade.s)} – ${monY(sade.e)}`, t('sadeS'), w(W.shaniM, 11), 'C');
   return `<h2 class="rule">${t('nowH')}</h2><ul class="now">${items.join('')}</ul><p class="msg">${t('genM')} ${say('countF', w(W.rashis, rashi))}</p><h2 class="rule gap">${t('aheadT')}</h2><ul class="ahead">${ahead.sort((p, q) => p.s - q.s).map(x => x.x).join('')}</ul>`;
 }
 /** The same for a star that may fall in two rashis, with where the meanings come from. */
