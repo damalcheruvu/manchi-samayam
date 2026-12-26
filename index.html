@@ -129,11 +129,14 @@ fieldset{border:0;border-bottom:1px solid var(--line);margin:0;padding:.75rem 0;
 .who{position:relative;display:flex;gap:.5rem;overflow-x:auto;scrollbar-width:none;margin:.75rem -1.125rem;padding:0 1.125rem}.who::-webkit-scrollbar{display:none}
 .who button,.who a{flex:none;display:inline-flex;align-items:center;min-height:2.75rem;max-width:11rem;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border:1.5px solid var(--line);border-radius:99px;background:none;padding:.25rem .9375rem;font-weight:600;text-decoration:none}.who [aria-pressed=true]{background:var(--turmeric);border-color:var(--turmeric);color:var(--on)}
 .file{position:relative;cursor:pointer}.file input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}.file:focus-within{outline:3px solid var(--ink);outline-offset:3px}.sub{font-size:1.125rem;font-weight:600;margin:.25rem 0}
+.now,.ahead,.houses{list-style:none;margin:0;padding:0;max-width:44rem}.now li,.ahead li{padding:.75rem 0;border-bottom:1px solid var(--line)}.now h3{margin:0;font-size:1.125rem;line-height:1.4}.now p,.ahead p{margin:.125rem 0 0}.now+.msg{max-width:62ch}
+.rate{font-size:.875rem;font-weight:700;white-space:nowrap}.pyes.rate::before{content:"✓ "}.pweak.rate::before{content:"! "}.ahead time{display:block;color:var(--soft);font-size:.9375rem}.houses{counter-reset:h}.houses li{counter-increment:h;position:relative;padding:.4375rem 0 .4375rem 2rem;border-bottom:1px solid var(--line)}.houses li::before{content:counter(h);position:absolute;left:0;font-weight:700}.houses small{display:block}.houses b{color:var(--ink)}.ponly{display:none}
+@media(min-width:40rem){.ahead li{display:grid;grid-template-columns:13rem 1fr;gap:1rem}}
 .mean{margin:.5rem 0}.mean dt{font-weight:700}.mean dd{margin:0 0 .625rem}.part{margin-top:1.75rem}.title+.part{margin:.75rem 0 1.25rem}
 /* the chart on paper: black on white, without the page around it */
 @media print{
   :root{--bg:#fff;--ink:#000;--soft:#333;--line:#bbb;--tint:#eee;--green:#000;color-scheme:light}
-  body{background:#fff;color:#000;padding:0}header,#nav,#how,#basis,.noprint,.sum .acts,#guest,.das>ul{display:none!important}.chak{max-width:18rem}.part{margin-top:1rem}section{break-inside:avoid}.cols{display:block}
+  body{background:#fff;color:#000;padding:0}header,#nav,#how,#basis,.noprint,.sum .acts,#guest,.das>ul{display:none!important}.ponly{display:block}.chak{max-width:18rem}.part{margin-top:1rem}section{break-inside:avoid}.cols{display:block}
 }
 
 #basis{margin-top:2.5rem;padding-top:1.25rem;border-top:2px solid var(--line)}
@@ -174,7 +177,7 @@ fieldset{border:0;border-bottom:1px solid var(--line);margin:0;padding:.75rem 0;
     <ul><li><b>Very good</b>: every rule checked here passes.</li><li><b>Good</b>: one small fault.</li><li><b>Fair</b>: two or more small faults.</li><li><b>Ordinary</b>: not a bad period, but a main rule does not suit.</li></ul>
     <p>Everyday work, such as sending an application, has no rule of its own in the texts. It uses the general lists of good stars, days and tithis, and each one that does not suit counts as a small fault. The Today page uses the same rules.</p>
     <p>Festival dates follow the tithi at the right part of the day in your city, and were checked against published dates for both methods. For a few, such as Krishnashtami and Naraka Chaturdashi, traditions choose different days.</p>
-    <p><b>These rules have not yet been checked by a purohit.</b> Families and regions differ. Planet positions in the lagna chart and kartari are not checked. For gruhapravesam and other major ceremonies, confirm the time with your purohit.</p>
+    <p><b>These rules, and the meanings on the Jathakam page, have not yet been checked by a purohit.</b> Families and regions differ. Planet positions in the lagna chart and kartari are not checked. For gruhapravesam and other major ceremonies, confirm the time with your purohit.</p>
     <p>No login, ads or tracking. Your location is used only on your device. Your city, stars and language are remembered in this browser only. Birth details are kept only if you tick the box that asks to remember them.</p>
   </div>
   <div class="how" hidden>
@@ -184,7 +187,7 @@ fieldset{border:0;border-bottom:1px solid var(--line);margin:0;padding:.75rem 0;
     <ul><li><b>చాలా మంచిది</b>: ఇక్కడ చూసే అన్ని నియమాలూ సరిపోయాయి.</li><li><b>మంచిది</b>: ఒక చిన్న దోషం ఉంది.</li><li><b>పరవాలేదు</b>: రెండు లేదా ఎక్కువ చిన్న దోషాలు ఉన్నాయి.</li><li><b>సాధారణం</b>: చెడు సమయం కాదు, కానీ ఒక ముఖ్య నియమం సరిపోలేదు.</li></ul>
     <p>దరఖాస్తు పంపడం వంటి రోజువారీ పనులకు శాస్త్రంలో ప్రత్యేక నియమం లేదు. వాటికి మంచి నక్షత్రాలు, వారాలు, తిథుల సాధారణ జాబితాలు వాడి, సరిపోని ప్రతిదాన్నీ ఒక చిన్న దోషంగా లెక్కిస్తాం. ఈ రోజు పేజీ కూడా ఇవే నియమాలు వాడుతుంది.</p>
     <p>పండుగ తేదీలు మీ ఊరిలో ఆ సమయానికి ఉండే తిథిని బట్టి లెక్కిస్తాం. రెండు పద్ధతులకూ ప్రచురించిన తేదీలతో సరిచూశాం. కృష్ణాష్టమి, నరక చతుర్దశి వంటి కొన్నిటికి సంప్రదాయాన్ని బట్టి రోజు మారుతుంది.</p>
-    <p><b>ఈ నియమాలను ఇంకా పురోహితులు పరిశీలించలేదు.</b> కుటుంబాన్ని, ప్రాంతాన్ని బట్టి ఆచారాలు మారుతాయి. లగ్న కుండలిలో గ్రహ స్థితులు, కర్తరి చూడదు. గృహప్రవేశం వంటి ముఖ్య కార్యాలకు మీ పురోహితుని సంప్రదించండి.</p>
+    <p><b>ఈ నియమాలను, జాతకం పేజీలోని అర్థాలను ఇంకా పురోహితులు పరిశీలించలేదు.</b> కుటుంబాన్ని, ప్రాంతాన్ని బట్టి ఆచారాలు మారుతాయి. లగ్న కుండలిలో గ్రహ స్థితులు, కర్తరి చూడదు. గృహప్రవేశం వంటి ముఖ్య కార్యాలకు మీ పురోహితుని సంప్రదించండి.</p>
     <p>లాగిన్, ప్రకటనలు, ట్రాకింగ్ లేవు. మీ ప్రదేశాన్ని మీ పరికరంలోనే వాడుతుంది. ఊరు, నక్షత్రాలు, భాష ఈ బ్రౌజర్‌లో మాత్రమే గుర్తుంటాయి. మీరు టిక్ చేస్తేనే పుట్టిన వివరాలు గుర్తుంటాయి.</p>
   </div>
   <div id="rules"></div></details>
@@ -880,8 +883,8 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
   /** Shani and Guru from a birth rashi: which house each is in now, and when the periods people ask about run. */
   function gochara(rashi, now) {
     const k = Math.floor(now / DAY); if (!slow || slow.k !== k) slow = { k, shani: transits('Saturn', now - 9 * 365.25 * DAY, now + 33 * 365.25 * DAY), guru: transits('Jupiter', now - 2 * 365.25 * DAY, now + 5 * 365.25 * DAY) };
-    const sh = at(slow.shani, now), gu = at(slow.guru, now), run = (hs, l = slow.shani, j = 400) => period(l, rashi, hs, now, j);
-    return { shani: { rashi: sh.i, house: house(sh.i, rashi), until: sh.e }, guru: { rashi: gu.i, house: house(gu.i, rashi), until: gu.e }, sadeSati: run([12, 1, 2]), ashtama: run([8]), ardha: run([4]), guruBala: run([2, 5, 7, 9, 11], slow.guru, 0) };
+    const next = l => l.filter(x => x.s > now).slice(0, 2).map(x => ({ rashi: x.i, house: house(x.i, rashi), s: x.s, e: x.e })), sh = at(slow.shani, now), gu = at(slow.guru, now), run = (hs, l = slow.shani, j = 400) => period(l, rashi, hs, now, j);
+    return { shani: { rashi: sh.i, house: house(sh.i, rashi), until: sh.e, next: next(slow.shani) }, guru: { rashi: gu.i, house: house(gu.i, rashi), until: gu.e, next: next(slow.guru) }, sadeSati: run([12, 1, 2]), ashtama: run([8]), ardha: run([4]), guruBala: run([2, 5, 7, 9, 11], slow.guru, 0) };
   }
 
   /** When a star (and padam, if given) last or next ran, nearest to moment t: {s, e}. */
@@ -1050,12 +1053,64 @@ const W = (() => {
       'చూ చే చో లా,లీ లూ లే లో,ఆ ఈ ఊ ఏ,ఓ వా వీ వూ,వే వో కా కీ,కూ ఘ ఙ ఛ,కే కో హా హీ,హూ హే హో డా,డీ డూ డే డో,మా మీ మూ మే,మో టా టీ టూ,టే టో పా పీ,పూ ష ణ ఠ,పే పో రా రీ,రూ రే రో తా,తీ తూ తే తో,నా నీ నూ నే,నో యా యీ యూ,యే యో భా భీ,భూ ధా భా ఢా,భే భో జా జీ,జూ జే జో ఖా,గా గీ గూ గే,గో సా సీ సూ,సే సో దా దీ,దూ శం ఝ థ,దే దో చా చీ'),
     planets: z('Ravi (Sun),Chandra (Moon),Kuja (Mars),Budha (Mercury),Guru (Jupiter),Shukra (Venus),Shani (Saturn),Rahu,Ketu', 'రవి,చంద్రుడు,కుజుడు,బుధుడు,గురువు,శుక్రుడు,శని,రాహువు,కేతువు'),
     short: z('Su,Mo,Ma,Me,Ju,Ve,Sa,Ra,Ke,La', 'ర,చం,కు,బు,గు,శు,శ,రా,కే,ల'),
+    // traditional meanings: dashas by planet, Shani and Guru by house from the birth rashi, and the 12 houses from the lagna. Sources: README
+    dashaM: [
+      ['confidence, courage and work with the government or people in authority', 'ఆత్మవిశ్వాసం, ధైర్యం, ప్రభుత్వం లేదా పై అధికారులతో పని'],
+      ['peace of mind, mother, home comforts and good food', 'మనశ్శాంతి, తల్లి, ఇంటి సుఖం, మంచి భోజనం'],
+      ['energy, courage, land, and brothers and sisters', 'శక్తి, ధైర్యం, భూమి, తోబుట్టువులు'],
+      ['learning, speaking well, skills and business', 'చదువు, మాట నేర్పు, నైపుణ్యం, వ్యాపారం'],
+      ['knowledge, good conduct, children, devotion and respect', 'జ్ఞానం, మంచి గుణాలు, పిల్లలు, దైవభక్తి, గౌరవం'],
+      ['marriage, comforts, vehicles and the arts', 'పెళ్లి, సుఖాలు, వాహనాలు, కళలు'],
+      ['steady hard work, service and patience', 'నిలకడగా కష్టపడడం, సేవ, ఓర్పు'],
+      ['foreign lands, change and a restless mind', 'విదేశాలు, మార్పులు, స్థిమితం లేని మనసు'],
+      ['distant journeys, time alone and spiritual interest', 'దూర ప్రయాణాలు, ఏకాంతం, ఆధ్యాత్మికత']],
+    shaniM: [
+      ['Middle part of Elinati Shani. Said to be a tiring time, with moves and extra work.', 'ఏలినాటి శని మధ్య భాగం. అలసట, స్థాన మార్పులు, ఎక్కువ పని ఉంటాయని చెబుతారు.'],
+      ['Last part of Elinati Shani. A time to be careful with money and patient at home.', 'ఏలినాటి శని చివరి భాగం. డబ్బు విషయంలో జాగ్రత్త, ఇంట్లో ఓర్పు అవసరమైన కాలం.'],
+      ['Said to bring a new position or job, gains and confidence.', 'కొత్త పదవి లేదా ఉద్యోగం, లాభాలు, ధైర్యం కలుగుతాయని చెబుతారు.'],
+      ['Called Ardhashtama Shani. A time to look after home and family ties.', 'దీన్ని అర్ధాష్టమ శని అంటారు. ఇంటిని, బంధుత్వాలను జాగ్రత్తగా చూసుకోవలసిన కాలం.'],
+      ['Said to unsettle the mind. Think twice before big decisions.', 'మనసు స్థిమితంగా ఉండదని చెబుతారు. పెద్ద నిర్ణయాలకు ముందు రెండుసార్లు ఆలోచించండి.'],
+      ['Said to clear opposition and bring ease all round.', 'అడ్డంకులు తొలగి, అన్ని విధాలా సుఖం కలుగుతుందని చెబుతారు.'],
+      ['Said to bring travel. A time for patience with your spouse and business partners.', 'ప్రయాణాలు ఉంటాయని చెబుతారు. జీవిత భాగస్వామితో, వ్యాపార భాగస్వాములతో ఓర్పు అవసరమైన కాలం.'],
+      ['Called Ashtama Shani. A time to go carefully and avoid big risks.', 'దీన్ని అష్టమ శని అంటారు. జాగ్రత్తగా ఉండి, పెద్ద సాహసాలు మానుకోవలసిన కాలం.'],
+      ['Said to put obstacles in the way of good plans. A time for patience.', 'మంచి పనులకు ఆటంకాలు వస్తాయని చెబుతారు. ఓర్పు అవసరమైన కాలం.'],
+      ['Said to bring pressure at work. A time to guard your good name.', 'పనిలో ఒత్తిడి ఉంటుందని చెబుతారు. మంచి పేరు కాపాడుకోవలసిన కాలం.'],
+      ['Said to bring income, respect and happiness.', 'ఆదాయం, గౌరవం, సంతోషం కలుగుతాయని చెబుతారు.'],
+      ['First part of Elinati Shani. Said to bring expenses, and effort with little return.', 'ఏలినాటి శని మొదటి భాగం. ఖర్చులు, తక్కువ ఫలితం ఇచ్చే శ్రమ ఉంటాయని చెబుతారు.']],
+    guruM: [
+      ['Said to bring a change of place and higher expenses.', 'స్థాన మార్పు, ఎక్కువ ఖర్చులు ఉంటాయని చెబుతారు.'],
+      ['Said to bring money, a happy home and words that carry weight.', 'ధనలాభం, ఇంట్లో సంతోషం, మాటకు విలువ కలుగుతాయని చెబుతారు.'],
+      ['Said to bring obstacles at work. A time for patience.', 'పనిలో ఆటంకాలు వస్తాయని చెబుతారు. ఓర్పు అవసరమైన కాలం.'],
+      ['Said to bring strain among relatives. A time for patience.', 'బంధువులతో ఇబ్బందులు వస్తాయని చెబుతారు. ఓర్పు అవసరమైన కాలం.'],
+      ['Linked with children, good company and support from people in authority.', 'పిల్లలు, మంచి స్నేహాలు, అధికారుల ఆదరణకు మంచి కాలమని చెబుతారు.'],
+      ['Said to bring rivals and extra effort.', 'పోటీదారులు, అదనపు శ్రమ ఉంటాయని చెబుతారు.'],
+      ['Linked with auspicious journeys, marriage and a happy home.', 'శుభ ప్రయాణాలు, పెళ్లి, ఇంటి సంతోషానికి మంచి కాలమని చెబుతారు.'],
+      ['Said to bring tiring journeys. A time to go slowly.', 'అలసట కలిగించే ప్రయాణాలు ఉంటాయని చెబుతారు. నిదానంగా ఉండవలసిన కాలం.'],
+      ['Said to bring good fortune and success in work.', 'అదృష్టం, పనుల్లో విజయం కలుగుతాయని చెబుతారు.'],
+      ['Said to bring uncertainty about your position. A time for care at work.', 'పదవి విషయంలో అనిశ్చితి ఉంటుందని చెబుతారు. పనిలో జాగ్రత్త అవసరమైన కాలం.'],
+      ['Said to bring a new position, respect and gains.', 'కొత్త పదవి, గౌరవం, లాభాలు కలుగుతాయని చెబుతారు.'],
+      ['Said to bring worry over expenses. A time for care with money.', 'ఖర్చుల గురించి ఆందోళన ఉంటుందని చెబుతారు. డబ్బు విషయంలో జాగ్రత్త అవసరమైన కాలం.']],
+    houseM: [
+      ['Yourself: body and nature', 'మీరు: శరీరం, స్వభావం'],
+      ['Money, food and family', 'ధనం, భోజనం, కుటుంబం'],
+      ['Brothers and sisters, courage', 'తోబుట్టువులు, ధైర్యం'],
+      ['Mother, home, land and vehicles', 'తల్లి, ఇల్లు, భూమి, వాహనాలు'],
+      ['Children and learning', 'పిల్లలు, చదువు'],
+      ['Rivals and obstacles', 'పోటీదారులు, అడ్డంకులు'],
+      ['Marriage, travel and trade', 'పెళ్లి, ప్రయాణం, వ్యాపారం'],
+      ['Hidden matters and inheritance', 'రహస్య విషయాలు, వారసత్వం'],
+      ['Good fortune, faith and pilgrimage', 'అదృష్టం, భక్తి, తీర్థయాత్రలు'],
+      ['Work, position and father', 'ఉద్యోగం, పదవి, తండ్రి'],
+      ['Income and gains', 'ఆదాయం, లాభాలు'],
+      ['Expenses', 'ఖర్చులు']],
     deities: z('Ashwini Devatas,Yama,Agni,Brahma,Chandra,Rudra,Aditi,Brihaspati,Sarpas (Nagas),Pitru Devatas,Bhaga,Aryama,Savita (Surya),Tvashta (Vishvakarma),Vayu,Indra and Agni,Mitra,Indra,Nirruti,Apah (the waters),Vishve Devas,Vishnu,Ashta Vasus,Varuna,Ajaikapada,Ahirbudhnya,Pusha', 'అశ్వినీ దేవతలు,యముడు,అగ్ని,బ్రహ్మ,చంద్రుడు,రుద్రుడు,అదితి,బృహస్పతి,సర్పాలు,పితృ దేవతలు,భగుడు,అర్యముడు,సవిత (సూర్యుడు),త్వష్ట (విశ్వకర్మ),వాయువు,ఇంద్రాగ్నులు,మిత్రుడు,ఇంద్రుడు,నిరృతి,జలం,విశ్వేదేవులు,విష్ణువు,అష్ట వసువులు,వరుణుడు,అజైకపాదుడు,అహిర్బుధ్న్యుడు,పూషుడు'),
     // sentences with something filled in: [English, Telugu]
     say: {
+      inHouse: (p, n) => [`${p} in house ${n}`, `${p} ${n}వ స్థానంలో`], countF: r => [`Houses are counted from ${r} rashi.`, `${r} రాశి నుండి స్థానాల లెక్క.`], ifRashi: r => [`If the rashi is ${r}`, `${r} రాశి అయితే`],
+      linked: x => [`Traditionally linked with ${x}.`, `సంప్రదాయం ప్రకారం వీటికి సంబంధించిన కాలం: ${x}.`], mahaT: p => [`${p} mahadasha`, `${p} మహాదశ`], antarT: p => [`${p} antardasha`, `${p} అంతర్దశ`], begins: x => [`${x} begins`, `${x} మొదలు`], sadeTo: d => [`Elinati Shani runs until ${d}.`, `ఏలినాటి శని ${d} వరకు.`],
+      differ: (a, x, b, y) => [`The two methods differ, so no meaning is shown. Traditional: ${a}, until ${x}. Drik: ${b}, until ${y}.`, `రెండు పద్ధతులు వేర్వేరు దశ ఇస్తున్నాయి, కాబట్టి అర్థం చూపడం లేదు. సంప్రదాయ: ${a}, ${x} వరకు. దృక్: ${b}, ${y} వరకు.`],
       forP: n => [`For ${n}`, `${n} కోసం`], askRem: n => [`Remove ${n}?`, `${n} వివరాలు తొలగించాలా?`], restored: n => [`${n} added from the copy.`, `కాపీ నుండి ${n} చేర్చాం.`],
       // My jathakam
-      newMaha: (p, d) => [`${p} mahadasha from ${d}`, `${p} మహాదశ, ${d} నుండి`], newAntar: (p, a, b) => [`${p}, ${a} to ${b}`, `${p}, ${a} నుండి ${b} వరకు`],
       placed: (r, n, d) => [`In ${r}, house ${n} from the rashi, until ${d}`, `${r}లో, రాశి నుండి ${n}వ స్థానం, ${d} వరకు`], runYes: d => [`Yes, until ${d}`, `ఉంది, ${d} వరకు`], runGap: g => [`with a break from ${g}`, `మధ్యలో విరామం: ${g}`], gapFT: (a, b) => [`${a} to ${b}`, `${a} నుండి ${b} వరకు`],
       runBreak: d => [`On a break until ${d}`, `${d} వరకు విరామం`], runTo: d => [`then again, up to ${d}`, `తర్వాత మళ్ళీ ${d} వరకు`], runNext: (a, b) => [`Not now. Next: ${a} to ${b}`, `ఇప్పుడు లేదు. తర్వాత: ${a} నుండి ${b} వరకు`],
       from: c => [`Showing ${c}, from your time zone.`, `మీ టైమ్ జోన్ బట్టి ${c} చూపుతోంది.`], house: n => [`House ${n}`, `${n}వ ఇంట`], nightOnly: () => ['night only', 'రాత్రి మాత్రమే'],
@@ -1132,10 +1187,10 @@ const W = (() => {
       // family
       whoL: ['Whose times to show', 'ఎవరి సమయాలు'], genN: ['General', 'అందరికీ'], addN: ['Add', 'చేర్చు'], hasB: ['Birth details saved', 'పుట్టిన వివరాలు ఉన్నాయి'], cancel: ['Cancel', 'వద్దు'], savedIs: ['Saved star:', 'భద్రపరచిన నక్షత్రం:'], copyT: ['Keep a copy', 'కాపీ ఉంచుకోండి'], copyP: ['Everyone here is saved only in this browser. Clearing its data or changing phones removes them. A copy is a small file you keep. It includes names and any birth details.', 'ఇక్కడి వివరాలు ఈ బ్రౌజర్‌లో మాత్రమే ఉంటాయి. దాని డేటా తొలగించినా, ఫోన్ మార్చినా పోతాయి. కాపీ అంటే మీరు దాచుకునే చిన్న ఫైల్. అందులో పేర్లు, పుట్టిన వివరాలు ఉంటాయి.'], saveC: ['Save a copy', 'కాపీ భద్రపరచు'], restC: ['Restore from a copy', 'కాపీ నుండి తిరిగి తెచ్చు'], badFile: ['This file is not a copy from this site.', 'ఇది ఈ సైట్ కాపీ ఫైల్ కాదు.'],
       // my jathakam
-      navJ: ['Jathakam', 'జాతకం'], forget: ['Forget these details', 'ఈ వివరాలు తొలగించు'], nowT: ['Dasha now', 'ఇప్పుడు నడుస్తున్న దశ'], maha: ['Main period (mahadasha)', 'మహాదశ'], antar: ['Sub-period (antardasha)', 'అంతర్దశ'], nextD: ['Next', 'తర్వాత'], otherD: ['a different period now:', 'ఇప్పుడు నడుస్తున్న దశ వేరు:'], dashaN: ['These dates can move by months between the two methods, and by days or weeks if the birth time is a few minutes out.', 'పద్ధతిని బట్టి ఈ తేదీలు కొన్ని నెలలు మారవచ్చు. పుట్టిన సమయం కొన్ని నిమిషాలు తేడా ఉన్నా రోజులు లేదా వారాలు మారవచ్చు.'], gochT: ['Shani and Guru now', 'ఇప్పుడు శని, గురువు'], sadeS: ['Elinati Shani (Sade Sati)', 'ఏలినాటి శని'], ashtaS: ['Ashtama Shani', 'అష్టమ శని'], ardhaS: ['Ardhashtama Shani', 'అర్ధాష్టమ శని'], guruB: ['Guru balam', 'గురు బలం'], gochN: ['Counted from the birth rashi. Elinati Shani: Shani in the 12th, 1st or 2nd. Ashtama: the 8th. Ardhashtama: the 4th. Guru balam: Guru in the 2nd, 5th, 7th, 9th or 11th. These are only dates. A purohit looks at the whole chart before saying what they mean for you.', 'జన్మ రాశి నుండి లెక్క. ఏలినాటి శని: శని 12, 1, 2 స్థానాల్లో. అష్టమ శని: 8. అర్ధాష్టమ శని: 4. గురు బలం: గురువు 2, 5, 7, 9, 11 స్థానాల్లో. ఇవి తేదీలు మాత్రమే. మీకు వాటి అర్థం ఏమిటో పురోహితులు పూర్తి జాతకం చూసి చెబుతారు.'], meanT: ['What do these words mean?', 'ఈ పదాల అర్థం ఏమిటి?'], mean_star: ['The star the Moon was in when you were born. Pujas and good times are based on it.', 'మీరు పుట్టినప్పుడు చంద్రుడు ఉన్న నక్షత్రం. పూజలకు, మంచి సమయాలకు దీన్నే వాడతారు.'], mean_rashi: ['The rashi, one of twelve, that the Moon was in. In the square it is the box with the Moon.', 'పన్నెండు రాశుల్లో చంద్రుడు ఉన్న రాశి. చక్రంలో చంద్రుడు ఉన్న గడి.'], mean_lagna: ['The rashi rising in the east when you were born. It changes about every two hours, so it needs the right birth time. It is the shaded box.', 'మీరు పుట్టినప్పుడు తూర్పున ఉదయిస్తున్న రాశి. సుమారు రెండు గంటలకోసారి మారుతుంది, కాబట్టి సరైన సమయం కావాలి. చక్రంలో రంగు ఉన్న గడి.'], mean_dasha: ['A cycle of 120 years shared between nine planets. Your birth star decides where it starts.', 'తొమ్మిది గ్రహాలు పంచుకునే 120 ఏళ్ల చక్రం. ఎక్కడ మొదలవుతుందో జన్మ నక్షత్రం నిర్ణయిస్తుంది.'], takeT: ['Take it to your purohit', 'పురోహితునికి చూపడానికి'], print: ['Print or save as PDF', 'ప్రింట్ లేదా PDF'], takeN: ['Both include the birth details, so send them only to someone you trust.', 'రెండిటిలోనూ పుట్టిన వివరాలు ఉంటాయి. నమ్మిన వారికే పంపండి.'],
+      nowH: ['Now', 'ఇప్పుడు'], aheadT: ['Dates ahead', 'రాబోయే తేదీలు'], tagG: ['Traditionally good', 'మంచి కాలం'], tagC: ['Take care', 'జాగ్రత్త కాలం'], genM: ['General traditional meanings, not a prediction. A purohit looks at the whole chart.', 'ఇవి సంప్రదాయంలో చెప్పే సాధారణ అర్థాలు, జోస్యం కాదు. పురోహితులు పూర్తి జాతకం చూసి చెబుతారు.'], srcT: ['Where do these meanings come from?', 'ఈ అర్థాలు ఎక్కడివి?'], srcP: ['Shani and Guru come from Phaladeepika (chapter 26) and Brihat Samhita (chapter 104). Houses and dashas come mainly from Phaladeepika and Brihat Parashara Hora Shastra. For Ketu, spiritual interest is common custom. We chose gentle words: the old books also speak of illness and loss, and say the result depends on the whole chart.', 'శని, గురువు ఫలితాలు ఫలదీపిక (26వ అధ్యాయం), బృహత్ సంహిత (104వ అధ్యాయం) నుండి. స్థానాలు, దశల అర్థాలు ముఖ్యంగా ఫలదీపిక, బృహత్ పరాశర హోరా శాస్త్రం నుండి. కేతువుకు ఆధ్యాత్మికత అనేది వాడుకలో ఉన్న మాట. మెత్తని మాటలు వాడాం: పాత గ్రంథాలు అనారోగ్యం, నష్టాల గురించి కూడా చెబుతాయి, ఫలితం పూర్తి జాతకంపై ఆధారపడుతుందని అంటాయి.'], easyD: ['Traditionally days to go easy. Put off big starts if you can.', 'సంప్రదాయం ప్రకారం నిదానంగా ఉండవలసిన రోజులు. వీలైతే పెద్ద పనులు మొదలుపెట్టకండి.'], chHow: ['Each box is a rashi and each short name is a planet. The shaded box is your lagna, the 1st house. Count the others clockwise from it.', 'ప్రతి గడి ఒక రాశి, అందులోని అక్షరాలు గ్రహాలు. రంగు ఉన్న గడి మీ లగ్నం, అదే 1వ స్థానం. అక్కడి నుండి గడియారం దిశలో లెక్కించండి.'], houseT: ['What does each house stand for?', 'ఏ స్థానం దేనికి?'], allP: ['All dashas and Shani periods, with dates', 'అన్ని దశలు, శని కాలాలు, తేదీలతో'], needB: ['Dashas and the chakram need the date, time and place of birth.', 'దశలు, జాతక చక్రం చూడడానికి పుట్టిన తేదీ, సమయం, ఊరు కావాలి.'],
+      navJ: ['Jathakam', 'జాతకం'], forget: ['Forget these details', 'ఈ వివరాలు తొలగించు'], maha: ['Main period (mahadasha)', 'మహాదశ'], antar: ['Sub-period (antardasha)', 'అంతర్దశ'], dashaN: ['These dates can move by months between the two methods, and by days or weeks if the birth time is a few minutes out.', 'పద్ధతిని బట్టి ఈ తేదీలు కొన్ని నెలలు మారవచ్చు. పుట్టిన సమయం కొన్ని నిమిషాలు తేడా ఉన్నా రోజులు లేదా వారాలు మారవచ్చు.'], gochT: ['Shani and Guru now', 'ఇప్పుడు శని, గురువు'], sadeS: ['Elinati Shani (Sade Sati)', 'ఏలినాటి శని'], ashtaS: ['Ashtama Shani', 'అష్టమ శని'], ardhaS: ['Ardhashtama Shani', 'అర్ధాష్టమ శని'], guruB: ['Guru balam', 'గురు బలం'], gochN: ['Counted from the birth rashi. Elinati Shani: Shani in the 12th, 1st or 2nd. Ashtama: the 8th. Ardhashtama: the 4th. Guru balam: Guru in the 2nd, 5th, 7th, 9th or 11th. These are only dates. A purohit looks at the whole chart before saying what they mean for you.', 'జన్మ రాశి నుండి లెక్క. ఏలినాటి శని: శని 12, 1, 2 స్థానాల్లో. అష్టమ శని: 8. అర్ధాష్టమ శని: 4. గురు బలం: గురువు 2, 5, 7, 9, 11 స్థానాల్లో. ఇవి తేదీలు మాత్రమే. మీకు వాటి అర్థం ఏమిటో పురోహితులు పూర్తి జాతకం చూసి చెబుతారు.'], meanT: ['What do these words mean?', 'ఈ పదాల అర్థం ఏమిటి?'], mean_star: ['The star the Moon was in when you were born. Pujas and good times are based on it.', 'మీరు పుట్టినప్పుడు చంద్రుడు ఉన్న నక్షత్రం. పూజలకు, మంచి సమయాలకు దీన్నే వాడతారు.'], mean_rashi: ['The rashi, one of twelve, that the Moon was in. In the square it is the box with the Moon.', 'పన్నెండు రాశుల్లో చంద్రుడు ఉన్న రాశి. చక్రంలో చంద్రుడు ఉన్న గడి.'], mean_lagna: ['The rashi rising in the east when you were born. It changes about every two hours, so it needs the right birth time. It is the shaded box.', 'మీరు పుట్టినప్పుడు తూర్పున ఉదయిస్తున్న రాశి. సుమారు రెండు గంటలకోసారి మారుతుంది, కాబట్టి సరైన సమయం కావాలి. చక్రంలో రంగు ఉన్న గడి.'], mean_dasha: ['A cycle of 120 years shared between nine planets. Your birth star decides where it starts.', 'తొమ్మిది గ్రహాలు పంచుకునే 120 ఏళ్ల చక్రం. ఎక్కడ మొదలవుతుందో జన్మ నక్షత్రం నిర్ణయిస్తుంది.'], takeT: ['Take it to your purohit', 'పురోహితునికి చూపడానికి'], print: ['Print or save as PDF', 'ప్రింట్ లేదా PDF'], takeN: ['The printout also has the planet positions and navamsa. Both include the birth details, so send them only to someone you trust.', 'ప్రింట్‌లో గ్రహ స్థితులు, నవాంశ కూడా ఉంటాయి. రెండిటిలోనూ పుట్టిన వివరాలు ఉంటాయి. నమ్మిన వారికే పంపండి.'],
       nameT: ['Name letters and birthday', 'పేరు అక్షరాలు, పుట్టినరోజు'], notNow: ['Not now', 'ఇప్పుడు లేదు'], showJ: ['Show the jathakam', 'జాతకం చూపు'],
-      fullC: ['Full birth chart', 'పూర్తి జాతక చక్రం'], born: ['At birth', 'పుట్టినప్పుడు'], lord: ['Ruling planet', 'నక్షత్రాధిపతి'], deity: ['Deity', 'అధిదేవత'], vara: ['Day', 'వారం'], chakram: ['Jathaka chakram', 'జాతక చక్రం'], rashiC: ['Rashi', 'రాశి'], navC: ['Navamsa', 'నవాంశ'], planetT: ['Planet positions', 'గ్రహ స్థితులు'], planet: ['Planet', 'గ్రహం'], retro: ['retrograde', 'వక్రం'], dasha: ['Vimshottari dasha', 'వింశోత్తరి దశ'], dashaNow: ['Running now', 'ప్రస్తుతం'],
-      calcNote: ['These are calculated positions and periods. This site does not make predictions from them.', 'ఇవి లెక్కించిన గ్రహ స్థితులు, దశలు మాత్రమే. ఈ సైట్ ఫలితాలు చెప్పదు.']
+      fullC: ['Full birth chart', 'పూర్తి జాతక చక్రం'], born: ['At birth', 'పుట్టినప్పుడు'], lord: ['Ruling planet', 'నక్షత్రాధిపతి'], deity: ['Deity', 'అధిదేవత'], vara: ['Day', 'వారం'], chakram: ['Jathaka chakram', 'జాతక చక్రం'], rashiC: ['Rashi', 'రాశి'], navC: ['Navamsa', 'నవాంశ'], planetT: ['Planet positions', 'గ్రహ స్థితులు'], planet: ['Planet', 'గ్రహం'], retro: ['retrograde', 'వక్రం'], dasha: ['Vimshottari dasha', 'వింశోత్తరి దశ']
     }
   };
 })();
@@ -1507,7 +1562,7 @@ async function showYear(y) {
   $('#addAll').disabled = false; $('#addAll').onclick = () => festIcs(all);
 }
 
-// My jathakam: the birth chart, the periods running now, and Shani and Guru from the birth rashi. Calculations only, no predictions.
+// Jathakam: what is running now and what is coming, in plain traditional meanings, then the birth chart. The planet tables are only in the printout.
 const CELL = [11, 0, 1, 2, 10, null, null, 3, 9, null, null, 4, 8, 7, 6, 5];       // South Indian layout, fixed rashis
 function chakram(b, title, f) {
   const at = r => [...(f(b.lagna) === r ? [9] : []), ...b.planets.flatMap((p, i) => f(p) === r ? [i] : [])];
@@ -1520,16 +1575,42 @@ const starPada = (s, p) => w(W.stars, s) + (p == null ? '' : ` ${t('padam').toLo
 
 const running = (b, now) => { const i = b.dashas.findIndex(x => now >= x.s && now < x.e), m = b.dashas[i], k = m ? m.sub.findIndex(x => now >= x.s && now < x.e) : -1; return m && { m, a: m.sub[k], next: m.sub[k + 1] || (b.dashas[i + 1] || { sub: [] }).sub[0], nextM: b.dashas[i + 1] }; };
 
-/** The main period and sub-period now, what follows, and a note if the other method disagrees. */
-function dashaHtml(b, o) {
-  const now = Date.now(), r = running(b, now), z = running(o, now), pl = x => w(W.planets, x.planet); if (!r) return '';
-  return `<section class="part"><h2 class="rule">${t('nowT')}</h2>${table([row(t('maha'), `<strong>${pl(r.m)}</strong>, ${until(monthYear(r.m.e))}`), row(t('antar'), `<strong>${pl(r.a)}</strong>, ${until(monthYear(r.a.e))}`),
-    r.next && row(t('nextD'), r.next.s >= r.m.e ? say('newMaha', pl(r.nextM), monthYear(r.nextM.s)) : say('newAntar', pl(r.next), monthYear(r.next.s), monthYear(r.next.e)))])}
-    ${z && (z.m.planet !== r.m.planet || z.a.planet !== r.a.planet) ? `<p class="warn">${t('gives_' + otherMethod())} ${t('otherD')} <strong>${pl(z.m)}, ${pl(z.a)}</strong>, ${until(monthYear(z.a.e))}.</p>` : ''}<p class="msg">${t('dashaN')}</p></section>`;
+const GOOD = { shani: [3, 6, 11], guru: [2, 5, 7, 9, 11] };        // Phaladeepika 26, Brihat Samhita 104
+const dayY = ms => dateFmt(E.dateIn(ms, S.city.tz), { day: 'numeric', month: 'short', year: 'numeric' }).replace(/,(?=\d)/, ', ');
+const monY = ms => dateFmt(E.dateIn(ms, S.city.tz), { month: 'short', year: 'numeric' });
+const tag = good => `<span class="rate ${good ? 'pyes' : 'pweak'}">${t(good ? 'tagG' : 'tagC')}</span>`;
+const linked = planet => say('linked', w(W.dashaM, planet));
+/** What is running and what comes next, for one birth rashi. b and o are the birth by the chosen and the other method, if known. */
+function reading(rashi, b, o) {
+  const now = Date.now(), g = E.gochara(rashi, now), sade = g.sadeSati, inSade = h => [12, 1, 2].includes(h), items = [], ahead = [], pl = i => w(W.planets, i);
+  const item = (h, until, text, good) => items.push(`<li><h3>${h}${good == null ? '' : ` ${tag(good)}`}</h3>${until ? `<small>${until}</small>` : ''}<p>${text}</p></li>`), add = (s, date, h, text, good) => ahead.push({ s, x: `<li><time>${date}</time><div><strong>${h}</strong>${good == null ? '' : ` ${tag(good)}`}<p>${text}</p></div></li>` });
+  if (b) {
+    const r = running(b, now), z = running(o, now), T = S.method === 'surya' ? r : z, D = S.method === 'surya' ? z : r;
+    // a dasha gets a meaning only when both methods give the same one
+    if (r && z) {
+      const m = r.m.planet === z.m.planet, a = m && r.a.planet === z.a.planet, no = k => say('differ', pl(T[k].planet), monthYear(T[k].e), pl(D[k].planet), monthYear(D[k].e));
+      if (m) item(say('mahaT', pl(r.m.planet)), until(monthYear(r.m.e)), linked(r.m.planet)); else item(t('maha'), '', no('m'));
+      if (a) item(say('antarT', pl(r.a.planet)), until(monthYear(r.a.e)), linked(r.a.planet)); else if (m) item(t('antar'), '', no('a'));
+      if (a && r.next) { const main = r.next.s >= r.m.e; add(r.next.s, monthYear(r.next.s), say('begins', say(main ? 'mahaT' : 'antarT', pl(r.next.planet))), linked(r.next.planet)); }
+    }
+  }
+  const sadeEnd = h => inSade(h) && sade ? ' ' + say('sadeTo', monY(sade.e)) : '';
+  item(say('inHouse', pl(6), g.shani.house), until(dayY(g.shani.until)), w(W.shaniM, g.shani.house - 1) + sadeEnd(g.shani.house), GOOD.shani.includes(g.shani.house));
+  item(say('inHouse', pl(4), g.guru.house), until(dayY(g.guru.until)), w(W.guruM, g.guru.house - 1), GOOD.guru.includes(g.guru.house));
+  const easy = E.spans('rashi', now, now + 60 * 864e5).filter(x => x.e > now && (x.i - rashi + 12) % 12 === 7).slice(0, 2), range2 = x => `${dayY(x.s)} – ${dayY(x.e)}`;
+  add(easy[0].s, easy.map(x => whenLong(x.s, x.e)).join('<br>'), t('ashtama').replace(/^.*\((.*)\)$/, '$1'), t('easyD'));
+  for (const x of g.shani.next.slice(0, 1)) add(x.s, range2(x), say('inHouse', pl(6), x.house), w(W.shaniM, x.house - 1) + sadeEnd(x.house), GOOD.shani.includes(x.house));
+  for (const x of g.guru.next) add(x.s, range2(x), say('inHouse', pl(4), x.house), w(W.guruM, x.house - 1), GOOD.guru.includes(x.house));
+  if (sade && !sade.started && !(g.shani.next[0] && g.shani.next[0].s >= sade.s)) add(sade.s, `${monY(sade.s)} – ${monY(sade.e)}`, t('sadeS'), w(W.shaniM, 11), false);
+  return `<h2 class="rule">${t('nowH')}</h2><ul class="now">${items.join('')}</ul><p class="msg">${t('genM')} ${say('countF', w(W.rashis, rashi))}</p><h2 class="rule gap">${t('aheadT')}</h2><ul class="ahead">${ahead.sort((p, q) => p.s - q.s).map(x => x.x).join('')}</ul>`;
 }
+/** The same for a star that may fall in two rashis, with where the meanings come from. */
+const readingHtml = (rashis, b, o) => `<section class="part">${rashis.length === 1 ? reading(rashis[0], b, o) : rashis.map((r, i) => `<details${i ? '' : ' open'}><summary>${say('ifRashi', w(W.rashis, r))}</summary>${reading(r, b, o)}</details>`).join('')}<details class="noprint"><summary>${t('srcT')}</summary><p class="msg">${t('srcP')}</p></details></section>`;
+/** The 12 houses from the lagna: what each stands for and which planets are in it. */
+const housesHtml = b => `<ol class="houses">${W.houseM.map((x, k) => { const r = (b.lagna.rashi + k) % 12, P = b.planets.flatMap((p, i) => p.rashi === r ? [w(W.planets, i)] : []); return `<li><span>${x[S.lang]}</span><small>${w(W.rashis, r)}${P.length ? `: <b>${P.join(', ')}</b>` : ''}</small></li>`; }).join('')}</ol>`;
 /** Shani and Guru counted from one birth rashi. */
 function gocharaTable(rashi) {
-  const now = Date.now(), g = E.gochara(rashi, now), day = ms => dateFmt(E.dateIn(ms, S.city.tz), { day: 'numeric', month: 'short', year: 'numeric' }).replace(/,(?=\d)/, ', '), mon = ms => dateFmt(E.dateIn(ms, S.city.tz), { month: 'short', year: 'numeric' });
+  const now = Date.now(), g = E.gochara(rashi, now), day = dayY, mon = monY;
   const FAR = now + 10 * 365.25 * 864e5;
   const say1 = (p, far) => {
     if (!p || (far && p.s > FAR)) return t('notNow');            // a period decades away is no help to anyone
@@ -1539,7 +1620,6 @@ function gocharaTable(rashi) {
   const where = (i, x) => row(w(W.planets, i), say('placed', w(W.rashis, x.rashi), x.house, day(x.until)));
   return table([where(6, g.shani), row(t('sadeS'), say1(g.sadeSati)), row(t('ashtaS'), say1(g.ashtama, true)), row(t('ardhaS'), say1(g.ardha, true)), where(4, g.guru), row(t('guruB'), say1(g.guruBala))]);
 }
-const gocharaHtml = list => `<section class="part"><h2 class="rule">${t('gochT')}</h2>${list.map(([name, rashi], i) => name ? `<details${i ? '' : ' open'}><summary>${name}</summary>${gocharaTable(rashi)}</details>` : gocharaTable(rashi)).join('')}<p class="msg">${t('gochN')}</p></section>`;
 /** Plain text of the chart, for WhatsApp. */
 function shareText(q, b) {
   const r = running(b, Date.now()), f = p => p.map((x, i) => `${w(W.planets, i)}: ${w(W.rashis, x.rashi)}`).join('\n');
@@ -1548,26 +1628,26 @@ function shareText(q, b) {
 }
 /** The whole page for one birth. p is the saved person it belongs to, if any. */
 function chartHtml(q, p) {
-  const b = E.birth(q.date, q.min, q.city), now = Date.now(), L = W.letters[b.star][S.lang].split(' '), used = p && p.star === b.star && p.pada === b.pada, nb = b.masa.adhika ? null : E.tithiDay(b.masa.i, b.tithi, today(), S.city), warn = [];
+  const b = E.birth(q.date, q.min, q.city), now = Date.now(), L = W.letters[b.star][S.lang].split(' '), used = p && p.star === b.star && p.pada === b.pada, nb = b.masa.adhika ? null : E.tithiDay(b.masa.i, b.tithi, today(), S.city), warn = [], mine = p ? E.rashisOf(p) : [b.rashi], rs = mine.includes(b.rashi) ? [b.rashi] : mine;     // the saved star decides the rashi, as it does for good times
   if (b.edge != null) warn.push(say('edge', w(W.stars, b.edge)));
   const o = E.using(otherMethod(), () => E.birth(q.date, q.min, q.city)), same = o.star === b.star && o.pada === b.pada;
   const both = same ? `<p class="msg">${t('bothSame')}</p>` : `<div class="other"><p>${t('gives_' + otherMethod())} <strong>${starPada(o.star, o.pada)}</strong>, ${w(W.rashis, o.rashi)} ${t('rashi').toLowerCase()}.</p><p class="msg">${t('bothWhy')}</p><p class="acts"><button type="button" class="link" data-use="${o.star},${o.pada}">${t('useO')}</button></p></div>`;
   const D = b.dashas, cur = D.find(x => now >= x.s && now < x.e), sub = cur && cur.sub.find(x => now >= x.s && now < x.e);
   return `<h1 class="title">${t('navJ')}</h1>${whoBar(false, !p)}
-    <div class="sum gap"><p>${q.name ? esc(q.name) + ', ' : ''}${dayLong(q.date)}, ${timeIn(b.t, q.city.tz)}, ${esc(cityName(q.city))}</p><h2 class="big">${w(W.stars, b.star)}</h2><p class="padam">${t('padam')} ${b.pada + 1}, ${w(W.rashis, b.rashi)} ${t('rashi').toLowerCase()} · ${w(W.rashis, b.lagna.rashi)} ${t('lagna').toLowerCase()}${b.lagnaEdge != null ? ` <small>(${say('lagnaEdge', w(W.rashis, b.lagnaEdge))})</small>` : ''}</p><p class="msg">${t('by_' + S.method)}</p>
+    <div class="sum gap"><p>${q.name ? esc(q.name) + ', ' : ''}${dayLong(q.date)}, ${timeIn(b.t, q.city.tz)}, ${esc(cityName(q.city))}</p><h2 class="big">${w(W.stars, b.star)}</h2><p class="padam">${t('padam')} ${b.pada + 1}, ${w(W.rashis, b.rashi)} ${t('rashi').toLowerCase()} · ${w(W.rashis, b.lagna.rashi)} ${t('lagna').toLowerCase()}${b.lagnaEdge != null ? ` <small>(${say('lagnaEdge', w(W.rashis, b.lagnaEdge))})</small>` : ''}</p>${same ? '' : `<p class="msg">${t('by_' + S.method)}</p>`}
     ${warn.map(x => `<p class="warn">${x}</p>`).join('')}<p class="acts">${used ? `<span class="ok">✓ ${t('using')}</span>` : `${p ? `<span>${t('savedIs')} <strong>${starPada(p.star, p.pada)}</strong></span>` : ''}<button type="button" class="${p ? 'link' : 'go'}" data-use="${b.star},${b.pada}">${t(p ? 'useO' : 'useIt')}</button>`}<button type="button" class="link" data-edit>${t('editB')}</button>${p && p.birth && !S.chart ? `<button type="button" class="link" data-forget>${t('forget')}</button>` : ''}</p>${both}</div>
-    <section class="part"><h2 class="rule">${t('chakram')}</h2><div class="charts">${chakram(b, t('rashiC'), p => p.rashi)}</div>
-    <details class="noprint"><summary>${t('meanT')}</summary><dl class="mean">${['star', 'rashi', 'lagna', 'dasha'].map(k => `<dt>${t(k)}</dt><dd>${t('mean_' + k)}</dd>`).join('')}</dl><p class="msg">${W.short.map((x, i) => `${x[S.lang]} ${i === 9 ? t('lagna') : w(W.planets, i)}`).join(', ')}</p></details></section>
-    ${dashaHtml(b, o)}${gocharaHtml([['', b.rashi]])}
+    ${readingHtml(rs, b, o)}
+    <section class="part"><h2 class="rule">${t('chakram')}</h2><div class="charts">${chakram(b, t('rashiC'), p => p.rashi)}</div><p class="msg">${t('chHow')}</p>
+    <details class="noprint"><summary>${t('houseT')}</summary>${housesHtml(b)}</details>
+    <details class="noprint"><summary>${t('meanT')}</summary><dl class="mean">${['star', 'rashi', 'lagna', 'dasha'].map(k => `<dt>${t(k)}</dt><dd>${t('mean_' + k)}</dd>`).join('')}</dl><p class="msg">${W.short.map((x, i) => `${x[S.lang]} ${i === 9 ? t('lagna') : w(W.planets, i)}`).join(', ')}</p></details>
+    <details class="topr"><summary>${t('allP')}</summary><h3>${t('dasha')}</h3>${D.map(x => `<details class="das${x === cur ? ' cur' : ''}"><summary><span>${w(W.planets, x.planet)}</span><small>${monthYear(Math.max(x.s, b.t))} – ${monthYear(x.e)}</small></summary><ul class="wins">${x.sub.filter(z => z.e > b.t).map(z => `<li${z === sub ? ' class="cur"' : ''}><span>${w(W.planets, z.planet)}</span><small>${monthYear(Math.max(z.s, b.t))} – ${monthYear(z.e)}</small></li>`).join('')}</ul></details>`).join('')}<p class="msg">${t('dashaN')}</p>${rs.map(r => `<h3>${t('gochT')} (${w(W.rashis, r)})</h3>${gocharaTable(r)}`).join('')}<p class="msg">${t('gochN')}</p></details></section>
     <section class="part"><h2 class="rule">${t('nameT')}</h2>
     ${table([row(t('letters'), L.map((x, i) => i === b.pada ? `<strong class="pick">${x}</strong>` : x).join(', ')), row(t('tithiB'), tithiName(b.tithi) + ', ' + masaName(b.masa)), nb && row(t('nextB'), `<a href="#day/${nb}">${dayLong(nb)}</a> <small>(${esc(cityShort(S.city))})</small>`)])}</section>
     <section class="part noprint"><h2 class="rule">${t('takeT')}</h2><p class="acts"><button type="button" class="go" data-print>${t('print')}</button>${waIcon(shareText(q, b), t('wa'))}</p><p class="msg">${t('takeN')}</p></section>
     <details class="full noprint" id="told"${q.told ? ' open' : ''}><summary>${t('toldT')}</summary><p class="lead">${t('toldP')}</p><div class="form in"><label>${t('star')}<select id="ts">${opts([['', t('choose')], ...W.stars.map((x, i) => [i, x[S.lang]])])}</select></label><label>${t('padam')}<select id="tp">${opts([['', t('unsure')], ...[0, 1, 2, 3].map(i => [i, i + 1])])}</select></label></div><div id="tr" aria-live="polite"></div></details>
-    <details class="full" id="fullC"><summary>${t('fullC')}</summary><div class="cols"><section><h2 class="rule">${t('born')}</h2>${table([row(t('lagna'), w(W.rashis, b.lagna.rashi) + (b.lagnaEdge != null ? ` <small>${say('lagnaEdge', w(W.rashis, b.lagnaEdge))}</small>` : '')), row(t('lord'), w(W.planets, E.starLord(b.star))), row(t('deity'), w(W.deities, b.star)), b.vara != null && row(t('vara'), w(W.varas, b.vara)), row(t('year'), w(W.years, b.masa.samvatsara))])}</section>
-    <section><h2 class="rule">${t('dasha')}</h2>${cur ? `<p>${t('dashaNow')}: <strong>${w(W.planets, cur.planet)}</strong>${sub ? `, ${w(W.planets, sub.planet)} <small>${until(monthYear(sub.e))}</small>` : ''}</p>` : ''}
-      ${D.map(x => `<details class="das${x === cur ? ' cur' : ''}"><summary><span>${w(W.planets, x.planet)}</span><small>${monthYear(Math.max(x.s, b.t))} – ${monthYear(x.e)}</small></summary><ul class="wins">${x.sub.filter(z => z.e > b.t).map(z => `<li${z === sub ? ' class="cur"' : ''}><span>${w(W.planets, z.planet)}</span><small>${monthYear(Math.max(z.s, b.t))} – ${monthYear(z.e)}</small></li>`).join('')}</ul></details>`).join('')}</section>
+    <div class="ponly"><section><h2 class="rule">${t('born')}</h2>${table([row(t('lagna'), w(W.rashis, b.lagna.rashi) + (b.lagnaEdge != null ? ` <small>${say('lagnaEdge', w(W.rashis, b.lagnaEdge))}</small>` : '')), row(t('lord'), w(W.planets, E.starLord(b.star))), row(t('deity'), w(W.deities, b.star)), b.vara != null && row(t('vara'), w(W.varas, b.vara)), row(t('year'), w(W.years, b.masa.samvatsara))])}</section>
     <section class="full"><h2 class="rule">${t('navC')}</h2><div class="charts">${chakram(b, t('navC'), p => p.navamsa)}</div></section>
-    <section class="full"><h2 class="rule">${t('planetT')}</h2><table class="pl"><tr><th scope="col">${t('planet')}</th><th scope="col">${t('rashi')}</th><th scope="col">${t('star')}</th></tr>${[[t('lagna'), b.lagna], ...b.planets.map((p, i) => [w(W.planets, i), p])].map(([n, p], i) => `<tr><th scope="row">${n}${p.retro && i < 8 && i > 0 ? ` <small>${t('retro')}</small>` : ''}</th><td>${w(W.rashis, p.rashi)}<br><small>${degree(p.lon)}</small></td><td>${w(W.stars, p.star)} ${p.pada + 1}</td></tr>`).join('')}</table></section></div></details><p class="msg">${t('calcNote')}</p>`;
+    <section class="full"><h2 class="rule">${t('planetT')}</h2><table class="pl"><tr><th scope="col">${t('planet')}</th><th scope="col">${t('rashi')}</th><th scope="col">${t('star')}</th></tr>${[[t('lagna'), b.lagna], ...b.planets.map((p, i) => [w(W.planets, i), p])].map(([n, p], i) => `<tr><th scope="row">${n}${p.retro && i < 8 && i > 0 ? ` <small>${t('retro')}</small>` : ''}</th><td>${w(W.rashis, p.rashi)}<br><small>${degree(p.lon)}</small></td><td>${w(W.stars, p.star)} ${p.pada + 1}</td></tr>`).join('')}</table></section></div>`;
 }
 /** Explains the gap between the calculated star and the one a family uses. */
 function told(q, star, pada) {
@@ -1619,11 +1699,14 @@ function showJathakam() {
     out.innerHTML = chartHtml(q, p); const go = () => { $('#tr').innerHTML = $('#ts').value === '' ? '' : told(q, +$('#ts').value, $('#tp').value === '' ? null : +$('#tp').value); }; $('#ts').onchange = go; $('#tp').onchange = go; return;
   }
   const v = q || { name: p ? p.name : '' }, R = p ? E.rashisOf(p) : [];
-  out.innerHTML = `<h1 class="title">${t('navJ')}</h1>${whoBar(false, !p)}${p && !q ? `<p class="padam sub">${starPada(p.star, p.pada)} · ${rashiName(p)}</p>${gocharaHtml(R.length > 1 ? R.map(x => [w(W.rashis, x), x]) : [['', R[0]]])}<h2 class="rule gap">${t('chakram')}</h2>` : ''}<p class="lead">${t('chartNeeds')}</p>${birthForm(v)}`;
+  out.innerHTML = `<h1 class="title">${t('navJ')}</h1>${whoBar(false, !p)}${p && !q ? `<p class="padam sub">${starPada(p.star, p.pada)} · ${rashiName(p)}</p>${readingHtml(R)}<h2 class="rule gap">${t('chakram')}</h2>` : ''}<p class="lead">${t(p && !q ? 'needB' : 'chartNeeds')}</p>${birthForm(v)}`;
   wireBirth(v);
 }
-/** Prints the chart with the full details open, then puts the page back. */
-function printChart() { const d = $('#fullC'), was = d.open; d.open = true; const back = () => { d.open = was; removeEventListener('afterprint', back); }; addEventListener('afterprint', back); print(); }
+
+/** The printout is for a purohit, so it has every date open and the planet tables that the page leaves out. */
+let shut = [];
+addEventListener('beforeprint', () => { shut = [...document.querySelectorAll('.topr:not([open])')]; shut.forEach(d => d.open = true); });
+addEventListener('afterprint', () => { shut.forEach(d => d.open = false); shut = []; });
 
 // Family: the saved people. Good times, days to note and the jathakam follow the one chosen in the row of names.
 const starForm = p => `<form id="kf" class="form"><label class="wide">${t('nameOpt')}<input name="name" maxlength="30" autocomplete="off" value="${esc(p.name || '')}"></label><label>${t('starQ')}<select name="star" required>${opts([['', t('choose')], ...W.stars.map((x, i) => [i, x[S.lang]])], p.star)}</select></label><label>${t('padam')}<select name="pada">${opts([['', t('unsure')], ...[0, 1, 2, 3].map(i => [i, i + 1])], p.pada)}</select></label><p class="acts wide"><button class="go">${t('saveS')}</button>${S.edit == null ? '' : `<button type="button" class="link" data-cancel>${t('cancel')}</button>`}</p></form>`;
@@ -1676,7 +1759,7 @@ $('#out').addEventListener('click', e => {
   else if ('copy' in s) saveCopy();
   else if ('edit' in s) { S.how = 'edit'; showJathakam(); scrollTo(0, 0); }
   else if ('forget' in s) { who()[0].birth = null; save(); showJathakam(); scrollTo(0, 0); }
-  else if ('print' in s) printChart();
+  else if ('print' in s) print();
   else {
     const [star, pada] = s.use.split(',').map(x => x === '' ? null : +x), f = $('#bf'), p = route().view === 'jathakam' ? S.chart ? S.chart.of : who()[0] : null;
     if (p) { p.star = star; p.pada = pada; S.how = null; save(); showJathakam(); scrollTo(0, 0); } else addPerson(star, pada, f ? f.querySelector('[name=name]').value.trim() : (S.chart || {}).name || '');

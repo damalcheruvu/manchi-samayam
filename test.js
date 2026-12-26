@@ -55,6 +55,8 @@ for (const b of ['Jupiter', 'Saturn']) { const T = E.transits(b, Date.UTC(2020, 
   const now = Date.UTC(2026, 5, 15), on = k => [...Array(12).keys()].filter(r => { const x = E.gochara(r, now)[k]; return x && x.on; }).join(), day = t => new Date(t + 198e5).toISOString().slice(0, 10), kumbha = E.gochara(10, Date.UTC(2027, 7, 1)).sadeSati;
   if (on('sadeSati') !== '0,10,11' || on('ashtama') !== '4' || on('ardha') !== '8') { bad++; console.log('SHANI PERIODS', on('sadeSati'), on('ashtama'), on('ardha')); }
   if (on('guruBala') !== '2,5,7,9,11') { bad++; console.log('GURU BALAM', on('guruBala')); }     // Guru in Karkataka is 2nd from Mithuna, 5th from Meena, 7th from Makara, 9th from Vrischika, 11th from Kanya
+  // the stays listed as coming next follow on from the one running now
+  for (let r = 0; r < 12; r++) for (const x of [E.gochara(r, now).shani, E.gochara(r, now).guru]) if (x.next.length !== 2 || x.next[0].s !== x.until || x.next[1].s !== x.next[0].e || x.next.some(z => z.house !== (z.rashi - r + 12) % 12 + 1)) { bad++; console.log('NEXT STAYS', r, JSON.stringify(x)); }
   if (kumbha.on || !kumbha.started || kumbha.parts.length !== 2 || day(kumbha.parts[0].e) !== '2027-06-03' || day(kumbha.e) !== '2028-02-23') { bad++; console.log('SADE SATI BREAK', JSON.stringify(kumbha)); }
 }
 if (g62.planets.some((p, i) => p.rashi !== (i === 7 ? 3 : 9)) || g62.tithi !== 0 || g62.masa.i !== 10) { bad++; console.log('1962 GATHERING', g62.planets.map(p => p.rashi)); }
@@ -73,6 +75,7 @@ console.log(fn + ' published festival and vratam dates compared');
 const fs = require('fs'), base = require('./src/editions/telugu/words.js'), two = v => Array.isArray(v) && v.length === 2 && v.every(Boolean), NAMED = ['varalakshmi', 'kama', 'holi', 'bhogi', 'sankranti', 'kanuma', 'mukkoti', 'toli', ...['YEARLY', 'MONTHLY'].flatMap(k => require('./src/festivals.js')[k].map(f => f.id))], used = new Set();
 for (const ed of fs.readdirSync(__dirname + '/src/editions')) {
   const W = require(`./src/editions/${ed}/words.js`), no = (...a) => { bad++; console.log(ed + ':', ...a); };
+  for (const [k, n] of [['dashaM', 9], ['shaniM', 12], ['guruM', 12], ['houseM', 12]]) if (W[k].length !== n || !W[k].every(two)) no(k, 'needs', n, 'meanings in both languages');
   for (const x of Rules.ACTIVITIES) { if (!two(W.acts[x.id])) no('no wording for activity', x.id); if (!two(W.groups[x.group])) no('no group', x.group); }
   for (const [id, v] of Object.entries(W.fest)) { used.add(id); if (!two(v)) no('festival needs both languages', id); if (!NAMED.includes(id)) no('no rule for festival', id); }
   for (const k of Object.keys(base)) { if (Array.isArray(base[k])) { if (W[k].length !== base[k].length || !W[k].every(two)) no('list', k); } else if (k !== 'fest') for (const j of Object.keys(base[k])) if (!W[k][j]) no('missing', k, j); }

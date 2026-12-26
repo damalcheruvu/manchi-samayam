@@ -83,6 +83,17 @@ One entry in local storage, named after the edition's `key`: language, city, met
 
 `person()` in `src/ui/1-core.js` checks every saved or restored entry, and `join()` brings forward the two separate lists used before version 8. Keep both when the format changes, or returning visitors lose what they saved. "Save a copy" on the Family page downloads the same `people` list as a JSON file, and either site can restore it.
 
+## Traditional meanings on the Jathakam page
+Each edition's `words.js` holds one short line for each dasha planet (`dashaM`), for Shani and Guru in each house from the birth rashi (`shaniM`, `guruM`), and for each house from the lagna (`houseM`). `GOOD` in `src/ui/8-jathakam.js` lists the houses marked as good. The rest say "Take care".
+
+| Lines | Taken from |
+|---|---|
+| Shani and Guru by house | Phaladeepika 26.18-23 (V. Subrahmanya Sastri, 1950) and Brihat Samhita 104.25-45 (N. Chidambaram Iyer, 1884). Both name the same good houses: 3, 6, 11 for Shani and 2, 5, 7, 9, 11 for Guru |
+| Dashas | What each planet stands for in Phaladeepika 2.1-7, with 19.7-26 and Brihat Parashara Hora Shastra 47 (R. Santhanam). Spiritual interest for Ketu is common custom, not from these chapters |
+| Houses | Brihat Parashara Hora Shastra 11.2-13 |
+
+The books are blunter, and speak of illness, death and loss. These lines leave that out on purpose, say "said to" or "linked with", and never "you will". A dasha gets a meaning only when both methods give the same one. No purohit has checked the lines yet.
+
 ## Method and limits
 - Two methods, chosen by the user. Both use amanta months and sunrise-to-sunrise days.
   - **Traditional (Poorva Paddhati), the default.** Surya Siddhanta revolutions, 24-part sine table, shrinking epicycles and the udayantara correction. No constant was adjusted to fit a panchangam. Against ap7am.com's traditional times it is about 7 minutes out on average and 13 at worst. It agrees with the Kyoto University Surya Siddhanta program to about 0.01 tithi. Siddhantis add their own corrections (bija), so printed panchangams differ from it, and from each other, by some minutes.

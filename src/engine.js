@@ -309,8 +309,8 @@
   /** Shani and Guru from a birth rashi: which house each is in now, and when the periods people ask about run. */
   function gochara(rashi, now) {
     const k = Math.floor(now / DAY); if (!slow || slow.k !== k) slow = { k, shani: transits('Saturn', now - 9 * 365.25 * DAY, now + 33 * 365.25 * DAY), guru: transits('Jupiter', now - 2 * 365.25 * DAY, now + 5 * 365.25 * DAY) };
-    const sh = at(slow.shani, now), gu = at(slow.guru, now), run = (hs, l = slow.shani, j = 400) => period(l, rashi, hs, now, j);
-    return { shani: { rashi: sh.i, house: house(sh.i, rashi), until: sh.e }, guru: { rashi: gu.i, house: house(gu.i, rashi), until: gu.e }, sadeSati: run([12, 1, 2]), ashtama: run([8]), ardha: run([4]), guruBala: run([2, 5, 7, 9, 11], slow.guru, 0) };
+    const next = l => l.filter(x => x.s > now).slice(0, 2).map(x => ({ rashi: x.i, house: house(x.i, rashi), s: x.s, e: x.e })), sh = at(slow.shani, now), gu = at(slow.guru, now), run = (hs, l = slow.shani, j = 400) => period(l, rashi, hs, now, j);
+    return { shani: { rashi: sh.i, house: house(sh.i, rashi), until: sh.e, next: next(slow.shani) }, guru: { rashi: gu.i, house: house(gu.i, rashi), until: gu.e, next: next(slow.guru) }, sadeSati: run([12, 1, 2]), ashtama: run([8]), ardha: run([4]), guruBala: run([2, 5, 7, 9, 11], slow.guru, 0) };
   }
 
   /** When a star (and padam, if given) last or next ran, nearest to moment t: {s, e}. */

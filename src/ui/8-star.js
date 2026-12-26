@@ -49,7 +49,7 @@ $('#out').addEventListener('click', e => {
   else if ('copy' in s) saveCopy();
   else if ('edit' in s) { S.how = 'edit'; showJathakam(); scrollTo(0, 0); }
   else if ('forget' in s) { who()[0].birth = null; save(); showJathakam(); scrollTo(0, 0); }
-  else if ('print' in s) printChart();
+  else if ('print' in s) print();
   else {
     const [star, pada] = s.use.split(',').map(x => x === '' ? null : +x), f = $('#bf'), p = route().view === 'jathakam' ? S.chart ? S.chart.of : who()[0] : null;
     if (p) { p.star = star; p.pada = pada; S.how = null; save(); showJathakam(); scrollTo(0, 0); } else addPerson(star, pada, f ? f.querySelector('[name=name]').value.trim() : (S.chart || {}).name || '');
