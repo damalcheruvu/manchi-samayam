@@ -108,7 +108,7 @@ main.wrap{padding-top:1rem;padding-bottom:2.5rem;min-height:70vh}
 /* ---- star ---- */
 .combo{position:relative}.combo ul{position:absolute;z-index:5;left:0;right:0;top:100%;margin:2px 0 0;padding:0;list-style:none;background:var(--bg);border:1.5px solid var(--ink);border-radius:6px;overflow:hidden}.combo li{padding:.625rem .75rem;cursor:pointer}.combo li.none{cursor:default;color:var(--soft)}.combo li[aria-selected=true],.combo li[data-i]:hover{background:var(--turmeric);color:var(--on)}
 .chk{display:flex;gap:.625rem;align-items:center;min-height:2.75rem;font-weight:400;font-size:1.0625rem}.chk input{width:1.375rem;height:1.375rem;min-height:0;margin:0;flex:none;accent-color:var(--ink)}
-.sum .padam{font-size:1.25rem;font-weight:600}.pick{color:var(--green);font-size:1.25rem}.saved{max-width:40rem}.saved li{flex-wrap:nowrap}.saved .link{flex:none}
+.sum .padam{font-size:1.25rem;font-weight:600}.pick{color:var(--green);font-size:1.25rem}.saved{max-width:40rem}.saved li p{margin:0}.saved li p:first-child{flex:1 1 13rem}.saved span,.saved small{display:block}.saved .acts{gap:0 1.25rem}
 .charts{display:flex;flex-wrap:wrap;gap:1.25rem;margin-top:.75rem}.chak{margin:0;flex:1 1 15rem;max-width:27rem}.chak div{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;aspect-ratio:1;border:1.5px solid var(--ink)}
 .chak p{border:1px solid var(--ink);margin:-.5px;padding:.125rem .25rem;font-weight:700;line-height:1.3;min-width:0}.chak p small{display:block;font-size:.75rem;line-height:1.35;white-space:nowrap}.chak abbr{text-decoration:none}.chak .lag{background:var(--tint)}.chak figcaption{grid-area:2/2/4/4;display:grid;place-items:center;font-weight:700;font-size:1.125rem}
 .das{border-bottom:1px solid var(--line)}.das summary{display:list-item;padding:.5rem 0}.das summary span{display:inline-block;min-width:9.5rem}.das ul{padding:0 0 .5rem 1.25rem}.cur>summary span,.cur>span{color:var(--green);font-weight:800}.das li:last-child{border:0}
@@ -126,6 +126,9 @@ fieldset{border:0;border-bottom:1px solid var(--line);margin:0;padding:.75rem 0;
   .facts{grid-template-columns:repeat(4,auto)}.times{grid-template-columns:1fr 1fr}.yr{columns:2;column-gap:3rem}.yr section{break-inside:avoid}.go.wide{justify-self:start}
 }
 @media(min-width:58rem){.cols{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.cols:has(.grid){grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}}
+.who{position:relative;display:flex;gap:.5rem;overflow-x:auto;scrollbar-width:none;margin:.75rem -1.125rem;padding:0 1.125rem}.who::-webkit-scrollbar{display:none}
+.who button,.who a{flex:none;display:inline-flex;align-items:center;min-height:2.75rem;max-width:11rem;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border:1.5px solid var(--line);border-radius:99px;background:none;padding:.25rem .9375rem;font-weight:600;text-decoration:none}.who [aria-pressed=true]{background:var(--turmeric);border-color:var(--turmeric);color:var(--on)}
+.file{position:relative;cursor:pointer}.file input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}.file:focus-within{outline:3px solid var(--ink);outline-offset:3px}.sub{font-size:1.125rem;font-weight:600;margin:.25rem 0}
 .mean{margin:.5rem 0}.mean dt{font-weight:700}.mean dd{margin:0 0 .625rem}.part{margin-top:1.75rem}.title+.part{margin:.75rem 0 1.25rem}
 /* the chart on paper: black on white, without the page around it */
 @media print{
@@ -158,7 +161,7 @@ fieldset{border:0;border-bottom:1px solid var(--line);margin:0;padding:.75rem 0;
   <a href="#today" data-tab="today"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.500a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9zM12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M4.900 4.900l1.800 1.800M17.300 17.300l1.800 1.800M4.900 19.100l1.800-1.800M17.300 6.700l1.800-1.800"/></svg><span data-t="today"></span></a>
   <a href="#find" data-tab="find"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500L21 21"/></svg><span data-t="navFind"></span></a>
   <a href="#calendar" data-tab="calendar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.500h16M8.500 3v5M15.500 3v5"/></svg><span data-t="navCal"></span></a>
-  <a href="#star" data-tab="star"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z"/></svg><span data-t="navStar"></span></a>
+  <a href="#star" data-tab="star"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 20c0-3.500 2.900-6 6.500-6s6.500 2.500 6.500 6zM16 11.500a3 3 0 1 0-1-5.800M17 14.200c2.600.5 4.500 2.700 4.500 5.800"/></svg><span data-t="navStar"></span></a>
   <a href="#jathakam" data-tab="jathakam"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 3.500h17v17h-17zM8 8h8v8H8zM12 3.500V8M12 16v4.500M3.500 12H8M16 12h4.500"/></svg><span data-t="navJ"></span></a>
 </div></nav>
 <main class="wrap"><p id="guest" hidden><span data-t="shared"></span> <button type="button" class="link" id="mine" data-t="mine"></button></p><div id="out"></div><section id="basis"></section></main>
@@ -1050,6 +1053,7 @@ const W = (() => {
     deities: z('Ashwini Devatas,Yama,Agni,Brahma,Chandra,Rudra,Aditi,Brihaspati,Sarpas (Nagas),Pitru Devatas,Bhaga,Aryama,Savita (Surya),Tvashta (Vishvakarma),Vayu,Indra and Agni,Mitra,Indra,Nirruti,Apah (the waters),Vishve Devas,Vishnu,Ashta Vasus,Varuna,Ajaikapada,Ahirbudhnya,Pusha', 'అశ్వినీ దేవతలు,యముడు,అగ్ని,బ్రహ్మ,చంద్రుడు,రుద్రుడు,అదితి,బృహస్పతి,సర్పాలు,పితృ దేవతలు,భగుడు,అర్యముడు,సవిత (సూర్యుడు),త్వష్ట (విశ్వకర్మ),వాయువు,ఇంద్రాగ్నులు,మిత్రుడు,ఇంద్రుడు,నిరృతి,జలం,విశ్వేదేవులు,విష్ణువు,అష్ట వసువులు,వరుణుడు,అజైకపాదుడు,అహిర్బుధ్న్యుడు,పూషుడు'),
     // sentences with something filled in: [English, Telugu]
     say: {
+      forP: n => [`For ${n}`, `${n} కోసం`], askRem: n => [`Remove ${n}?`, `${n} వివరాలు తొలగించాలా?`], restored: n => [`${n} added from the copy.`, `కాపీ నుండి ${n} చేర్చాం.`],
       // My jathakam
       newMaha: (p, d) => [`${p} mahadasha from ${d}`, `${p} మహాదశ, ${d} నుండి`], newAntar: (p, a, b) => [`${p}, ${a} to ${b}`, `${p}, ${a} నుండి ${b} వరకు`],
       placed: (r, n, d) => [`In ${r}, house ${n} from the rashi, until ${d}`, `${r}లో, రాశి నుండి ${n}వ స్థానం, ${d} వరకు`], runYes: d => [`Yes, until ${d}`, `ఉంది, ${d} వరకు`], runGap: g => [`with a break from ${g}`, `మధ్యలో విరామం: ${g}`], gapFT: (a, b) => [`${a} to ${b}`, `${a} నుండి ${b} వరకు`],
@@ -1081,7 +1085,7 @@ const W = (() => {
       // frame
       name: ['Manchi Samayam', 'మంచి సమయం'], other: ['తెలుగు', 'English'], nav: ['Main', 'ప్రధాన'],
       sub: ['Telugu panchangam and good times for your city.', 'మీ ఊరి తెలుగు పంచాంగం, మంచి సమయాలు.'],
-      today: ['Today', 'ఈ రోజు'], tomorrow: ['Tomorrow', 'రేపు'], navFind: ['Good time', 'మంచి సమయం'], navCal: ['Festivals', 'పండుగలు'], navStar: ['My star', 'నా నక్షత్రం'], how: ['Rules, sources and privacy', 'నియమాలు, ఆధారాలు, గోప్యత'],
+      today: ['Today', 'ఈ రోజు'], tomorrow: ['Tomorrow', 'రేపు'], navFind: ['Good time', 'మంచి సమయం'], navCal: ['Festivals', 'పండుగలు'], navStar: ['Family', 'కుటుంబం'], how: ['Rules, sources and privacy', 'నియమాలు, ఆధారాలు, గోప్యత'],
       shared: ['Showing the city from the link you opened.', 'మీరు తెరిచిన లింక్‌లోని ఊరు చూపుతోంది.'], mine: ['Use my city', 'నా ఊరు చూపు'],
       // place
       where: ['Where?', 'ఎక్కడ?'], cityDlg: ['Where are you?', 'మీరు ఎక్కడ ఉన్నారు?'], locate: ['Use my location', 'నా ప్రదేశం వాడు'], orCity: ['Or type a city', 'లేదా ఊరి పేరు ఇవ్వండి'], here: ['My location', 'నా ప్రదేశం'], cityHint: ['Type a city', 'ఊరి పేరు (ఇంగ్లీషులో)'], popular: ['Popular places', 'ఎక్కువగా ఎంచుకునే ఊళ్లు'], cityWhy: ['Panchangam times follow the local sunrise, so they change from city to city.', 'పంచాంగం సమయాలు స్థానిక సూర్యోదయాన్ని బట్టి మారుతాయి.'],
@@ -1108,7 +1112,7 @@ const W = (() => {
       noSun: ['The sun does not rise or set normally here on this date, so the panchangam day cannot be worked out.', 'ఈ తేదీన ఇక్కడ సూర్యోదయం లేదా సూర్యాస్తమయం సాధారణంగా లేదు, కాబట్టి పంచాంగం లెక్కించలేము.'],
       // find a good time
       findT: ['Find a good time', 'మంచి సమయం చూడండి'], what: ['What do you want to do?', 'ఏ పని చేయాలి?'], when: ['When?', 'ఎప్పుడు?'], w7: ['In the next week', 'వచ్చే వారంలో'], w30: ['In the next month', 'వచ్చే నెలలో'], w90: ['In the next 3 months', 'వచ్చే 3 నెలల్లో'], w180: ['In the next 6 months', 'వచ్చే 6 నెలల్లో'], wPick: ['Choose dates or a deadline', 'తేదీలు / చివరి తేదీ ఎంచుకోండి'], from: ['From', 'నుండి'], to: ['Last day', 'చివరి తేదీ'],
-      dir: ['Which direction?', 'ఏ దిశకు?'], anyDir: ['Any direction', 'ఏ దిశైనా'], checkFor: ['Checked for', 'వీరి నక్షత్రానికి:'], change: ['Change', 'మార్చు'], noStarF: ['Not checked against a birth star yet.', 'జన్మ నక్షత్రం ఇంకా ఇవ్వలేదు.'], limits: ['Only some days or hours', 'కొన్ని రోజులు / గంటలు మాత్రమే'],
+      dir: ['Which direction?', 'ఏ దిశకు?'], anyDir: ['Any direction', 'ఏ దిశైనా'], change: ['Change', 'మార్చు'], noStarF: ['Not checked against a birth star yet.', 'జన్మ నక్షత్రం ఇంకా ఇవ్వలేదు.'], limits: ['Only some days or hours', 'కొన్ని రోజులు / గంటలు మాత్రమే'],
       anyDay: ['Any day', 'ఏ రోజైనా'], weekend: ['Weekends', 'శని, ఆది'], weekdays: ['Weekdays', 'సోమ–శుక్ర'], earliest: ['Not before', 'ఇంతకు ముందు వద్దు'], latest: ['Not after', 'ఇంతకు తర్వాత వద్దు'], sunrise: ['Sunrise', 'సూర్యోదయం'],
       searching: ['Checking', 'చూస్తోంది'], results: ['Best times', 'మంచి సమయాలు'], more: ['Show more', 'మరిన్ని చూపు'], noRes: ['Nothing suitable in these dates.', 'ఈ తేదీల్లో సరిపోయే సమయం లేదు.'], widen: ['Try a longer period, more days or wider hours.', 'వ్యవధి, రోజులు లేదా సమయాలు పెంచి చూడండి.'], nearest: ['The closest are below. Press Why? to see what does not suit.', 'దగ్గరగా ఉన్నవి ఇవి. ఏది సరిపోలేదో "ఎందుకు?" లో చూడండి.'], badRange: ['The last day must be after the first, within one year.', 'చివరి తేదీ మొదటి తేదీ తర్వాత, ఒక సంవత్సరం లోపు ఉండాలి.'],
       lightNote: ["The old texts have no rule for this, so it uses the general rules for starting good work. Don't miss a deadline to wait for a better time.", 'దీనికి శాస్త్రంలో ప్రత్యేక నియమం లేదు. మంచి పనులకు వాడే సాధారణ నియమాలు వాడుతున్నాం. మంచి సమయం కోసం గడువు దాటనివ్వకండి.'], majorNote: ['For this ceremony, please confirm the time with your purohit.', 'ఈ కార్యానికి సమయాన్ని మీ పురోహితునితో నిర్ధారించుకోండి.'], general: ['Applications, interviews, papers and other everyday work', 'దరఖాస్తులు, ఇంటర్వ్యూలు, పత్రాలు, ఇతర రోజువారీ పనులు'],
@@ -1116,18 +1120,20 @@ const W = (() => {
       // calendar
       prevM: ['Previous month', 'ముందు నెల'], nextM: ['Next month', 'తర్వాత నెల'], festT: ['Festivals this month', 'ఈ నెల పండుగలు'], vratT: ['Vratams this month', 'ఈ నెల వ్రతాలు'], noFest: ['No major festival this month.', 'ఈ నెల ముఖ్య పండుగలు లేవు.'], festK: ['Festival', 'పండుగ'], vratK: ['Vratam', 'వ్రతం'], allYear: ['All festivals in', 'అన్ని పండుగలు:'], festOf: ['Festivals in', 'పండుగలు'], addAll: ['Add all to my calendar', 'అన్నీ నా క్యాలెండర్‌కు చేర్చు'], backCal: ['Month view', 'నెల వారీగా'],
       festNote: ['Dates are worked out for your city, so they can be a day different from India. Temples and families sometimes keep a different day.', 'తేదీలు మీ ఊరికి లెక్కించినవి, కాబట్టి భారతదేశంతో ఒక రోజు తేడా ఉండవచ్చు. ఆలయాన్ని, కుటుంబ ఆచారాన్ని బట్టి కూడా రోజు మారవచ్చు.'],
-      starDays: ['Days to note for your star', 'మీ నక్షత్రానికి గుర్తుంచుకోవలసిన రోజులు'], janmaD: ['Your birth star runs (Janma nakshatram)', 'జన్మ నక్షత్రం'], ashtama: ['Days to go easy (Chandrashtamam)', 'చంద్రాష్టమం'],
+      starDays: ['Days to note', 'గుర్తుంచుకోవలసిన రోజులు'], janmaD: ['Your birth star runs (Janma nakshatram)', 'జన్మ నక్షత్రం'], ashtama: ['Days to go easy (Chandrashtamam)', 'చంద్రాష్టమం'],
       // my star
-      starTitle: ['My star', 'నా నక్షత్రం'], starIntro: ['Add your birth star once. Good times are then checked against it.', 'మీ జన్మ నక్షత్రం ఒకసారి ఇవ్వండి. మంచి సమయాలు దానికి సరిచూసి చూపుతాం.'], savedS: ['Times are checked for', 'వీరికి సరిచూస్తున్నాం'], addP: ['Add another person', 'మరొకరిని చేర్చండి'], full: ['Four people is the most. Remove one to add another.', 'నలుగురి వరకే చేర్చవచ్చు. ఒకరిని తొలగించి మరొకరిని చేర్చండి.'], iKnow: ['I know my star', 'నా నక్షత్రం తెలుసు'], iBirth: ['Find it from birth details', 'పుట్టిన వివరాలతో చూడండి'],
+      starIntro: ['Save each person once. Then tap a name on any page to see their good times.', 'ఒక్కొక్కరిని ఒకసారి భద్రపరచండి. తర్వాత ఏ పేజీలోనైనా పేరు నొక్కితే వారి మంచి సమయాలు కనిపిస్తాయి.'], savedS: ['Saved people', 'భద్రపరచినవారు'], addP: ['Add another person', 'మరొకరిని చేర్చండి'], full: ['Twelve people is the most. Remove one to add another.', 'పన్నెండు మంది వరకే చేర్చవచ్చు. ఒకరిని తొలగించి మరొకరిని చేర్చండి.'], iKnow: ['I know the star', 'నక్షత్రం తెలుసు'], iBirth: ['Find it from birth details', 'పుట్టిన వివరాలతో చూడండి'],
       starQ: ['Birth star', 'జన్మ నక్షత్రం'], padam: ['Padam', 'పాదం'], unsure: ['Not sure', 'తెలియదు'], choose: ['Choose a star', 'నక్షత్రం ఎంచుకోండి'], nameOpt: ['Name (optional)', 'పేరు (ఐచ్ఛికం)'], saveS: ['Save', 'భద్రపరచు'], savedMsg: ['Saved.', 'భద్రపరచాం.'], goToday: ['See today', 'ఈ రోజు చూడండి'], goFind: ['Find a good time', 'మంచి సమయం చూడండి'], rem: ['Remove', 'తొలగించు'],
-      dob: ['Date of birth', 'పుట్టిన తేదీ'], tob: ['Time of birth', 'పుట్టిన సమయం'], noTime: ["I don't know the time", 'సమయం తెలియదు'], pob: ['Place of birth', 'పుట్టిన ఊరు'], calc: ['Find my star', 'నక్షత్రం చూపు'], fill: ['Enter the date, the time and the place of birth.', 'పుట్టిన తేదీ, సమయం, ఊరు ఇవ్వండి.'], twoStars: ['Without the time, the star could be any of these. Choose the one your family uses.', 'సమయం లేకుండా నక్షత్రం వీటిలో ఏదైనా కావచ్చు. మీ ఇంట్లో వాడేది ఎంచుకోండి.'], use: ['Use this star', 'ఈ నక్షత్రం వాడు'],
+      dob: ['Date of birth', 'పుట్టిన తేదీ'], tob: ['Time of birth', 'పుట్టిన సమయం'], noTime: ["I don't know the time", 'సమయం తెలియదు'], pob: ['Place of birth', 'పుట్టిన ఊరు'], calc: ['Find the star', 'నక్షత్రం చూపు'], fill: ['Enter the date, the time and the place of birth.', 'పుట్టిన తేదీ, సమయం, ఊరు ఇవ్వండి.'], twoStars: ['Without the time, the star could be any of these. Choose the one your family uses.', 'సమయం లేకుండా నక్షత్రం వీటిలో ఏదైనా కావచ్చు. మీ ఇంట్లో వాడేది ఎంచుకోండి.'], use: ['Use this star', 'ఈ నక్షత్రం వాడు'],
       chartNeeds: ['The chart needs your date, time and place of birth. A star alone is not enough.', 'జాతక చక్రానికి పుట్టిన తేదీ, సమయం, ఊరు కావాలి. నక్షత్రం ఒక్కటే సరిపోదు.'],
       remember: ['Remember these birth details on this device', 'ఈ వివరాలను ఈ పరికరంలో గుర్తుంచుకో'], priv2: ['Worked out on your device. Birth details are kept only if you tick the box, and are never sent anywhere.', 'అంతా మీ పరికరంలోనే లెక్కిస్తుంది. టిక్ చేస్తేనే పుట్టిన వివరాలు గుర్తుంటాయి, ఎక్కడికీ పంపదు.'],
       useIt: ['Save this star', 'ఈ నక్షత్రం భద్రపరచు'], using: ['Good times are checked against this star', 'మంచి సమయాలు ఈ నక్షత్రానికి సరిచూస్తున్నాం'], editB: ['Change birth details', 'పుట్టిన వివరాలు మార్చు'], rashi: ['Rashi', 'రాశి'], letters: ['Naming letters', 'పేరు అక్షరాలు'], tithiB: ['Born on', 'పుట్టిన తిథి'], nextB: ['Next birthday by tithi', 'తిథి ప్రకారం తర్వాతి పుట్టినరోజు'],
       toldT: ['Were you told a different star?', 'మీకు వేరే నక్షత్రం చెప్పారా?'], toldP: ['Choose the star you were told. This shows when it ran and what could explain the difference.', 'మీకు చెప్పిన నక్షత్రం ఎంచుకోండి. అది ఎప్పుడు ఉందో, తేడా ఎందుకు రావచ్చో చూపుతాం.'], useTold: ['Use the star I was told', 'నాకు చెప్పిన నక్షత్రమే వాడు'], toldN: ['For pujas and family ceremonies, people normally keep the star the family has always used.', 'పూజలకు, కుటుంబ కార్యాలకు సాధారణంగా ఇంట్లో మొదటి నుండి వాడే నక్షత్రాన్నే వాడతారు.'], hrs: ['h', 'గం.'], mins: ['min', 'ని.'],
+      // family
+      whoL: ['Whose times to show', 'ఎవరి సమయాలు'], genN: ['General', 'అందరికీ'], addN: ['Add', 'చేర్చు'], hasB: ['Birth details saved', 'పుట్టిన వివరాలు ఉన్నాయి'], cancel: ['Cancel', 'వద్దు'], savedIs: ['Saved star:', 'భద్రపరచిన నక్షత్రం:'], copyT: ['Keep a copy', 'కాపీ ఉంచుకోండి'], copyP: ['Everyone here is saved only in this browser. Clearing its data or changing phones removes them. A copy is a small file you keep. It includes names and any birth details.', 'ఇక్కడి వివరాలు ఈ బ్రౌజర్‌లో మాత్రమే ఉంటాయి. దాని డేటా తొలగించినా, ఫోన్ మార్చినా పోతాయి. కాపీ అంటే మీరు దాచుకునే చిన్న ఫైల్. అందులో పేర్లు, పుట్టిన వివరాలు ఉంటాయి.'], saveC: ['Save a copy', 'కాపీ భద్రపరచు'], restC: ['Restore from a copy', 'కాపీ నుండి తిరిగి తెచ్చు'], badFile: ['This file is not a copy from this site.', 'ఇది ఈ సైట్ కాపీ ఫైల్ కాదు.'],
       // my jathakam
-      navJ: ['Jathakam', 'జాతకం'], jTitle: ['My jathakam', 'నా జాతకం'], seeJ: ['See my jathakam, Shani and Guru', 'నా జాతకం, శని, గురువు చూడండి'], newC: ['Another person', 'మరొకరి జాతకం'], forget: ['Forget these details', 'ఈ వివరాలు తొలగించు'], nowT: ['Your dasha now', 'ఇప్పుడు నడుస్తున్న దశ'], maha: ['Main period (mahadasha)', 'మహాదశ'], antar: ['Sub-period (antardasha)', 'అంతర్దశ'], nextD: ['Next', 'తర్వాత'], otherD: ['a different period now:', 'ఇప్పుడు నడుస్తున్న దశ వేరు:'], dashaN: ['These dates can move by months between the two methods, and by days or weeks if the birth time is a few minutes out.', 'పద్ధతిని బట్టి ఈ తేదీలు కొన్ని నెలలు మారవచ్చు. పుట్టిన సమయం కొన్ని నిమిషాలు తేడా ఉన్నా రోజులు లేదా వారాలు మారవచ్చు.'], gochT: ['Shani and Guru now', 'ఇప్పుడు శని, గురువు'], sadeS: ['Elinati Shani (Sade Sati)', 'ఏలినాటి శని'], ashtaS: ['Ashtama Shani', 'అష్టమ శని'], ardhaS: ['Ardhashtama Shani', 'అర్ధాష్టమ శని'], guruB: ['Guru balam', 'గురు బలం'], gochN: ['Counted from the birth rashi. Elinati Shani: Shani in the 12th, 1st or 2nd. Ashtama: the 8th. Ardhashtama: the 4th. Guru balam: Guru in the 2nd, 5th, 7th, 9th or 11th. These are only dates. A purohit looks at the whole chart before saying what they mean for you.', 'జన్మ రాశి నుండి లెక్క. ఏలినాటి శని: శని 12, 1, 2 స్థానాల్లో. అష్టమ శని: 8. అర్ధాష్టమ శని: 4. గురు బలం: గురువు 2, 5, 7, 9, 11 స్థానాల్లో. ఇవి తేదీలు మాత్రమే. మీకు వాటి అర్థం ఏమిటో పురోహితులు పూర్తి జాతకం చూసి చెబుతారు.'], meanT: ['What do these words mean?', 'ఈ పదాల అర్థం ఏమిటి?'], mean_star: ['The star the Moon was in when you were born. Pujas and good times are based on it.', 'మీరు పుట్టినప్పుడు చంద్రుడు ఉన్న నక్షత్రం. పూజలకు, మంచి సమయాలకు దీన్నే వాడతారు.'], mean_rashi: ['The rashi, one of twelve, that the Moon was in. In the square it is the box with the Moon.', 'పన్నెండు రాశుల్లో చంద్రుడు ఉన్న రాశి. చక్రంలో చంద్రుడు ఉన్న గడి.'], mean_lagna: ['The rashi rising in the east when you were born. It changes about every two hours, so it needs the right birth time. It is the shaded box.', 'మీరు పుట్టినప్పుడు తూర్పున ఉదయిస్తున్న రాశి. సుమారు రెండు గంటలకోసారి మారుతుంది, కాబట్టి సరైన సమయం కావాలి. చక్రంలో రంగు ఉన్న గడి.'], mean_dasha: ['A cycle of 120 years shared between nine planets. Your birth star decides where it starts.', 'తొమ్మిది గ్రహాలు పంచుకునే 120 ఏళ్ల చక్రం. ఎక్కడ మొదలవుతుందో జన్మ నక్షత్రం నిర్ణయిస్తుంది.'], takeT: ['Take it to your purohit', 'పురోహితునికి చూపడానికి'], print: ['Print or save as PDF', 'ప్రింట్ లేదా PDF'], takeN: ['Both include the birth details, so send them only to someone you trust.', 'రెండిటిలోనూ పుట్టిన వివరాలు ఉంటాయి. నమ్మిన వారికే పంపండి.'],
-      nameT: ['Name letters and birthday', 'పేరు అక్షరాలు, పుట్టినరోజు'], notNow: ['Not now', 'ఇప్పుడు లేదు'], showJ: ['Show my jathakam', 'నా జాతకం చూపు'],
+      navJ: ['Jathakam', 'జాతకం'], forget: ['Forget these details', 'ఈ వివరాలు తొలగించు'], nowT: ['Dasha now', 'ఇప్పుడు నడుస్తున్న దశ'], maha: ['Main period (mahadasha)', 'మహాదశ'], antar: ['Sub-period (antardasha)', 'అంతర్దశ'], nextD: ['Next', 'తర్వాత'], otherD: ['a different period now:', 'ఇప్పుడు నడుస్తున్న దశ వేరు:'], dashaN: ['These dates can move by months between the two methods, and by days or weeks if the birth time is a few minutes out.', 'పద్ధతిని బట్టి ఈ తేదీలు కొన్ని నెలలు మారవచ్చు. పుట్టిన సమయం కొన్ని నిమిషాలు తేడా ఉన్నా రోజులు లేదా వారాలు మారవచ్చు.'], gochT: ['Shani and Guru now', 'ఇప్పుడు శని, గురువు'], sadeS: ['Elinati Shani (Sade Sati)', 'ఏలినాటి శని'], ashtaS: ['Ashtama Shani', 'అష్టమ శని'], ardhaS: ['Ardhashtama Shani', 'అర్ధాష్టమ శని'], guruB: ['Guru balam', 'గురు బలం'], gochN: ['Counted from the birth rashi. Elinati Shani: Shani in the 12th, 1st or 2nd. Ashtama: the 8th. Ardhashtama: the 4th. Guru balam: Guru in the 2nd, 5th, 7th, 9th or 11th. These are only dates. A purohit looks at the whole chart before saying what they mean for you.', 'జన్మ రాశి నుండి లెక్క. ఏలినాటి శని: శని 12, 1, 2 స్థానాల్లో. అష్టమ శని: 8. అర్ధాష్టమ శని: 4. గురు బలం: గురువు 2, 5, 7, 9, 11 స్థానాల్లో. ఇవి తేదీలు మాత్రమే. మీకు వాటి అర్థం ఏమిటో పురోహితులు పూర్తి జాతకం చూసి చెబుతారు.'], meanT: ['What do these words mean?', 'ఈ పదాల అర్థం ఏమిటి?'], mean_star: ['The star the Moon was in when you were born. Pujas and good times are based on it.', 'మీరు పుట్టినప్పుడు చంద్రుడు ఉన్న నక్షత్రం. పూజలకు, మంచి సమయాలకు దీన్నే వాడతారు.'], mean_rashi: ['The rashi, one of twelve, that the Moon was in. In the square it is the box with the Moon.', 'పన్నెండు రాశుల్లో చంద్రుడు ఉన్న రాశి. చక్రంలో చంద్రుడు ఉన్న గడి.'], mean_lagna: ['The rashi rising in the east when you were born. It changes about every two hours, so it needs the right birth time. It is the shaded box.', 'మీరు పుట్టినప్పుడు తూర్పున ఉదయిస్తున్న రాశి. సుమారు రెండు గంటలకోసారి మారుతుంది, కాబట్టి సరైన సమయం కావాలి. చక్రంలో రంగు ఉన్న గడి.'], mean_dasha: ['A cycle of 120 years shared between nine planets. Your birth star decides where it starts.', 'తొమ్మిది గ్రహాలు పంచుకునే 120 ఏళ్ల చక్రం. ఎక్కడ మొదలవుతుందో జన్మ నక్షత్రం నిర్ణయిస్తుంది.'], takeT: ['Take it to your purohit', 'పురోహితునికి చూపడానికి'], print: ['Print or save as PDF', 'ప్రింట్ లేదా PDF'], takeN: ['Both include the birth details, so send them only to someone you trust.', 'రెండిటిలోనూ పుట్టిన వివరాలు ఉంటాయి. నమ్మిన వారికే పంపండి.'],
+      nameT: ['Name letters and birthday', 'పేరు అక్షరాలు, పుట్టినరోజు'], notNow: ['Not now', 'ఇప్పుడు లేదు'], showJ: ['Show the jathakam', 'జాతకం చూపు'],
       fullC: ['Full birth chart', 'పూర్తి జాతక చక్రం'], born: ['At birth', 'పుట్టినప్పుడు'], lord: ['Ruling planet', 'నక్షత్రాధిపతి'], deity: ['Deity', 'అధిదేవత'], vara: ['Day', 'వారం'], chakram: ['Jathaka chakram', 'జాతక చక్రం'], rashiC: ['Rashi', 'రాశి'], navC: ['Navamsa', 'నవాంశ'], planetT: ['Planet positions', 'గ్రహ స్థితులు'], planet: ['Planet', 'గ్రహం'], retro: ['retrograde', 'వక్రం'], dasha: ['Vimshottari dasha', 'వింశోత్తరి దశ'], dashaNow: ['Running now', 'ప్రస్తుతం'],
       calcNote: ['These are calculated positions and periods. This site does not make predictions from them.', 'ఇవి లెక్కించిన గ్రహ స్థితులు, దశలు మాత్రమే. ఈ సైట్ ఫలితాలు చెప్పదు.']
     }
@@ -1154,25 +1160,44 @@ const KEY = Site.key, deviceTz = Intl.DateTimeFormat().resolvedOptions().timeZon
 const isAct = id => Rules.ACTIVITIES.some(a => a.id === id), actOf = id => Rules.ACTIVITIES.find(a => a.id === id);
 // The first city: a well-known one for the time zone, else the first listed city in that zone, else the edition's own
 const guessCity = () => byName(...(START[deviceTz] || Site.home)) && START[deviceTz] ? byName(...START[deviceTz]) : CITIES.find(c => c.tz === deviceTz && !/Kolkata|Calcutta/.test(deviceTz)) || byName(...Site.home);
+const MOST = 12;                                    // people one browser keeps; more would not fit a row of names on a phone
+const okTz = z => { try { return !!Intl.DateTimeFormat('en', { timeZone: String(z) }); } catch (e) { return false; } };
+const okBirth = b => !!b && /^\d{4}-\d\d-\d\d$/.test(b.date) && !isNaN(Date.parse(b.date)) && Number.isInteger(b.min) && b.min >= 0 && b.min < 1440 && !!b.city && Number.isFinite(b.city.lat) && Number.isFinite(b.city.lon) && !!b.city.tz && okTz(b.city.tz);
+const birthOf = ({ date, min, city: c }) => ({ date, min, city: { name: String(c.name || ''), region: String(c.region || ''), cc: String(c.cc || ''), lat: c.lat, lon: c.lon, tz: c.tz } });
+/** One saved person, checked: a star, and if known a padam, a name and birth details. Anything unusable gives null. */
+const person = p => p && Number.isInteger(p.star) && p.star >= 0 && p.star < 27 ? { star: p.star, pada: [0, 1, 2, 3].includes(p.pada) ? p.pada : null, name: String(p.name || '').trim().slice(0, 30), birth: okBirth(p.birth) ? birthOf(p.birth) : null } : null;
+const sameName = (a, b) => a.toLowerCase() === b.toLowerCase();
+/** Until version 8, stars and birth details were two lists. This joins each birth to its person: by name, else by star, else as a new person. */
+function join(people, births, method) {
+  const old = births.filter(okBirth), only = people.length === 1 && old.length === 1;
+  for (const b of old) {
+    const name = String(b.name || '').trim().slice(0, 30), free = people.filter(x => !x.birth), clash = x => x.name && name && !sameName(x.name, name);
+    let p = name && free.find(x => sameName(x.name, name)) || only && free.find(x => !clash(x));
+    if (!p) { const c = E.using(method, () => E.birth(b.date, b.min, b.city)); p = free.find(x => x.star === c.star && (x.pada == null || x.pada === c.pada) && !clash(x)); if (!p) people.push(p = { star: c.star, pada: c.pada, name, birth: null }); }
+    p.name = p.name || name; p.birth = birthOf(b);
+  }
+  return people;
+}
 function load() {
   let v = {}; try { v = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { }
-  const okBirth = b => b && /^\d{4}-\d\d-\d\d$/.test(b.date) && b.min >= 0 && b.min < 1440 && b.city && b.city.tz, saved = v.city && v.city.tz;
+  const saved = v.city && v.city.tz, method = v.method === 'drik' ? 'drik' : 'surya', people = join((Array.isArray(v.people) ? v.people : []).map(person).filter(Boolean), Array.isArray(v.births) ? v.births : [], method);
   return {
     lang: v.lang === 1 ? 1 : 0, act: isAct(v.act) ? v.act : 'apply', city: saved ? v.city : guessCity(),
     from: saved ? (v.city.here ? 'gps' : v.from || 'chosen') : 'guess',      // how the city was set: gps, chosen or guess
-    method: v.method === 'drik' ? 'drik' : 'surya',                           // traditional unless the user picked modern
+    method,                                                                   // traditional unless the user picked modern
     asked: !!v.asked,                                                         // the browser has already asked for the location once
-    people: (Array.isArray(v.people) ? v.people : []).filter(p => p && p.star >= 0 && p.star < 27).slice(0, 4).map(p => ({ star: p.star, pada: p.pada >= 0 && p.pada !== null ? p.pada : null, name: String(p.name || '').slice(0, 30) })),
-    births: (Array.isArray(v.births) ? v.births : []).filter(okBirth)         // only ever filled when the user ticks "remember"
+    people, sel: Number.isInteger(v.sel) && v.sel >= -1 && v.sel < people.length ? v.sel : people.length ? 0 : -1   // sel: whose times to show; -1 is general times
   };
 }
-const S = { ...load(), dir: null, find: null, guest: false, chart: null, how: null };
+const S = { ...load(), dir: null, find: null, guest: false, chart: null, how: null, edit: null };
 /** Keeps settings in this browser. A city that came from a shared link is not kept. */
-function save() { if (S.guest) return; try { localStorage.setItem(KEY, JSON.stringify({ lang: S.lang, act: S.act, city: S.from === 'guess' ? null : S.city, from: S.from, method: S.method, asked: S.asked, people: S.people, births: S.births })); } catch (e) { } }
+function save() { if (S.guest) return; try { localStorage.setItem(KEY, JSON.stringify({ lang: S.lang, act: S.act, city: S.from === 'guess' ? null : S.city, from: S.from, method: S.method, asked: S.asked, people: S.people, sel: S.sel })); } catch (e) { } }
 
 const t = k => U[k][S.lang], say = (k, ...a) => W.say[k](...a)[S.lang], w = (list, i) => list[i][S.lang], actName = id => W.acts[id][S.lang], fest = id => W.fest[id][S.lang];
 const today = () => E.dateIn(Date.now(), S.city.tz), pause = () => new Promise(r => setTimeout(r));
-const personName = i => S.people[i].name || w(W.stars, S.people[i].star);
+const personName = p => p.name || w(W.stars, p.star);
+/** The person whose times are showing, as a list of one, or an empty list for general times. */
+const who = () => S.people[S.sel] ? [S.people[S.sel]] : [];
 const opt = (from, to) => ({ from, to, dir: S.dir });
 const DAY_END = 21 * 60;
 let run = 0;                                        // goes up on every redraw, so slow searches know when to stop
@@ -1213,7 +1238,7 @@ const basisHtml = () => `<h2>${t('basisT')}</h2><p id="basisNow" role="status">$
 
 // Why a time was graded as it was. The sentences are in the edition's words.js, under "say".
 function reason(x) {
-  const ok = x.ok ? 'Ok' : 'No', n = x.who == null ? '' : personName(x.who);
+  const ok = x.ok ? 'Ok' : 'No', n = x.who == null ? '' : personName(who()[x.who]);
   switch (x.id) {
     case 'tithi': return say('tithi' + ok, tithiName(x.i));
     case 'star': return say('star' + ok, w(W.stars, x.i));
@@ -1238,6 +1263,9 @@ const grade = g => `<b class="g g${g}">${t('g' + g)}</b>`;
 
 // Pieces used on more than one page: sharing, calendar files, city search, location
 const wins = [];
+/** The row of saved names. Tapping one shows that person's times on every page. */
+const whoBar = (general = true, none = false) => !S.people.length ? '' : `<div class="who noprint" role="group" aria-label="${t('whoL')}">${[...(general ? [[-1, t('genN')]] : []), ...S.people.map((p, i) => [i, esc(personName(p))])].map(([i, n]) => `<button type="button" data-who="${i}" aria-pressed="${!none && S.sel === i}">${n}</button>`).join('')}<a href="#star/add">+ ${t('addN')}</a></div>`;
+function choose(i) { S.sel = i; S.chart = S.how = null; save(); render(); const b = $(`.who [data-who="${i}"]`); if (b) b.focus({ preventScroll: true }); }
 /** WhatsApp button: the icon alone, with its meaning for screen readers and on hover. Icon from Simple Icons (CC0). */
 const waIcon = (text, label, id = '') => `<a class="wa"${id && ` id="${id}"`} href="${waLink(text)}" target="_blank" rel="noopener" aria-label="${label}" title="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a>`;
 const waLink = text => 'https://wa.me/?text=' + encodeURIComponent(text);
@@ -1333,9 +1361,8 @@ function nowHtml(all) {
   const names = cur.grade === 0 ? [...new Set(cur.block.map(reason))].join(', ') : '', after = cur.grade < 3 && joined(all).map(whole).find(x => x.s >= e - MIN && x.grade > 2 && x.e - x.s >= 20 * MIN);
   return `<section class="nowbox n${cur.grade}"><p>${t('now')}, ${time(now)}</p><h2>${t('n' + cur.grade)}</h2><p>${names ? esc(names) + ', ' : ''}${until(timeOn(e, today()))}${after ? `. ${t('nextGoodT')}: <strong>${range(after.s, after.e)}</strong>` : ''}</p></section>`;
 }
-/** Says, right above the times, whether they are general or checked against a star. */
-const forWhom = () => S.people.length ? `<p class="whom">${t('checkFor')} <strong>${S.people.map((p, i) => esc(personName(i))).join(', ')}</strong> <a href="#star">${t('change')}</a></p>`
-  : `<section class="ask"><p><strong>${t('genT')}</strong> ${t('genP')}</p><a class="go" href="#star">${t('addStar')}</a></section>`;
+/** Until someone is saved, says that the times are general. After that the row of names says whose they are. */
+const forWhom = () => S.people.length ? '' : `<section class="ask"><p><strong>${t('genT')}</strong> ${t('genP')}</p><a class="go" href="#star">${t('addStar')}</a></section>`;
 /** Good stretches of at least 20 minutes; the fair ones only when there is nothing better. */
 function goodOf(list, after = 0) {
   const good = joined(list.map(x => ({ ...x, s: Math.max(x.s, after) })).filter(x => x.e - x.s >= MIN)).map(whole).filter(x => x.e - x.s >= 20 * MIN), strong = good.filter(x => x.grade > 2);
@@ -1355,23 +1382,22 @@ function dayMessage(d, fests) {
     `*${t('avoidT')}*`, ...badOf(d).map(a => `${rangeOn(a.s, a.e, d.date)}: ${a.names.join(', ')}`), '',
     `${t('shareN')} ${t('by_' + S.method)}.`, siteLink(d.date)].filter(x => x || x === '').join('\n').trim();
 }
-/** How the day suits each saved star, in plain words. */
+/** How the day suits the chosen person, in plain words. */
 function personal(d) {
-  if (!S.people.length) return '';
-  return `<section class="mine"><h2>${t('forStar')}</h2>${S.people.map((p, i) => {
+  return who().map(p => {
     const cut = [...new Set([d.rise, d.next, ...d.nak.map(x => x.e), ...d.rashi.map(x => x.e)])].filter(x => x >= d.rise && x <= d.next).sort((a, b) => a - b), seg = [];
     for (let j = 0; j + 1 < cut.length; j++) {
       const m = (cut[j] + cut[j + 1]) / 2, ta = E.tara(p.star, E.at(d.nak, m).i), h = E.rashisOf(p).map(r => (E.at(d.rashi, m).i - r + 12) % 12 + 1), badT = [0, 2, 4, 6].includes(ta), badM = h.find(z => [4, 8, 12].includes(z));
       const g = badT && badM ? 'no' : badT || badM ? 'weak' : 'yes', l = seg[seg.length - 1]; if (l && l.g === g) l.e = cut[j + 1]; else seg.push({ g, e: cut[j + 1] });
     }
     const tara = limb(d, d.nak.map(x => ({ ...x, i: E.tara(p.star, x.i) })), k => `${w(W.taras, k)}: ${t([0, 2, 4, 6].includes(k) ? 'low' : 'ok')}`), moon = limb(d, d.rashi.map(x => ({ ...x, i: E.rashisOf(p).map(r => (x.i - r + 12) % 12 + 1) })), hs => { const b = hs.find(z => [4, 8, 12].includes(z)); return `${say('house', b || hs[0])}: ${t(b ? 'low' : 'ok')}`; });
-    return `<h3>${esc(personName(i))}</h3><p>${seg.map((x, j) => `<b class="p${x.g}">${t('p' + x.g)}</b>${j < seg.length - 1 ? ` ${until(timeOn(x.e, d.date))}` : ''}`).join(`, ${t('then')} `)}</p><details><summary>${t('why')}</summary>${table([row(t('tara'), tara), row(t('chandra'), moon)])}</details>`;
-  }).join('')}</section>`;
+    return `<section class="mine"><h2>${p.name ? say('forP', esc(p.name)) : t('forStar')}</h2><p>${seg.map((x, j) => `<b class="p${x.g}">${t('p' + x.g)}</b>${j < seg.length - 1 ? ` ${until(timeOn(x.e, d.date))}` : ''}`).join(`, ${t('then')} `)}</p><details><summary>${t('why')}</summary>${table([row(t('tara'), tara), row(t('chandra'), moon)])}</details></section>`;
+  }).join('');
 }
 const festRow = f => `<li><a href="#day/${f.date}">${dayNear(f.date)}</a><strong>${fest(f.id)}</strong></li>`;
 /** The best time for one activity on this day; opened from search results and shared links. */
 function actCard(date, id, isToday) {
-  const list = E.windows(E.plan(date, S.city, actOf(id), S.people, opt(null, DAY_END)) || [], isToday ? Date.now() : 0), b = list[0];
+  const list = E.windows(E.plan(date, S.city, actOf(id), who(), opt(null, DAY_END)) || [], isToday ? Date.now() : 0), b = list[0];
   if (!b || b.grade < 2) return `<section class="verdict"><h2>${actName(id)}</h2><p>${t('none')}</p>${b ? `<p>${t('ifMust')}: <strong>${range(b.s, b.e)}</strong></p>` : ''}<p class="acts"><a href="#find/${id}">${t('findOther')}</a></p></section>`;
   return `<section class="verdict"><h2>${actName(id)}</h2><p class="big">${range(b.s, b.e)}</p>${grade(b.grade)}<details><summary>${t('why')}</summary>${reasons(b)}</details>${actions(b, date, id)}<p class="acts"><a href="#find/${id}">${t('findOther')}</a></p></section>`;
 }
@@ -1380,13 +1406,13 @@ async function showDay(date, id) {
   const nav = `<div class="stepper"><a class="step" href="#day/${E.addDays(date, -1)}" aria-label="${t('prev')}">${icon('left')}</a><label class="when"><strong>${isToday ? t('today') : dateFmt(date, { weekday: 'long' })}</strong><span>${dateFmt(date, isToday ? { weekday: 'long', day: 'numeric', month: 'long' } : { day: 'numeric', month: 'long', year: 'numeric' })}</span><input type="date" id="dd" value="${date}" aria-label="${t('pick')}"></label><a class="step" href="#day/${E.addDays(date, 1)}" aria-label="${t('next')}">${icon('right')}</a></div>${isToday ? '' : `<p class="back"><a href="#today">${t('backToday')}</a></p>`}`;
   if (!d) { out.innerHTML = nav + `<p class="msg">${t('noSun')}</p>`; return; }
   // in the evening, look on to midnight so the list agrees with "Right now"
-  const G = actOf('other'), end = isToday && now > E.zoned(date, 20 * 60, S.city.tz) ? 1440 : DAY_END, list = E.plan(date, S.city, G, S.people, opt(null, end));
-  const show = goodOf(list, isToday ? now : 0), bad = badOf(d), around = isToday ? E.plan(date, S.city, G, S.people, opt(0, 2160)) : [];
+  const G = actOf('other'), end = isToday && now > E.zoned(date, 20 * 60, S.city.tz) ? 1440 : DAY_END, list = E.plan(date, S.city, G, who(), opt(null, end));
+  const show = goodOf(list, isToday ? now : 0), bad = badOf(d), around = isToday ? E.plan(date, S.city, G, who(), opt(0, 2160)) : [];
   // after midnight the last panchangam day is still running, so show what is running now, not what the coming sunrise will have
   const D = isToday && now < d.rise ? { ...d, rise: now, tithi: E.spans('tithi', now, d.next), nak: E.spans('nak', now, d.next), rashi: E.spans('rashi', now, d.next) } : d;
   const guli = d.avoid.find(a => a.id === 'gulika'), T = D.tithi[0], N = D.nak[0];
   const fact = (l, v, e) => `<div><dt>${l}</dt><dd>${v}${e ? `<small>${e}</small>` : ''}</dd></div>`, till = (x, l, nm) => x.e < d.next ? `${until(timeOn(x.e, date))}${l[1] ? `, ${t('then')} ${nm(l[1].i)}` : ''}` : t('allDayL');
-  out.innerHTML = `${nav}${isToday && S.from === 'guess' ? `<p class="guess">${say('from', esc(cityShort(S.city)))} <button type="button" class="link" data-city-open>${t('notThere')}</button></p>` : ''}<p id="festNow" class="festnow" hidden></p>
+  out.innerHTML = `${nav}${whoBar()}${isToday && S.from === 'guess' ? `<p class="guess">${say('from', esc(cityShort(S.city)))} <button type="button" class="link" data-city-open>${t('notThere')}</button></p>` : ''}<p id="festNow" class="festnow" hidden></p>
     <div class="cols"><div class="stack">${id ? actCard(date, id, isToday) : ''}${isToday && !id ? nowHtml(around) : ''}
       <dl class="facts">${fact(t('tithiL'), tithiName(T.i), till(T, D.tithi, tithiName))}${fact(t('starL'), w(W.stars, N.i), till(N, D.nak, i => w(W.stars, i)))}${fact(t('riseL'), time(d.rise))}${fact(t('setL'), time(d.set))}</dl>
       ${forWhom()}<section class="times"><div><div class="rule head"><h2 class="ok">${t(isToday ? 'goodLeft' : 'goodTimes')}</h2>${waIcon(dayMessage(d, []), t(isToday ? 'sendToday' : 'sendDay'), 'send')}</div>${show.length ? `<ul class="wins">${show.map(x => `<li><span>${range(x.s, x.e)}</span> ${grade(x.grade)}</li>`).join('')}</ul>` : `<p class="msg">${t(isToday ? 'noneToday' : 'none')}</p>`}</div>
@@ -1403,7 +1429,7 @@ async function showDay(date, id) {
   $('#soon').innerHTML = `<h2 class="rule">${t('soon')}</h2><ul class="fests">${up.map(festRow).join('')}</ul><p class="acts"><a href="#calendar">${t('seeCal')}</a></p>`;
 }
 
-// Find a good time: what, when, and for whose star. Results refresh as soon as a choice changes.
+// Find a good time: what, when, and for whom. Results refresh as soon as a choice changes.
 const hh = m => noNarrow(dt('en-US', { timeZone: 'UTC', hour: 'numeric' }).format(new Date(m * MIN)));
 const opts = (list, cur) => list.map(([v, s]) => `<option value="${v}"${String(v) === String(cur ?? '') ? ' selected' : ''}>${s}</option>`).join('');
 const span = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => [(a + i) * 60, hh((a + i) * 60)]);
@@ -1416,7 +1442,7 @@ function showFind(id) {
     ${A.travel ? `<label class="wide">${t('dir')}<select name="dir">${opts([['', t('anyDir')], ...W.dirs.map((x, i) => [i, x[S.lang]])], S.dir)}</select></label>` : ''}
     <label class="wide">${t('when')}<select name="span">${opts([['0', t('today')], ['7', t('w7')], ['30', t('w30')], ['90', t('w90')], ['180', t('w180')], ['pick', t('wPick')]], f.span)}</select></label>
     ${f.span === 'pick' ? `<label>${t('from')}<input type="date" name="a" value="${f.a}" required></label><label>${t('to')}<input type="date" name="b" value="${f.b}" required></label>` : ''}
-    <p class="wide whose">${S.people.length ? `${t('checkFor')} <strong>${S.people.map((p, i) => esc(personName(i))).join(', ')}</strong> <a href="#star">${t('change')}</a>` : `${t('noStarF')} <a href="#star">${t('addStar')}</a>`}</p>
+    ${S.people.length ? `<div class="wide">${whoBar()}</div>` : `<p class="wide whose">${t('noStarF')} <a href="#star">${t('addStar')}</a></p>`}
     <details class="wide"${f.days !== 'any' || f.from != null || f.to !== DAY_END ? ' open' : ''}><summary>${t('limits')}</summary><div class="form in"><label class="wide">${t('days')}<select name="days">${opts([['any', t('anyDay')], ['we', t('weekend')], ['wd', t('weekdays')]], f.days)}</select></label>
     <label>${t('earliest')}<select name="from">${opts([['', t('sunrise')], ...span(4, 20)], f.from)}</select></label><label>${t('latest')}<select name="to">${opts(span(9, 24), f.to)}</select></label></div></details></form>
     ${A.light ? `<p class="msg">${t('lightNote')}</p>` : A.major ? `<p class="msg">${t('majorNote')}</p>` : ''}<div id="res" aria-live="polite"></div>`;
@@ -1436,7 +1462,7 @@ async function search() {
   out.innerHTML = `<p class="msg" id="prog" role="status">${t('searching')}…</p>`; await pause(); if (mine !== run) return;
   for (let i = 0; i <= n; i++) {
     const x = E.addDays(a, i), wd = E.weekday(x);
-    if (f.days === 'any' || (f.days === 'we') === (wd === 0 || wd === 6)) { const g = E.windows(E.plan(x, S.city, A, S.people, opt(f.from, f.to)) || [], now)[0]; if (g) res.push({ x, g }); }
+    if (f.days === 'any' || (f.days === 'we') === (wd === 0 || wd === 6)) { const g = E.windows(E.plan(x, S.city, A, who(), opt(f.from, f.to)) || [], now)[0]; if (g) res.push({ x, g }); }
     if (i % 6 === 5) { $('#prog').textContent = `${t('searching')} ${dateFmt(x, { month: 'long', year: 'numeric' })}…`; await pause(); if (mine !== run) return; }
   }
   const light = g => g.s < g.d.set, rank = (p, q) => q.g.grade - p.g.grade || (p.g.grade === 1 ? p.g.fail.length - q.g.fail.length : 0) || p.g.minor.length - q.g.minor.length || light(q.g) - light(p.g) || (p.x < q.x ? -1 : 1);
@@ -1460,14 +1486,14 @@ async function showMonth(ym) {
   const days = Array.from({ length: n }, (_, i) => { const x = E.addDays(first, i); return { x, d: E.day(x, S.city), f: big.filter(q => q.date === x), v: small.filter(q => q.date === x) }; });
   const masas = [...new Set(days.filter(q => q.d).map(q => masaName(q.d.masa)))].join(', '), a = E.zoned(first, 0, S.city.tz), b = E.zoned(E.addDays(first, n), 0, S.city.tz), inM = x => x.e > a && x.s < b;
   const li = (l, s) => `<li><strong>${l}</strong><span>${whenLong(s.s, s.e)}</span></li>`;
-  const stars = S.people.map((p, i) => { const R = E.rashisOf(p); return `<h3>${esc(personName(i))}</h3><ul class="spans">${E.spans('nak', a, b).filter(x => x.i === p.star && inM(x)).map(x => li(t('janmaD'), x)).join('')}${E.spans('rashi', a, b).filter(x => inM(x) && R.some(r => (x.i - r + 12) % 12 === 7)).map(x => li(t('ashtama'), x)).join('')}</ul>`; }).join('');
+  const stars = who().map(p => { const R = E.rashisOf(p); return `<ul class="spans">${E.spans('nak', a, b).filter(x => x.i === p.star && inM(x)).map(x => li(t('janmaD'), x)).join('')}${E.spans('rashi', a, b).filter(x => inM(x) && R.some(r => (x.i - r + 12) % 12 === 7)).map(x => li(t('ashtama'), x)).join('')}</ul>`; }).join('');
   out.innerHTML = `<h1 class="vh">${t('navCal')}</h1><div class="stepper"><a class="step" href="#calendar/${shift(-1)}" aria-label="${t('prevM')}">${icon('left')}</a><h2 class="when"><strong>${dateFmt(first, { month: 'long', year: 'numeric' })}</strong><span>${masas}</span></h2><a class="step" href="#calendar/${shift(1)}" aria-label="${t('nextM')}">${icon('right')}</a></div>
     <div class="cols"><section><div class="grid">${[0, 1, 2, 3, 4, 5, 6].map(i => `<span class="dow">${dateFmt(E.addDays('2023-01-01', i), { weekday: 'short' })}</span>`).join('')}${'<span></span>'.repeat(E.weekday(first))}
     ${days.map(({ x, d, f, v }) => { const k = v.find(q => q.id === 'pou' || q.id === 'ama'), T = d && d.tithi[0].i, label = [dayLong(x), d && tithiName(T), ...[...f, ...v].map(q => fest(q.id))].filter(Boolean).join(', ');
       return `<a href="#day/${x}" class="cell${f.length ? ' fest' : ''}${x === now ? ' is' : ''}"${x === now ? ' aria-current="date"' : ''} aria-label="${esc(label)}"><b>${+x.slice(8)}</b>${k ? `<i class="moon ${k.id}"></i>` : ''}<small>${f.length ? f.map(q => fest(q.id)).join(', ') : v.length ? fest(v[0].id) : d ? w(W.tithis, T === 29 ? 15 : T % 15) : ''}</small>${v.length && !f.length ? '<u></u>' : ''}</a>`; }).join('')}</div>
     <p class="key"><span><i class="kf"></i>${t('festK')}</span><span><i class="kv"></i>${t('vratK')}</span><span><i class="moon pou"></i>${fest('pou')}</span><span><i class="moon ama"></i>${fest('ama')}</span></p></section>
     <section><h2 class="rule">${t('festT')}</h2>${big.length ? listOf(big) : `<p class="msg">${t('noFest')}</p>`}<p class="acts"><a href="#year/${y}">${t('allYear')} ${y}</a></p><h2 class="rule gap">${t('vratT')}</h2>${listOf(small)}
-    ${stars ? `<details><summary>${t('starDays')}</summary>${stars}</details>` : ''}<p class="msg">${t('festNote')}</p></section></div>`;
+    ${S.people.length ? `<h2 class="rule gap">${t('starDays')}</h2>${whoBar()}${stars}` : ''}<p class="msg">${t('festNote')}</p></section></div>`;
   if (mine !== run) return;
 }
 async function showYear(y) {
@@ -1492,7 +1518,6 @@ const rashiName = p => `${E.rashisOf(p).map(r => w(W.rashis, r)).join(` ${t('or'
 const monthYear = ms => dt(loc(), { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(ms));
 const starPada = (s, p) => w(W.stars, s) + (p == null ? '' : ` ${t('padam').toLowerCase()} ${p + 1}`);
 
-const sameBirth = (a, b) => a.date === b.date && a.min === b.min && a.name === b.name;
 const running = (b, now) => { const i = b.dashas.findIndex(x => now >= x.s && now < x.e), m = b.dashas[i], k = m ? m.sub.findIndex(x => now >= x.s && now < x.e) : -1; return m && { m, a: m.sub[k], next: m.sub[k + 1] || (b.dashas[i + 1] || { sub: [] }).sub[0], nextM: b.dashas[i + 1] }; };
 
 /** The main period and sub-period now, what follows, and a note if the other method disagrees. */
@@ -1521,15 +1546,16 @@ function shareText(q, b) {
   return [t('navJ') + (q.name ? ': ' + q.name : ''), `${dayLong(q.date)}, ${timeIn(b.t, q.city.tz)}, ${cityName(q.city)}`, `${t('star')}: ${starPada(b.star, b.pada)}`, `${t('rashi')}: ${w(W.rashis, b.rashi)}`, `${t('lagna')}: ${w(W.rashis, b.lagna.rashi)}`,
     r && `${t('dasha')}: ${w(W.planets, r.m.planet)}, ${w(W.planets, r.a.planet)} (${until(monthYear(r.a.e))})`, '', f(b.planets), '', t('by_' + S.method), Site.url].filter(x => x != null && x !== false).join('\n');
 }
-function chartHtml(q) {
-  const b = E.birth(q.date, q.min, q.city), now = Date.now(), L = W.letters[b.star][S.lang].split(' '), used = S.people.some(p => p.star === b.star && p.pada === b.pada), nb = b.masa.adhika ? null : E.tithiDay(b.masa.i, b.tithi, today(), S.city), warn = [];
+/** The whole page for one birth. p is the saved person it belongs to, if any. */
+function chartHtml(q, p) {
+  const b = E.birth(q.date, q.min, q.city), now = Date.now(), L = W.letters[b.star][S.lang].split(' '), used = p && p.star === b.star && p.pada === b.pada, nb = b.masa.adhika ? null : E.tithiDay(b.masa.i, b.tithi, today(), S.city), warn = [];
   if (b.edge != null) warn.push(say('edge', w(W.stars, b.edge)));
   const o = E.using(otherMethod(), () => E.birth(q.date, q.min, q.city)), same = o.star === b.star && o.pada === b.pada;
   const both = same ? `<p class="msg">${t('bothSame')}</p>` : `<div class="other"><p>${t('gives_' + otherMethod())} <strong>${starPada(o.star, o.pada)}</strong>, ${w(W.rashis, o.rashi)} ${t('rashi').toLowerCase()}.</p><p class="msg">${t('bothWhy')}</p><p class="acts"><button type="button" class="link" data-use="${o.star},${o.pada}">${t('useO')}</button></p></div>`;
-  const D = b.dashas, cur = D.find(x => now >= x.s && now < x.e), sub = cur && cur.sub.find(x => now >= x.s && now < x.e), kept = S.births.findIndex(x => sameBirth(x, q)), others = S.births.map((x, i) => [x, i]).filter(([x]) => !sameBirth(x, q));
-  return `<h1 class="title">${t('jTitle')}</h1><div class="chips noprint part">${others.map(([x, i]) => `<button type="button" data-b="${i}">${esc(x.name || dateFmt(x.date, { day: 'numeric', month: 'short', year: 'numeric' }))}</button>`).join('')}<button type="button" data-newb>+ ${t('newC')}</button></div>
+  const D = b.dashas, cur = D.find(x => now >= x.s && now < x.e), sub = cur && cur.sub.find(x => now >= x.s && now < x.e);
+  return `<h1 class="title">${t('navJ')}</h1>${whoBar(false, !p)}
     <div class="sum gap"><p>${q.name ? esc(q.name) + ', ' : ''}${dayLong(q.date)}, ${timeIn(b.t, q.city.tz)}, ${esc(cityName(q.city))}</p><h2 class="big">${w(W.stars, b.star)}</h2><p class="padam">${t('padam')} ${b.pada + 1}, ${w(W.rashis, b.rashi)} ${t('rashi').toLowerCase()} · ${w(W.rashis, b.lagna.rashi)} ${t('lagna').toLowerCase()}${b.lagnaEdge != null ? ` <small>(${say('lagnaEdge', w(W.rashis, b.lagnaEdge))})</small>` : ''}</p><p class="msg">${t('by_' + S.method)}</p>
-    ${warn.map(x => `<p class="warn">${x}</p>`).join('')}<p class="acts">${used ? `<span class="ok">✓ ${t('using')}</span>` : `<button type="button" class="go" data-use="${b.star},${b.pada}">${t('useIt')}</button>`}<button type="button" class="link" data-edit>${t('editB')}</button>${kept >= 0 ? `<button type="button" class="link" data-del="${kept}">${t('forget')}</button>` : ''}</p>${both}</div>
+    ${warn.map(x => `<p class="warn">${x}</p>`).join('')}<p class="acts">${used ? `<span class="ok">✓ ${t('using')}</span>` : `${p ? `<span>${t('savedIs')} <strong>${starPada(p.star, p.pada)}</strong></span>` : ''}<button type="button" class="${p ? 'link' : 'go'}" data-use="${b.star},${b.pada}">${t(p ? 'useO' : 'useIt')}</button>`}<button type="button" class="link" data-edit>${t('editB')}</button>${p && p.birth && !S.chart ? `<button type="button" class="link" data-forget>${t('forget')}</button>` : ''}</p>${both}</div>
     <section class="part"><h2 class="rule">${t('chakram')}</h2><div class="charts">${chakram(b, t('rashiC'), p => p.rashi)}</div>
     <details class="noprint"><summary>${t('meanT')}</summary><dl class="mean">${['star', 'rashi', 'lagna', 'dasha'].map(k => `<dt>${t(k)}</dt><dd>${t('mean_' + k)}</dd>`).join('')}</dl><p class="msg">${W.short.map((x, i) => `${x[S.lang]} ${i === 9 ? t('lagna') : w(W.planets, i)}`).join(', ')}</p></details></section>
     ${dashaHtml(b, o)}${gocharaHtml([['', b.rashi]])}
@@ -1570,50 +1596,91 @@ function wireBirth(v) {
       const o = E.birth(rec.date, null, bcity).options;
       $('#bres').innerHTML = `${o.length > 1 ? `<p>${t('twoStars')}</p>` : ''}<ul class="wins">${o.map(x => `<li><span><strong>${w(W.stars, x.star)}</strong> <small>${timeIn(x.s, bcity.tz)} – ${timeIn(x.e, bcity.tz)}</small></span><button type="button" class="link" data-use="${x.star},">${t('use')}</button></li>`).join('')}</ul>`; return;
     }
-    // changing saved details replaces them, and clearing the tick forgets them
-    const old = v.edit ? S.births.findIndex(x => sameBirth(x, v)) : -1, at = old < 0 ? S.births.length : old; if (old >= 0) S.births.splice(old, 1);
-    if (f.keep.checked && !S.births.some(x => sameBirth(x, rec))) S.births.splice(at, 0, rec); save();
-    S.chart = { ...rec, keep: f.keep.checked }; S.how = null; if (route().view === 'jathakam') { showJathakam(); scrollTo(0, 0); } else location.hash = '#jathakam';
+    if (!keepBirth(rec, f.keep.checked)) { $('#bres').innerHTML = `<p class="warn">${t('full')}</p>`; return; }
+    if (route().view === 'jathakam') { showJathakam(); scrollTo(0, 0); } else location.hash = '#jathakam';
   };
 }
-function showJathakam() {
-  ++run; const out = $('#out'), q = S.chart || (S.how !== 'new' && S.births[0]) || null;
-  if (q && !q.edit) {
-    out.innerHTML = chartHtml(q); const go = () => { $('#tr').innerHTML = $('#ts').value === '' ? '' : told(q, +$('#ts').value, $('#tp').value === '' ? null : +$('#tp').value); }; $('#ts').onchange = go; $('#tp').onchange = go; return;
+/** Stores finished birth details with the chosen person, or as a new person. Without the tick they are only shown, and forgotten if they were saved before. */
+function keepBirth(rec, keep) {
+  const p = route().view === 'jathakam' ? S.chart ? S.chart.of : who()[0] : null, calc = b => E.birth(b.date, b.min, b.city), fits = c => p.star === c.star && (p.pada == null || p.pada === c.pada);
+  if (keep && !p && S.people.length >= MOST) return false;
+  if (!keep) { if (p && S.how === 'edit' && !S.chart) p.birth = null; S.chart = { ...rec, of: p || null }; }
+  else {
+    const now = calc(rec);
+    if (p) { if (fits(p.birth ? calc(p.birth) : now)) { p.star = now.star; p.pada = now.pada; } p.name = rec.name || p.name; p.birth = birthOf(rec); }   // a star the family gave is left alone
+    else { S.people.push({ star: now.star, pada: now.pada, name: rec.name, birth: birthOf(rec) }); S.sel = S.people.length - 1; }
+    S.chart = null;
   }
-  const v = q || {}, rows = S.people.flatMap((p, i) => { const R = E.rashisOf(p); return R.map(r => [`${esc(personName(i))}: ${w(W.rashis, r)}`, r]); });
-  out.innerHTML = `<h1 class="title">${t('jTitle')}</h1><p class="lead">${t('chartNeeds')}</p>${S.births.length ? `<div class="chips">${S.births.map((x, i) => `<button type="button" data-b="${i}">${esc(x.name || dateFmt(x.date, { day: 'numeric', month: 'short', year: 'numeric' }))}</button>`).join('')}</div>` : ''}${birthForm(v)}${rows.length && !q ? gocharaHtml(rows) : ''}`;
+  S.how = null; save(); return true;
+}
+function showJathakam() {
+  ++run; const out = $('#out'), p = S.chart ? S.chart.of : who()[0], q = S.chart || (p && p.birth && { ...p.birth, name: p.name, keep: true });
+  if (q && S.how !== 'edit') {
+    out.innerHTML = chartHtml(q, p); const go = () => { $('#tr').innerHTML = $('#ts').value === '' ? '' : told(q, +$('#ts').value, $('#tp').value === '' ? null : +$('#tp').value); }; $('#ts').onchange = go; $('#tp').onchange = go; return;
+  }
+  const v = q || { name: p ? p.name : '' }, R = p ? E.rashisOf(p) : [];
+  out.innerHTML = `<h1 class="title">${t('navJ')}</h1>${whoBar(false, !p)}${p && !q ? `<p class="padam sub">${starPada(p.star, p.pada)} · ${rashiName(p)}</p>${gocharaHtml(R.length > 1 ? R.map(x => [w(W.rashis, x), x]) : [['', R[0]]])}<h2 class="rule gap">${t('chakram')}</h2>` : ''}<p class="lead">${t('chartNeeds')}</p>${birthForm(v)}`;
   wireBirth(v);
 }
 /** Prints the chart with the full details open, then puts the page back. */
 function printChart() { const d = $('#fullC'), was = d.open; d.open = true; const back = () => { d.open = was; removeEventListener('afterprint', back); }; addEventListener('afterprint', back); print(); }
 
-// My star: the birth stars that good times are checked against
+// Family: the saved people. Good times, days to note and the jathakam follow the one chosen in the row of names.
+const starForm = p => `<form id="kf" class="form"><label class="wide">${t('nameOpt')}<input name="name" maxlength="30" autocomplete="off" value="${esc(p.name || '')}"></label><label>${t('starQ')}<select name="star" required>${opts([['', t('choose')], ...W.stars.map((x, i) => [i, x[S.lang]])], p.star)}</select></label><label>${t('padam')}<select name="pada">${opts([['', t('unsure')], ...[0, 1, 2, 3].map(i => [i, i + 1])], p.pada)}</select></label><p class="acts wide"><button class="go">${t('saveS')}</button>${S.edit == null ? '' : `<button type="button" class="link" data-cancel>${t('cancel')}</button>`}</p></form>`;
 function showStar() {
-  ++run; const out = $('#out'), how = S.how === 'birth' ? 'birth' : 'know', full = S.people.length > 3;
-  out.innerHTML = `<h1 class="title">${t('starTitle')}</h1><p class="lead">${t('starIntro')}</p>
-    ${S.people.length ? `<h2 class="rule gap">${t('savedS')}</h2><ul class="wins saved">${S.people.map((p, i) => `<li><span>${p.name ? `<strong>${esc(p.name)}</strong>, ` : ''}${w(W.stars, p.star)}${p.pada == null ? '' : `, ${t('padam').toLowerCase()} ${p.pada + 1}`} · ${rashiName(p)}</span><button type="button" class="link" data-rem="${i}" aria-label="${t('rem')}: ${esc(personName(i))}">${t('rem')}</button></li>`).join('')}</ul><p><a href="#jathakam"><b>${t('seeJ')}</b></a></p>` : ''}
-    <h2 class="rule gap">${t(S.people.length ? 'addP' : 'addStar')}</h2>${full ? `<p class="msg">${t('full')}</p>` : `<div class="seg" role="group"><button type="button" data-how="know" aria-pressed="${how === 'know'}">${t('iKnow')}</button><button type="button" data-how="birth" aria-pressed="${how === 'birth'}">${t('iBirth')}</button></div>`}
-    ${full ? '' : how === 'birth' ? birthForm({}) : `<form id="kf" class="form"><label>${t('starQ')}<select name="star" required>${opts([['', t('choose')], ...W.stars.map((x, i) => [i, x[S.lang]])])}</select></label><label>${t('padam')}<select name="pada">${opts([['', t('unsure')], ...[0, 1, 2, 3].map(i => [i, i + 1])])}</select></label><label class="wide">${t('nameOpt')}<input name="name" maxlength="30" autocomplete="off"></label><button class="go wide">${t('saveS')}</button></form>`}`;
-  const k = $('#kf'); if (k) k.onsubmit = e => { e.preventDefault(); if (k.star.value !== '') addPerson(+k.star.value, k.pada.value === '' ? null : +k.pada.value, k.name.value.trim()); };
+  ++run; const out = $('#out'), E1 = S.edit != null && S.people[S.edit], how = S.how === 'birth' ? 'birth' : 'know', full = S.people.length >= MOST;
+  out.innerHTML = `<h1 class="title">${t('navStar')}</h1><p class="lead">${t('starIntro')}</p>
+    ${S.people.length ? `<h2 class="rule gap">${t('savedS')}</h2><ul class="wins saved">${S.people.map((p, i) => `<li><p><strong>${esc(personName(p))}</strong><span>${starPada(p.star, p.pada)} · ${rashiName(p)}</span>${p.birth ? `<small>${t('hasB')}</small>` : ''}</p><p class="acts"><button type="button" class="link" data-see="${i}" aria-label="${t('navJ')}: ${esc(personName(p))}">${t('navJ')}</button><button type="button" class="link" data-change="${i}" aria-label="${t('change')}: ${esc(personName(p))}">${t('change')}</button><button type="button" class="link" data-rem="${i}" aria-label="${t('rem')}: ${esc(personName(p))}">${t('rem')}</button></p></li>`).join('')}</ul>` : ''}
+    <h2 class="rule gap" id="addh">${E1 ? `${t('change')}: ${esc(personName(E1))}` : t(S.people.length ? 'addP' : 'addStar')}</h2>${E1 ? starForm(E1) : full ? `<p class="msg">${t('full')}</p>` : `<div class="seg" role="group"><button type="button" data-how="know" aria-pressed="${how === 'know'}">${t('iKnow')}</button><button type="button" data-how="birth" aria-pressed="${how === 'birth'}">${t('iBirth')}</button></div>${how === 'birth' ? birthForm({}) : starForm({})}`}
+    <h2 class="rule gap">${t('copyT')}</h2><p class="lead">${t('copyP')}</p><p class="acts">${S.people.length ? `<button type="button" class="go" data-copy>${t('saveC')}</button>` : ''}<label class="link file">${t('restC')}<input type="file" id="rest"></label></p><p id="restm" role="status"></p>`;
+  const k = $('#kf'); if (k) k.onsubmit = e => {
+    e.preventDefault(); if (k.star.value === '') return; const star = +k.star.value, pada = k.pada.value === '' ? null : +k.pada.value, name = k.querySelector('[name=name]').value.trim();
+    if (E1) { Object.assign(E1, { star, pada, name }); S.edit = null; save(); render(); scrollTo(0, 0); } else addPerson(star, pada, name);
+  };
+  $('#rest').onchange = e => { const f = e.target.files[0]; if (f) restore(f); };
   wireBirth({});
 }
+/** Adds a person, chooses them and says so. */
 function addPerson(star, pada, name) {
-  const onStar = route().view === 'star', full = S.people.length > 3, there = S.people.some(p => p.star === star && p.pada === pada && p.name === name);
-  if (!full && !there) S.people.push({ star, pada, name });
-  S.how = null; save(); render(); scrollTo(0, 0);
-  $(onStar ? '#out .lead' : '#out .title').insertAdjacentHTML('afterend', full && !there ? `<p class="warn" role="status">${t('full')} <a href="#star">${t('navStar')}</a></p>` : `<p class="warn" role="status"><b class="ok">✓ ${t('savedMsg')}</b> <a href="#today">${t('goToday')}</a> <a href="#find">${t('goFind')}</a></p>`);
+  const full = S.people.length >= MOST;
+  if (!full) { S.people.push({ star, pada, name, birth: null }); S.sel = S.people.length - 1; if (S.chart) S.chart.of = S.people[S.sel]; S.how = null; save(); }
+  render(); scrollTo(0, 0);
+  $('#out .title').insertAdjacentHTML('afterend', full ? `<p class="warn" role="status">${t('full')} <a href="#star">${t('navStar')}</a></p>` : `<p class="warn" role="status"><b class="ok">✓ ${t('savedMsg')}</b> <a href="#today">${t('goToday')}</a> <a href="#find">${t('goFind')}</a></p>`);
+}
+/** A copy is a small file that the user keeps. It never leaves the device unless they send it. */
+function saveCopy() {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: Site.key, saved: today(), people: S.people }, null, 1)], { type: 'application/json' })); a.download = `${Site.key}-${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e3);
+}
+/** Adds the people in a copy to those already here. Nobody is replaced, and someone already here is not added twice. */
+async function restore(file) {
+  let list = null; try { if (file.size < 2e5) { const v = JSON.parse(await file.text()); if (Array.isArray(v.people)) list = v.people.map(person).filter(Boolean); } } catch (e) { }
+  if (!list || !list.length) { $('#restm').innerHTML = `<span class="warn">${t('badFile')}</span>`; $('#rest').value = ''; return; }
+  let n = 0, left = 0; const key = b => b && `${b.date} ${b.min} ${b.city.lat} ${b.city.lon}`;
+  for (const p of list) {
+    const x = S.people.find(z => sameName(z.name, p.name) && z.star === p.star && z.pada === p.pada && (!z.birth || !p.birth || key(z.birth) === key(p.birth)));
+    if (x) { if (!x.birth && p.birth) { x.birth = p.birth; n++; } } else if (S.people.length < MOST) { S.people.push(p); n++; } else left++;
+  }
+  if (S.sel < 0 && n) S.sel = 0; save(); showStar(); $('#restm').innerHTML = `<b class="ok">✓ ${say('restored', n)}</b>${left ? ` ${t('full')}` : ''}`;
 }
 $('#out').addEventListener('click', e => {
-  const b = e.target.closest('[data-b],[data-del],[data-edit],[data-use],[data-rem],[data-how],[data-newb],[data-print]'); if (!b) return; const s = b.dataset;
-  if (s.b) { S.chart = { ...S.births[+s.b], keep: true }; S.how = null; showJathakam(); scrollTo(0, 0); }
-  else if (s.del) { S.births.splice(+s.del, 1); S.chart = null; save(); showJathakam(); scrollTo(0, 0); }
-  else if (s.rem) { S.people.splice(+s.rem, 1); save(); showStar(); }
+  const b = e.target.closest('[data-who],[data-see],[data-change],[data-cancel],[data-rem],[data-how],[data-copy],[data-edit],[data-forget],[data-use],[data-print]'); if (!b) return; const s = b.dataset;
+  if (s.who) choose(+s.who);
+  else if (s.see) { S.sel = +s.see; S.chart = S.how = null; save(); location.hash = '#jathakam'; }
+  else if (s.change) { S.edit = +s.change; showStar(); $('#addh').scrollIntoView(); }
+  else if ('cancel' in s) { S.edit = null; showStar(); scrollTo(0, 0); }
+  else if (s.rem) {
+    const i = +s.rem; if (!confirm(say('askRem', personName(S.people[i])))) return;
+    if (S.chart && S.chart.of === S.people[i]) S.chart = null; S.people.splice(i, 1); S.edit = null; S.sel = S.sel === i ? (S.people.length ? 0 : -1) : S.sel > i ? S.sel - 1 : S.sel; save(); showStar();
+  }
   else if (s.how) { S.how = s.how; showStar(); $(`[data-how=${s.how}]`).focus(); }
-  else if ('newb' in s) { S.chart = null; S.how = 'new'; showJathakam(); scrollTo(0, 0); }
-  else if ('edit' in s) { S.chart = { keep: S.births.some(x => sameBirth(x, S.chart || S.births[0])), ...(S.chart || S.births[0]), edit: true }; showJathakam(); scrollTo(0, 0); }
+  else if ('copy' in s) saveCopy();
+  else if ('edit' in s) { S.how = 'edit'; showJathakam(); scrollTo(0, 0); }
+  else if ('forget' in s) { who()[0].birth = null; save(); showJathakam(); scrollTo(0, 0); }
   else if ('print' in s) printChart();
-  else { const [star, pada] = s.use.split(','), f = $('#bf'), n = f ? f.querySelector('[name=name]').value.trim() : (S.chart || S.births[0] || {}).name || ''; addPerson(+star, pada === '' ? null : +pada, n); }
+  else {
+    const [star, pada] = s.use.split(',').map(x => x === '' ? null : +x), f = $('#bf'), p = route().view === 'jathakam' ? S.chart ? S.chart.of : who()[0] : null;
+    if (p) { p.star = star; p.pada = pada; S.how = null; save(); showJathakam(); scrollTo(0, 0); } else addPerson(star, pada, f ? f.querySelector('[name=name]').value.trim() : (S.chart || {}).name || '');
+  }
 });
 
 // Page frame, address (#today, #day/2027-01-02, #find/apply, #calendar/2027-01, #year/2027, #star, #jathakam) and events
@@ -1638,6 +1705,7 @@ function render() {
   if (view === 'find') showFind(arg); else if (view === 'calendar' || view === 'month') showMonth(/^\d{4}-(0[1-9]|1[0-2])$/.test(arg) ? arg : today().slice(0, 7));
   else if (view === 'year') showYear(/^(19|20|21)\d\d$/.test(arg) ? +arg : +today().slice(0, 4)); else if (view === 'star') showStar(); else if (view === 'jathakam') showJathakam();
   else showDay(view === 'day' && okDay ? arg : today(), isAct(q.get('act')) ? q.get('act') : null);
+  const on = $('.who [aria-pressed=true]'); if (on) on.parentElement.scrollLeft = on.offsetLeft - 48;      // a chosen name far along the row stays in view
 }
 const hadSettings = (() => { try { return !!localStorage.getItem(KEY); } catch (e) { return false; } })();
 /** Call after the user changes a setting. Someone new who arrived by a shared link starts keeping their own settings here. */
@@ -1661,9 +1729,9 @@ $('#mine').onclick = () => { Object.assign(S, load(), { guest: false, find: null
 $('#out').addEventListener('change', e => { if (e.target.id === 'dd' && e.target.value) location.hash = '#day/' + e.target.value; });
 document.addEventListener('click', e => { const b = e.target.closest('[data-ics],[data-city-open],[data-method]'); if (!b) return; if (b.dataset.method) setMethod(b.dataset.method); else if (b.dataset.ics) ics(+b.dataset.ics); else openCity(); });
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
-addEventListener('hashchange', () => { readShared(); S.how = null; if (S.chart) delete S.chart.edit; render(); scrollTo(0, 0); });
+addEventListener('hashchange', () => { readShared(); S.how = S.edit = null; render(); if (route().arg === 'add') $('#addh').scrollIntoView(); else scrollTo(0, 0); });
 // keep the main page current without disturbing someone who is reading an opened section
-const refresh = () => { if (route().view === 'today' && !document.hidden && !$('dialog[open]') && !$('#out details[open]') && !$('#out').contains(document.activeElement)) render(); };
+const refresh = () => { if (route().view === 'today' && !document.hidden && !$('dialog[open]') && !$('#out details[open]') && (!$('#out').contains(document.activeElement) || document.activeElement.closest('.who'))) render(); };
 setInterval(refresh, 5 * MIN); document.addEventListener('visibilitychange', refresh);
 
 // Home-screen app and offline use, only on the published site

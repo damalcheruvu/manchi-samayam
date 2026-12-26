@@ -20,6 +20,7 @@ function render() {
   if (view === 'find') showFind(arg); else if (view === 'calendar' || view === 'month') showMonth(/^\d{4}-(0[1-9]|1[0-2])$/.test(arg) ? arg : today().slice(0, 7));
   else if (view === 'year') showYear(/^(19|20|21)\d\d$/.test(arg) ? +arg : +today().slice(0, 4)); else if (view === 'star') showStar(); else if (view === 'jathakam') showJathakam();
   else showDay(view === 'day' && okDay ? arg : today(), isAct(q.get('act')) ? q.get('act') : null);
+  const on = $('.who [aria-pressed=true]'); if (on) on.parentElement.scrollLeft = on.offsetLeft - 48;      // a chosen name far along the row stays in view
 }
 const hadSettings = (() => { try { return !!localStorage.getItem(KEY); } catch (e) { return false; } })();
 /** Call after the user changes a setting. Someone new who arrived by a shared link starts keeping their own settings here. */
@@ -43,9 +44,9 @@ $('#mine').onclick = () => { Object.assign(S, load(), { guest: false, find: null
 $('#out').addEventListener('change', e => { if (e.target.id === 'dd' && e.target.value) location.hash = '#day/' + e.target.value; });
 document.addEventListener('click', e => { const b = e.target.closest('[data-ics],[data-city-open],[data-method]'); if (!b) return; if (b.dataset.method) setMethod(b.dataset.method); else if (b.dataset.ics) ics(+b.dataset.ics); else openCity(); });
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
-addEventListener('hashchange', () => { readShared(); S.how = null; if (S.chart) delete S.chart.edit; render(); scrollTo(0, 0); });
+addEventListener('hashchange', () => { readShared(); S.how = S.edit = null; render(); if (route().arg === 'add') $('#addh').scrollIntoView(); else scrollTo(0, 0); });
 // keep the main page current without disturbing someone who is reading an opened section
-const refresh = () => { if (route().view === 'today' && !document.hidden && !$('dialog[open]') && !$('#out details[open]') && !$('#out').contains(document.activeElement)) render(); };
+const refresh = () => { if (route().view === 'today' && !document.hidden && !$('dialog[open]') && !$('#out details[open]') && (!$('#out').contains(document.activeElement) || document.activeElement.closest('.who'))) render(); };
 setInterval(refresh, 5 * MIN); document.addEventListener('visibilitychange', refresh);
 
 // Home-screen app and offline use, only on the published site

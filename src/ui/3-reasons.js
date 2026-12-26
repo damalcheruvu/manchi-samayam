@@ -1,6 +1,6 @@
 // Why a time was graded as it was. The sentences are in the edition's words.js, under "say".
 function reason(x) {
-  const ok = x.ok ? 'Ok' : 'No', n = x.who == null ? '' : personName(x.who);
+  const ok = x.ok ? 'Ok' : 'No', n = x.who == null ? '' : personName(who()[x.who]);
   switch (x.id) {
     case 'tithi': return say('tithi' + ok, tithiName(x.i));
     case 'star': return say('star' + ok, w(W.stars, x.i));

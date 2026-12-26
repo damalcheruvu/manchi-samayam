@@ -6,14 +6,14 @@ async function showMonth(ym) {
   const days = Array.from({ length: n }, (_, i) => { const x = E.addDays(first, i); return { x, d: E.day(x, S.city), f: big.filter(q => q.date === x), v: small.filter(q => q.date === x) }; });
   const masas = [...new Set(days.filter(q => q.d).map(q => masaName(q.d.masa)))].join(', '), a = E.zoned(first, 0, S.city.tz), b = E.zoned(E.addDays(first, n), 0, S.city.tz), inM = x => x.e > a && x.s < b;
   const li = (l, s) => `<li><strong>${l}</strong><span>${whenLong(s.s, s.e)}</span></li>`;
-  const stars = S.people.map((p, i) => { const R = E.rashisOf(p); return `<h3>${esc(personName(i))}</h3><ul class="spans">${E.spans('nak', a, b).filter(x => x.i === p.star && inM(x)).map(x => li(t('janmaD'), x)).join('')}${E.spans('rashi', a, b).filter(x => inM(x) && R.some(r => (x.i - r + 12) % 12 === 7)).map(x => li(t('ashtama'), x)).join('')}</ul>`; }).join('');
+  const stars = who().map(p => { const R = E.rashisOf(p); return `<ul class="spans">${E.spans('nak', a, b).filter(x => x.i === p.star && inM(x)).map(x => li(t('janmaD'), x)).join('')}${E.spans('rashi', a, b).filter(x => inM(x) && R.some(r => (x.i - r + 12) % 12 === 7)).map(x => li(t('ashtama'), x)).join('')}</ul>`; }).join('');
   out.innerHTML = `<h1 class="vh">${t('navCal')}</h1><div class="stepper"><a class="step" href="#calendar/${shift(-1)}" aria-label="${t('prevM')}">${icon('left')}</a><h2 class="when"><strong>${dateFmt(first, { month: 'long', year: 'numeric' })}</strong><span>${masas}</span></h2><a class="step" href="#calendar/${shift(1)}" aria-label="${t('nextM')}">${icon('right')}</a></div>
     <div class="cols"><section><div class="grid">${[0, 1, 2, 3, 4, 5, 6].map(i => `<span class="dow">${dateFmt(E.addDays('2023-01-01', i), { weekday: 'short' })}</span>`).join('')}${'<span></span>'.repeat(E.weekday(first))}
     ${days.map(({ x, d, f, v }) => { const k = v.find(q => q.id === 'pou' || q.id === 'ama'), T = d && d.tithi[0].i, label = [dayLong(x), d && tithiName(T), ...[...f, ...v].map(q => fest(q.id))].filter(Boolean).join(', ');
       return `<a href="#day/${x}" class="cell${f.length ? ' fest' : ''}${x === now ? ' is' : ''}"${x === now ? ' aria-current="date"' : ''} aria-label="${esc(label)}"><b>${+x.slice(8)}</b>${k ? `<i class="moon ${k.id}"></i>` : ''}<small>${f.length ? f.map(q => fest(q.id)).join(', ') : v.length ? fest(v[0].id) : d ? w(W.tithis, T === 29 ? 15 : T % 15) : ''}</small>${v.length && !f.length ? '<u></u>' : ''}</a>`; }).join('')}</div>
     <p class="key"><span><i class="kf"></i>${t('festK')}</span><span><i class="kv"></i>${t('vratK')}</span><span><i class="moon pou"></i>${fest('pou')}</span><span><i class="moon ama"></i>${fest('ama')}</span></p></section>
     <section><h2 class="rule">${t('festT')}</h2>${big.length ? listOf(big) : `<p class="msg">${t('noFest')}</p>`}<p class="acts"><a href="#year/${y}">${t('allYear')} ${y}</a></p><h2 class="rule gap">${t('vratT')}</h2>${listOf(small)}
-    ${stars ? `<details><summary>${t('starDays')}</summary>${stars}</details>` : ''}<p class="msg">${t('festNote')}</p></section></div>`;
+    ${S.people.length ? `<h2 class="rule gap">${t('starDays')}</h2>${whoBar()}${stars}` : ''}<p class="msg">${t('festNote')}</p></section></div>`;
   if (mine !== run) return;
 }
 async function showYear(y) {

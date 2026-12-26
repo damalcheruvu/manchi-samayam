@@ -1,4 +1,4 @@
-// Find a good time: what, when, and for whose star. Results refresh as soon as a choice changes.
+// Find a good time: what, when, and for whom. Results refresh as soon as a choice changes.
 const hh = m => noNarrow(dt('en-US', { timeZone: 'UTC', hour: 'numeric' }).format(new Date(m * MIN)));
 const opts = (list, cur) => list.map(([v, s]) => `<option value="${v}"${String(v) === String(cur ?? '') ? ' selected' : ''}>${s}</option>`).join('');
 const span = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => [(a + i) * 60, hh((a + i) * 60)]);
@@ -11,7 +11,7 @@ function showFind(id) {
     ${A.travel ? `<label class="wide">${t('dir')}<select name="dir">${opts([['', t('anyDir')], ...W.dirs.map((x, i) => [i, x[S.lang]])], S.dir)}</select></label>` : ''}
     <label class="wide">${t('when')}<select name="span">${opts([['0', t('today')], ['7', t('w7')], ['30', t('w30')], ['90', t('w90')], ['180', t('w180')], ['pick', t('wPick')]], f.span)}</select></label>
     ${f.span === 'pick' ? `<label>${t('from')}<input type="date" name="a" value="${f.a}" required></label><label>${t('to')}<input type="date" name="b" value="${f.b}" required></label>` : ''}
-    <p class="wide whose">${S.people.length ? `${t('checkFor')} <strong>${S.people.map((p, i) => esc(personName(i))).join(', ')}</strong> <a href="#star">${t('change')}</a>` : `${t('noStarF')} <a href="#star">${t('addStar')}</a>`}</p>
+    ${S.people.length ? `<div class="wide">${whoBar()}</div>` : `<p class="wide whose">${t('noStarF')} <a href="#star">${t('addStar')}</a></p>`}
     <details class="wide"${f.days !== 'any' || f.from != null || f.to !== DAY_END ? ' open' : ''}><summary>${t('limits')}</summary><div class="form in"><label class="wide">${t('days')}<select name="days">${opts([['any', t('anyDay')], ['we', t('weekend')], ['wd', t('weekdays')]], f.days)}</select></label>
     <label>${t('earliest')}<select name="from">${opts([['', t('sunrise')], ...span(4, 20)], f.from)}</select></label><label>${t('latest')}<select name="to">${opts(span(9, 24), f.to)}</select></label></div></details></form>
     ${A.light ? `<p class="msg">${t('lightNote')}</p>` : A.major ? `<p class="msg">${t('majorNote')}</p>` : ''}<div id="res" aria-live="polite"></div>`;
@@ -31,7 +31,7 @@ async function search() {
   out.innerHTML = `<p class="msg" id="prog" role="status">${t('searching')}…</p>`; await pause(); if (mine !== run) return;
   for (let i = 0; i <= n; i++) {
     const x = E.addDays(a, i), wd = E.weekday(x);
-    if (f.days === 'any' || (f.days === 'we') === (wd === 0 || wd === 6)) { const g = E.windows(E.plan(x, S.city, A, S.people, opt(f.from, f.to)) || [], now)[0]; if (g) res.push({ x, g }); }
+    if (f.days === 'any' || (f.days === 'we') === (wd === 0 || wd === 6)) { const g = E.windows(E.plan(x, S.city, A, who(), opt(f.from, f.to)) || [], now)[0]; if (g) res.push({ x, g }); }
     if (i % 6 === 5) { $('#prog').textContent = `${t('searching')} ${dateFmt(x, { month: 'long', year: 'numeric' })}…`; await pause(); if (mine !== run) return; }
   }
   const light = g => g.s < g.d.set, rank = (p, q) => q.g.grade - p.g.grade || (p.g.grade === 1 ? p.g.fail.length - q.g.fail.length : 0) || p.g.minor.length - q.g.minor.length || light(q.g) - light(p.g) || (p.x < q.x ? -1 : 1);

@@ -78,6 +78,11 @@ Calculation, rules, wording and page code are separate, so most additions touch 
 
 The engine has no page code in it, so it can later be used unchanged from a framework, a mobile app or a server. Move to a framework when there are several pages sharing state; until then it only adds weight.
 
+## What a visitor's browser keeps
+One entry in local storage, named after the edition's `key`: language, city, method, up to 12 `people`, and `sel`, the one whose times are showing (-1 for general times). A person is `{star, pada, name, birth}`; `birth` is empty unless they ticked the box to remember it. Times are checked against one person at a time, because few good times are left when several stars must agree.
+
+`person()` in `src/ui/1-core.js` checks every saved or restored entry, and `join()` brings forward the two separate lists used before version 8. Keep both when the format changes, or returning visitors lose what they saved. "Save a copy" on the Family page downloads the same `people` list as a JSON file, and either site can restore it.
+
 ## Method and limits
 - Two methods, chosen by the user. Both use amanta months and sunrise-to-sunrise days.
   - **Traditional (Poorva Paddhati), the default.** Surya Siddhanta revolutions, 24-part sine table, shrinking epicycles and the udayantara correction. No constant was adjusted to fit a panchangam. Against ap7am.com's traditional times it is about 7 minutes out on average and 13 at worst. It agrees with the Kyoto University Surya Siddhanta program to about 0.01 tithi. Siddhantis add their own corrections (bija), so printed panchangams differ from it, and from each other, by some minutes.

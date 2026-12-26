@@ -20,9 +20,8 @@ function nowHtml(all) {
   const names = cur.grade === 0 ? [...new Set(cur.block.map(reason))].join(', ') : '', after = cur.grade < 3 && joined(all).map(whole).find(x => x.s >= e - MIN && x.grade > 2 && x.e - x.s >= 20 * MIN);
   return `<section class="nowbox n${cur.grade}"><p>${t('now')}, ${time(now)}</p><h2>${t('n' + cur.grade)}</h2><p>${names ? esc(names) + ', ' : ''}${until(timeOn(e, today()))}${after ? `. ${t('nextGoodT')}: <strong>${range(after.s, after.e)}</strong>` : ''}</p></section>`;
 }
-/** Says, right above the times, whether they are general or checked against a star. */
-const forWhom = () => S.people.length ? `<p class="whom">${t('checkFor')} <strong>${S.people.map((p, i) => esc(personName(i))).join(', ')}</strong> <a href="#star">${t('change')}</a></p>`
-  : `<section class="ask"><p><strong>${t('genT')}</strong> ${t('genP')}</p><a class="go" href="#star">${t('addStar')}</a></section>`;
+/** Until someone is saved, says that the times are general. After that the row of names says whose they are. */
+const forWhom = () => S.people.length ? '' : `<section class="ask"><p><strong>${t('genT')}</strong> ${t('genP')}</p><a class="go" href="#star">${t('addStar')}</a></section>`;
 /** Good stretches of at least 20 minutes; the fair ones only when there is nothing better. */
 function goodOf(list, after = 0) {
   const good = joined(list.map(x => ({ ...x, s: Math.max(x.s, after) })).filter(x => x.e - x.s >= MIN)).map(whole).filter(x => x.e - x.s >= 20 * MIN), strong = good.filter(x => x.grade > 2);
@@ -42,23 +41,22 @@ function dayMessage(d, fests) {
     `*${t('avoidT')}*`, ...badOf(d).map(a => `${rangeOn(a.s, a.e, d.date)}: ${a.names.join(', ')}`), '',
     `${t('shareN')} ${t('by_' + S.method)}.`, siteLink(d.date)].filter(x => x || x === '').join('\n').trim();
 }
-/** How the day suits each saved star, in plain words. */
+/** How the day suits the chosen person, in plain words. */
 function personal(d) {
-  if (!S.people.length) return '';
-  return `<section class="mine"><h2>${t('forStar')}</h2>${S.people.map((p, i) => {
+  return who().map(p => {
     const cut = [...new Set([d.rise, d.next, ...d.nak.map(x => x.e), ...d.rashi.map(x => x.e)])].filter(x => x >= d.rise && x <= d.next).sort((a, b) => a - b), seg = [];
     for (let j = 0; j + 1 < cut.length; j++) {
       const m = (cut[j] + cut[j + 1]) / 2, ta = E.tara(p.star, E.at(d.nak, m).i), h = E.rashisOf(p).map(r => (E.at(d.rashi, m).i - r + 12) % 12 + 1), badT = [0, 2, 4, 6].includes(ta), badM = h.find(z => [4, 8, 12].includes(z));
       const g = badT && badM ? 'no' : badT || badM ? 'weak' : 'yes', l = seg[seg.length - 1]; if (l && l.g === g) l.e = cut[j + 1]; else seg.push({ g, e: cut[j + 1] });
     }
     const tara = limb(d, d.nak.map(x => ({ ...x, i: E.tara(p.star, x.i) })), k => `${w(W.taras, k)}: ${t([0, 2, 4, 6].includes(k) ? 'low' : 'ok')}`), moon = limb(d, d.rashi.map(x => ({ ...x, i: E.rashisOf(p).map(r => (x.i - r + 12) % 12 + 1) })), hs => { const b = hs.find(z => [4, 8, 12].includes(z)); return `${say('house', b || hs[0])}: ${t(b ? 'low' : 'ok')}`; });
-    return `<h3>${esc(personName(i))}</h3><p>${seg.map((x, j) => `<b class="p${x.g}">${t('p' + x.g)}</b>${j < seg.length - 1 ? ` ${until(timeOn(x.e, d.date))}` : ''}`).join(`, ${t('then')} `)}</p><details><summary>${t('why')}</summary>${table([row(t('tara'), tara), row(t('chandra'), moon)])}</details>`;
-  }).join('')}</section>`;
+    return `<section class="mine"><h2>${p.name ? say('forP', esc(p.name)) : t('forStar')}</h2><p>${seg.map((x, j) => `<b class="p${x.g}">${t('p' + x.g)}</b>${j < seg.length - 1 ? ` ${until(timeOn(x.e, d.date))}` : ''}`).join(`, ${t('then')} `)}</p><details><summary>${t('why')}</summary>${table([row(t('tara'), tara), row(t('chandra'), moon)])}</details></section>`;
+  }).join('');
 }
 const festRow = f => `<li><a href="#day/${f.date}">${dayNear(f.date)}</a><strong>${fest(f.id)}</strong></li>`;
 /** The best time for one activity on this day; opened from search results and shared links. */
 function actCard(date, id, isToday) {
-  const list = E.windows(E.plan(date, S.city, actOf(id), S.people, opt(null, DAY_END)) || [], isToday ? Date.now() : 0), b = list[0];
+  const list = E.windows(E.plan(date, S.city, actOf(id), who(), opt(null, DAY_END)) || [], isToday ? Date.now() : 0), b = list[0];
   if (!b || b.grade < 2) return `<section class="verdict"><h2>${actName(id)}</h2><p>${t('none')}</p>${b ? `<p>${t('ifMust')}: <strong>${range(b.s, b.e)}</strong></p>` : ''}<p class="acts"><a href="#find/${id}">${t('findOther')}</a></p></section>`;
   return `<section class="verdict"><h2>${actName(id)}</h2><p class="big">${range(b.s, b.e)}</p>${grade(b.grade)}<details><summary>${t('why')}</summary>${reasons(b)}</details>${actions(b, date, id)}<p class="acts"><a href="#find/${id}">${t('findOther')}</a></p></section>`;
 }
@@ -67,13 +65,13 @@ async function showDay(date, id) {
   const nav = `<div class="stepper"><a class="step" href="#day/${E.addDays(date, -1)}" aria-label="${t('prev')}">${icon('left')}</a><label class="when"><strong>${isToday ? t('today') : dateFmt(date, { weekday: 'long' })}</strong><span>${dateFmt(date, isToday ? { weekday: 'long', day: 'numeric', month: 'long' } : { day: 'numeric', month: 'long', year: 'numeric' })}</span><input type="date" id="dd" value="${date}" aria-label="${t('pick')}"></label><a class="step" href="#day/${E.addDays(date, 1)}" aria-label="${t('next')}">${icon('right')}</a></div>${isToday ? '' : `<p class="back"><a href="#today">${t('backToday')}</a></p>`}`;
   if (!d) { out.innerHTML = nav + `<p class="msg">${t('noSun')}</p>`; return; }
   // in the evening, look on to midnight so the list agrees with "Right now"
-  const G = actOf('other'), end = isToday && now > E.zoned(date, 20 * 60, S.city.tz) ? 1440 : DAY_END, list = E.plan(date, S.city, G, S.people, opt(null, end));
-  const show = goodOf(list, isToday ? now : 0), bad = badOf(d), around = isToday ? E.plan(date, S.city, G, S.people, opt(0, 2160)) : [];
+  const G = actOf('other'), end = isToday && now > E.zoned(date, 20 * 60, S.city.tz) ? 1440 : DAY_END, list = E.plan(date, S.city, G, who(), opt(null, end));
+  const show = goodOf(list, isToday ? now : 0), bad = badOf(d), around = isToday ? E.plan(date, S.city, G, who(), opt(0, 2160)) : [];
   // after midnight the last panchangam day is still running, so show what is running now, not what the coming sunrise will have
   const D = isToday && now < d.rise ? { ...d, rise: now, tithi: E.spans('tithi', now, d.next), nak: E.spans('nak', now, d.next), rashi: E.spans('rashi', now, d.next) } : d;
   const guli = d.avoid.find(a => a.id === 'gulika'), T = D.tithi[0], N = D.nak[0];
   const fact = (l, v, e) => `<div><dt>${l}</dt><dd>${v}${e ? `<small>${e}</small>` : ''}</dd></div>`, till = (x, l, nm) => x.e < d.next ? `${until(timeOn(x.e, date))}${l[1] ? `, ${t('then')} ${nm(l[1].i)}` : ''}` : t('allDayL');
-  out.innerHTML = `${nav}${isToday && S.from === 'guess' ? `<p class="guess">${say('from', esc(cityShort(S.city)))} <button type="button" class="link" data-city-open>${t('notThere')}</button></p>` : ''}<p id="festNow" class="festnow" hidden></p>
+  out.innerHTML = `${nav}${whoBar()}${isToday && S.from === 'guess' ? `<p class="guess">${say('from', esc(cityShort(S.city)))} <button type="button" class="link" data-city-open>${t('notThere')}</button></p>` : ''}<p id="festNow" class="festnow" hidden></p>
     <div class="cols"><div class="stack">${id ? actCard(date, id, isToday) : ''}${isToday && !id ? nowHtml(around) : ''}
       <dl class="facts">${fact(t('tithiL'), tithiName(T.i), till(T, D.tithi, tithiName))}${fact(t('starL'), w(W.stars, N.i), till(N, D.nak, i => w(W.stars, i)))}${fact(t('riseL'), time(d.rise))}${fact(t('setL'), time(d.set))}</dl>
       ${forWhom()}<section class="times"><div><div class="rule head"><h2 class="ok">${t(isToday ? 'goodLeft' : 'goodTimes')}</h2>${waIcon(dayMessage(d, []), t(isToday ? 'sendToday' : 'sendDay'), 'send')}</div>${show.length ? `<ul class="wins">${show.map(x => `<li><span>${range(x.s, x.e)}</span> ${grade(x.grade)}</li>`).join('')}</ul>` : `<p class="msg">${t(isToday ? 'noneToday' : 'none')}</p>`}</div>
