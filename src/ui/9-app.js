@@ -43,7 +43,7 @@ $('#mine').onclick = () => { Object.assign(S, load(), { guest: false, find: null
 $('#out').addEventListener('change', e => { if (e.target.id === 'dd' && e.target.value) location.hash = '#day/' + e.target.value; });
 document.addEventListener('click', e => { const b = e.target.closest('[data-ics],[data-city-open],[data-method]'); if (!b) return; if (b.dataset.method) setMethod(b.dataset.method); else if (b.dataset.ics) ics(+b.dataset.ics); else openCity(); });
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
-addEventListener('hashchange', () => { readShared(); if (TABS[route().view] !== 'star') S.chart = null; render(); scrollTo(0, 0); });
+addEventListener('hashchange', () => { readShared(); if (TABS[route().view] !== 'star') S.chart = S.how = null; render(); scrollTo(0, 0); });
 // keep the main page current without disturbing someone who is reading an opened section
 const refresh = () => { if (route().view === 'today' && !document.hidden && !$('dialog[open]') && !$('#out details[open]') && !$('#out').contains(document.activeElement)) render(); };
 setInterval(refresh, 5 * MIN); document.addEventListener('visibilitychange', refresh);
