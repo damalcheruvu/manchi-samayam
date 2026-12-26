@@ -48,6 +48,15 @@ for (const [date, lagna, pos, retro] of CHARTS) {
 }
 // 5 Feb 1962: Sun to Saturn and Ketu were all in Makara, just after a new moon
 const g62 = E.birth('1962-02-05', 550, C.hyd);
+// Shani and Guru entering a rashi, for Hyderabad, from drikpanchang.com (read 26 Dec 2026): planet, India time, rashi entered or gone back to
+const MOVES = `Jupiter 2021-04-06T01:50 10|Jupiter 2021-09-14T11:42 9|Jupiter 2021-11-21T02:05 10|Jupiter 2025-05-14T23:20 2|Jupiter 2025-10-18T21:39 3|Jupiter 2025-12-05T15:38 2|Jupiter 2026-06-02T02:25 3|Jupiter 2026-10-31T12:50 4|Jupiter 2028-02-28T18:50 4|Jupiter 2028-07-24T15:51 5|Jupiter 2028-12-26T14:01 6|Saturn 2022-04-29T12:17 10|Saturn 2022-07-12T10:27 9|Saturn 2025-03-29T23:01 11|Saturn 2027-06-03T06:23 0|Saturn 2027-10-20T06:05 11|Saturn 2029-08-08T13:19 1|Saturn 2029-10-05T15:46 0`.split('|').map(x => x.split(' '));
+for (const b of ['Jupiter', 'Saturn']) { const T = E.transits(b, Date.UTC(2020, 1, 1), Date.UTC(2031, 0, 1)); for (const [p, d, r] of MOVES) if (p === b) { const at = Date.parse(d + ':00+05:30'), x = T.find(z => Math.abs(z.s - at) < 6 * 36e5 && z.i === +r); if (!x) { bad++; console.log('TRANSIT', p, d); } } }
+{ // who has which Shani period while Shani is in Meena, as published for 2026: Kumbha, Meena, Mesha; Simha; Dhanussu
+  const now = Date.UTC(2026, 5, 15), on = k => [...Array(12).keys()].filter(r => { const x = E.gochara(r, now)[k]; return x && x.on; }).join(), day = t => new Date(t + 198e5).toISOString().slice(0, 10), kumbha = E.gochara(10, Date.UTC(2027, 7, 1)).sadeSati;
+  if (on('sadeSati') !== '0,10,11' || on('ashtama') !== '4' || on('ardha') !== '8') { bad++; console.log('SHANI PERIODS', on('sadeSati'), on('ashtama'), on('ardha')); }
+  if (on('guruBala') !== '2,5,7,9,11') { bad++; console.log('GURU BALAM', on('guruBala')); }     // Guru in Karkataka is 2nd from Mithuna, 5th from Meena, 7th from Makara, 9th from Vrischika, 11th from Kanya
+  if (kumbha.on || !kumbha.started || kumbha.parts.length !== 2 || day(kumbha.parts[0].e) !== '2027-06-03' || day(kumbha.e) !== '2028-02-23') { bad++; console.log('SADE SATI BREAK', JSON.stringify(kumbha)); }
+}
 if (g62.planets.some((p, i) => p.rashi !== (i === 7 ? 3 : 9)) || g62.tithi !== 0 || g62.masa.i !== 10) { bad++; console.log('1962 GATHERING', g62.planets.map(p => p.rashi)); }
 console.log('Planets: worst difference ' + worstArc.toFixed(2) + ' arcmin');
 // lagna changes, New Delhi 24 Dec 2026

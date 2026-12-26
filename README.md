@@ -55,7 +55,7 @@ Edit the files in `src/`. `index.html`, `sw.js`, `manifest.webmanifest`, `previe
 | `src/editions/<name>/preview.png` | The picture shown when its link is shared (1200 by 630) |
 | `src/engine.js` | Panchangam calculations and grading |
 | `src/surya.js` | The traditional method: Sun and Moon by the Surya Siddhanta |
-| `src/ui/` | One file per page (day, find, calendar, star) plus shared parts. They share one scope and are joined in file-name order. |
+| `src/ui/` | One file per page (day, find, calendar, star, jathakam) plus shared parts. They share one scope and are joined in file-name order. |
 | `src/style.css`, `src/template.html` | Look and page frame |
 | `src/sw.js`, `icon-*.png` | Offline use and "Add to home screen" |
 | `build.js`, `publish.js` | Builds both sites; builds, tests and publishes them |
@@ -89,6 +89,8 @@ The engine has no page code in it, so it can later be used unchanged from a fram
 - Kannada edition, against the printed Sringeri Matha Kannada panchanga for 2022-23, 2024-25, 2025-26 and 2026-27: of 2,644 tithi and nakshatra end times, half are within 6 minutes and 90% within 11.3 by the traditional method (the modern method is typically 113 minutes out). 43 lone values are more than 20 minutes out, with the ones before and after agreeing, so they look like misprints or misreadings. About 245 more were left out because the panchanga's clock time and ghatis did not agree. 49 of 49 Ekadashis and 90 of 94 festival dates match. The Bangalore Press almanac (Mallige Panchanga Darshini) does not state its method, but all 62 end times in its January 2023 page fit the traditional one: typically 4.6 minutes out and 16 at worst, against 194 and 376 for the modern method. It has not been compared with the Ontikoppal panchanga.
 - Not checked: planet positions in the lagna chart (including the 4th house for gruhapravesam) and kartari. Eclipses are flagged even when they are not visible locally.
 - Birth charts use mean Rahu and Ketu, and dasha years of 365.25 days. The site makes no predictions from them.
+- For 399 sample births from 1955 to 2009, the two methods gave the same mahadasha now for 94%, and the same antardasha for 51%. Dasha start dates typically differed by 8 months. The page says so when they disagree.
+- Shani and Guru use modern positions in both methods. 18 published rashi changes (drikpanchang.com, Hyderabad, 2021 to 2029) match within 6 hours, or 0.011 degrees. Periods are counted from the birth rashi: Elinati Shani or Sade Sati 12, 1 and 2, Ashtama 8, Ardhashtama 4, Guru balam 2, 5, 7, 9 and 11.
 - Lists of naming letters differ slightly between books (mainly Moola, Purvashadha, Uttarashadha and Shravanam).
 - "Use my location" takes the time zone from the device.
 

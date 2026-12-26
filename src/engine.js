@@ -279,6 +279,40 @@
   }
   const starOf = lon => { const q = Math.floor(lon / (NAK / 4)); return { star: q >> 2, pada: q & 3, rashi: Math.floor(lon / 30), navamsa: Math.floor(lon / (10 / 3)) % 12 }; };
 
+  // ---------- Shani and Guru against a birth rashi (gochara) ----------
+  // Fastest daily movement, a little over the true figure, so a step can never jump across a whole rashi change of a day or more
+  const SLOW = { Jupiter: .25, Saturn: .135 };
+  /** Stays of Jupiter or Saturn in each rashi between two moments: [{i, s, e}]. Modern positions, the same in both methods. */
+  function transits(body, t0, t1) {
+    const lon = t => mod(geoLon(body, t) - ayan(t), 360), g = t => Math.floor(lon(t) / 30), out = []; let s = t0, t = t0, v = g(t0);
+    while (t < t1) {
+      const x = lon(t) % 30, b = Math.min(t1, t + Math.max(1, Math.min(x, 30 - x) / SLOW[body]) * DAY), n = g(b);
+      if (n !== v) { const e = bisect(g, t, b, 16); out.push({ i: v, s, e }); s = e; v = n; }
+      t = b;
+    }
+    out.push({ i: v, s, e: t1 }); return out;
+  }
+  const house = (i, rashi) => mod(i - rashi, 12) + 1;
+  /** The running or next period when a planet is in the given houses from a rashi. A planet that turns back can leave for some months and return:
+      parts holds each stay, and stays less than `join` days apart count as one period. */
+  function period(list, rashi, houses, now, join = 0) {
+    const all = [];
+    for (const x of list) {
+      const h = house(x.i, rashi); if (!houses.includes(h)) continue;
+      const p = all[all.length - 1], y = p && p[p.length - 1];
+      if (p && x.s - y.e <= join * DAY) { if (x.s === y.e) y.e = x.e; else p.push({ s: x.s, e: x.e }); } else all.push([{ s: x.s, e: x.e }]);
+    }
+    const p = all.find(q => q[q.length - 1].e > now); if (!p) return null;
+    return { parts: p, s: p[0].s, e: p[p.length - 1].e, started: p[0].s <= now, on: p.some(x => x.s <= now && now < x.e) };
+  }
+  let slow = null;
+  /** Shani and Guru from a birth rashi: which house each is in now, and when the periods people ask about run. */
+  function gochara(rashi, now) {
+    const k = Math.floor(now / DAY); if (!slow || slow.k !== k) slow = { k, shani: transits('Saturn', now - 9 * 365.25 * DAY, now + 33 * 365.25 * DAY), guru: transits('Jupiter', now - 2 * 365.25 * DAY, now + 5 * 365.25 * DAY) };
+    const sh = at(slow.shani, now), gu = at(slow.guru, now), run = (hs, l = slow.shani, j = 400) => period(l, rashi, hs, now, j);
+    return { shani: { rashi: sh.i, house: house(sh.i, rashi), until: sh.e }, guru: { rashi: gu.i, house: house(gu.i, rashi), until: gu.e }, sadeSati: run([12, 1, 2]), ashtama: run([8]), ardha: run([4]), guruBala: run([2, 5, 7, 9, 11], slow.guru, 0) };
+  }
+
   /** When a star (and padam, if given) last or next ran, nearest to moment t: {s, e}. */
   function starNear(star, pada, t) {
     const gap = x => t < x.s ? x.s - t : t > x.e ? t - x.e : 0, x = spans('nak', t - 28 * DAY, t + 28 * DAY).filter(q => q.i === star).sort((a, b) => gap(a) - gap(b))[0];
@@ -392,5 +426,5 @@
     return n && x.s + (x.e - x.s) / 2 > POINT.mid(d) && x.e > n.rise + (n.set - n.rise) * .875 ? n.date : date;
   }
 
-  return { setRegion, setMethod, getMethod, using, festivals, starNear, day, dayAt, plan, windows, birth, planets, dashas, starLord, starOf, tithiDay, spans, zoned, dateIn, addDays, weekday, tara, rashisOf, lagnas, isVishti, moudhyam, at, parts, MIN, DAY };
+  return { setRegion, setMethod, getMethod, using, festivals, starNear, day, dayAt, plan, windows, birth, planets, transits, gochara, dashas, starLord, starOf, tithiDay, spans, zoned, dateIn, addDays, weekday, tara, rashisOf, lagnas, isVishti, moudhyam, at, parts, MIN, DAY };
 });

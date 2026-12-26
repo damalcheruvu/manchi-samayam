@@ -1,0 +1,106 @@
+// My jathakam: the birth chart, the periods running now, and Shani and Guru from the birth rashi. Calculations only, no predictions.
+const CELL = [11, 0, 1, 2, 10, null, null, 3, 9, null, null, 4, 8, 7, 6, 5];       // South Indian layout, fixed rashis
+function chakram(b, title, f) {
+  const at = r => [...(f(b.lagna) === r ? [9] : []), ...b.planets.flatMap((p, i) => f(p) === r ? [i] : [])];
+  return `<figure class="chak"><div>${CELL.map((r, k) => r == null ? (k === 5 ? `<figcaption>${title}</figcaption>` : '') : `<p class="${f(b.lagna) === r ? 'lag' : ''}"><small>${w(W.rashis, r)}</small>${at(r).map(i => `<abbr title="${i === 9 ? t('lagna') : w(W.planets, i)}">${w(W.short, i)}</abbr>`).join(' ')}</p>`).join('')}</div></figure>`;
+}
+/** The birth rashi of a saved star. Without the padam, some stars fall in two rashis, so both are named. */
+const rashiName = p => `${E.rashisOf(p).map(r => w(W.rashis, r)).join(` ${t('or')} `)} ${t('rashi').toLowerCase()}`;
+const monthYear = ms => dt(loc(), { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(ms));
+const starPada = (s, p) => w(W.stars, s) + (p == null ? '' : ` ${t('padam').toLowerCase()} ${p + 1}`);
+
+const sameBirth = (a, b) => a.date === b.date && a.min === b.min && a.name === b.name;
+const running = (b, now) => { const i = b.dashas.findIndex(x => now >= x.s && now < x.e), m = b.dashas[i], k = m ? m.sub.findIndex(x => now >= x.s && now < x.e) : -1; return m && { m, a: m.sub[k], next: m.sub[k + 1] || (b.dashas[i + 1] || { sub: [] }).sub[0], nextM: b.dashas[i + 1] }; };
+
+/** The main period and sub-period now, what follows, and a note if the other method disagrees. */
+function dashaHtml(b, o) {
+  const now = Date.now(), r = running(b, now), z = running(o, now), pl = x => w(W.planets, x.planet); if (!r) return '';
+  return `<section class="part"><h2 class="rule">${t('nowT')}</h2>${table([row(t('maha'), `<strong>${pl(r.m)}</strong>, ${until(monthYear(r.m.e))}`), row(t('antar'), `<strong>${pl(r.a)}</strong>, ${until(monthYear(r.a.e))}`),
+    r.next && row(t('nextD'), r.next.s >= r.m.e ? say('newMaha', pl(r.nextM), monthYear(r.nextM.s)) : say('newAntar', pl(r.next), monthYear(r.next.s), monthYear(r.next.e)))])}
+    ${z && (z.m.planet !== r.m.planet || z.a.planet !== r.a.planet) ? `<p class="warn">${t('gives_' + otherMethod())} ${t('otherD')} <strong>${pl(z.m)}, ${pl(z.a)}</strong>, ${until(monthYear(z.a.e))}.</p>` : ''}<p class="msg">${t('dashaN')}</p></section>`;
+}
+/** Shani and Guru counted from one birth rashi. */
+function gocharaTable(rashi) {
+  const now = Date.now(), g = E.gochara(rashi, now), day = ms => dateFmt(E.dateIn(ms, S.city.tz), { day: 'numeric', month: 'short', year: 'numeric' }).replace(/,(?=\d)/, ', '), mon = ms => dateFmt(E.dateIn(ms, S.city.tz), { month: 'short', year: 'numeric' });
+  const FAR = now + 10 * 365.25 * 864e5;
+  const say1 = (p, far) => {
+    if (!p || (far && p.s > FAR)) return t('notNow');            // a period decades away is no help to anyone
+    const later = p.parts.filter(x => x.e > now), back = later[0], gaps = later.slice(1).map((x, i) => say('gapFT', day(later[i].e), day(x.s)));
+    return p.on ? `<strong>${say('runYes', day(p.e))}</strong>${gaps.length ? ` <small>${say('runGap', gaps.join(', '))}</small>` : ''}` : p.started ? `<strong>${say('runBreak', day(back.s))}</strong> <small>${say('runTo', day(p.e))}</small>` : say('runNext', mon(p.s), mon(p.e));
+  };
+  const where = (i, x) => row(w(W.planets, i), say('placed', w(W.rashis, x.rashi), x.house, day(x.until)));
+  return table([where(6, g.shani), row(t('sadeS'), say1(g.sadeSati)), row(t('ashtaS'), say1(g.ashtama, true)), row(t('ardhaS'), say1(g.ardha, true)), where(4, g.guru), row(t('guruB'), say1(g.guruBala))]);
+}
+const gocharaHtml = list => `<section class="part"><h2 class="rule">${t('gochT')}</h2>${list.map(([name, rashi], i) => name ? `<details${i ? '' : ' open'}><summary>${name}</summary>${gocharaTable(rashi)}</details>` : gocharaTable(rashi)).join('')}<p class="msg">${t('gochN')}</p></section>`;
+/** Plain text of the chart, for WhatsApp. */
+function shareText(q, b) {
+  const r = running(b, Date.now()), f = p => p.map((x, i) => `${w(W.planets, i)}: ${w(W.rashis, x.rashi)}`).join('\n');
+  return [t('navJ') + (q.name ? ': ' + q.name : ''), `${dayLong(q.date)}, ${timeIn(b.t, q.city.tz)}, ${cityName(q.city)}`, `${t('star')}: ${starPada(b.star, b.pada)}`, `${t('rashi')}: ${w(W.rashis, b.rashi)}`, `${t('lagna')}: ${w(W.rashis, b.lagna.rashi)}`,
+    r && `${t('dasha')}: ${w(W.planets, r.m.planet)}, ${w(W.planets, r.a.planet)} (${until(monthYear(r.a.e))})`, '', f(b.planets), '', t('by_' + S.method), Site.url].filter(x => x != null && x !== false).join('\n');
+}
+function chartHtml(q) {
+  const b = E.birth(q.date, q.min, q.city), now = Date.now(), L = W.letters[b.star][S.lang].split(' '), used = S.people.some(p => p.star === b.star && p.pada === b.pada), nb = b.masa.adhika ? null : E.tithiDay(b.masa.i, b.tithi, today(), S.city), warn = [];
+  if (b.edge != null) warn.push(say('edge', w(W.stars, b.edge)));
+  const o = E.using(otherMethod(), () => E.birth(q.date, q.min, q.city)), same = o.star === b.star && o.pada === b.pada;
+  const both = same ? `<p class="msg">${t('bothSame')}</p>` : `<div class="other"><p>${t('gives_' + otherMethod())} <strong>${starPada(o.star, o.pada)}</strong>, ${w(W.rashis, o.rashi)} ${t('rashi').toLowerCase()}.</p><p class="msg">${t('bothWhy')}</p><p class="acts"><button type="button" class="link" data-use="${o.star},${o.pada}">${t('useO')}</button></p></div>`;
+  const D = b.dashas, cur = D.find(x => now >= x.s && now < x.e), sub = cur && cur.sub.find(x => now >= x.s && now < x.e), kept = S.births.findIndex(x => sameBirth(x, q)), others = S.births.map((x, i) => [x, i]).filter(([x]) => !sameBirth(x, q));
+  return `<h1 class="title">${t('jTitle')}</h1><div class="chips noprint part">${others.map(([x, i]) => `<button type="button" data-b="${i}">${esc(x.name || dateFmt(x.date, { day: 'numeric', month: 'short', year: 'numeric' }))}</button>`).join('')}<button type="button" data-newb>+ ${t('newC')}</button></div>
+    <div class="sum gap"><p>${q.name ? esc(q.name) + ', ' : ''}${dayLong(q.date)}, ${timeIn(b.t, q.city.tz)}, ${esc(cityName(q.city))}</p><h2 class="big">${w(W.stars, b.star)}</h2><p class="padam">${t('padam')} ${b.pada + 1}, ${w(W.rashis, b.rashi)} ${t('rashi').toLowerCase()} · ${w(W.rashis, b.lagna.rashi)} ${t('lagna').toLowerCase()}${b.lagnaEdge != null ? ` <small>(${say('lagnaEdge', w(W.rashis, b.lagnaEdge))})</small>` : ''}</p><p class="msg">${t('by_' + S.method)}</p>
+    ${warn.map(x => `<p class="warn">${x}</p>`).join('')}<p class="acts">${used ? `<span class="ok">✓ ${t('using')}</span>` : `<button type="button" class="go" data-use="${b.star},${b.pada}">${t('useIt')}</button>`}<button type="button" class="link" data-edit>${t('editB')}</button>${kept >= 0 ? `<button type="button" class="link" data-del="${kept}">${t('forget')}</button>` : ''}</p>${both}</div>
+    <section class="part"><h2 class="rule">${t('chakram')}</h2><div class="charts">${chakram(b, t('rashiC'), p => p.rashi)}</div>
+    <details class="noprint"><summary>${t('meanT')}</summary><dl class="mean">${['star', 'rashi', 'lagna', 'dasha'].map(k => `<dt>${t(k)}</dt><dd>${t('mean_' + k)}</dd>`).join('')}</dl><p class="msg">${W.short.map((x, i) => `${x[S.lang]} ${i === 9 ? t('lagna') : w(W.planets, i)}`).join(', ')}</p></details></section>
+    ${dashaHtml(b, o)}${gocharaHtml([['', b.rashi]])}
+    <section class="part"><h2 class="rule">${t('nameT')}</h2>
+    ${table([row(t('letters'), L.map((x, i) => i === b.pada ? `<strong class="pick">${x}</strong>` : x).join(', ')), row(t('tithiB'), tithiName(b.tithi) + ', ' + masaName(b.masa)), nb && row(t('nextB'), `<a href="#day/${nb}">${dayLong(nb)}</a> <small>(${esc(cityShort(S.city))})</small>`)])}</section>
+    <section class="part noprint"><h2 class="rule">${t('takeT')}</h2><p class="acts"><button type="button" class="go" data-print>${t('print')}</button>${waIcon(shareText(q, b), t('wa'))}</p><p class="msg">${t('takeN')}</p></section>
+    <details class="full noprint" id="told"${q.told ? ' open' : ''}><summary>${t('toldT')}</summary><p class="lead">${t('toldP')}</p><div class="form in"><label>${t('star')}<select id="ts">${opts([['', t('choose')], ...W.stars.map((x, i) => [i, x[S.lang]])])}</select></label><label>${t('padam')}<select id="tp">${opts([['', t('unsure')], ...[0, 1, 2, 3].map(i => [i, i + 1])])}</select></label></div><div id="tr" aria-live="polite"></div></details>
+    <details class="full" id="fullC"><summary>${t('fullC')}</summary><div class="cols"><section><h2 class="rule">${t('born')}</h2>${table([row(t('lagna'), w(W.rashis, b.lagna.rashi) + (b.lagnaEdge != null ? ` <small>${say('lagnaEdge', w(W.rashis, b.lagnaEdge))}</small>` : '')), row(t('lord'), w(W.planets, E.starLord(b.star))), row(t('deity'), w(W.deities, b.star)), b.vara != null && row(t('vara'), w(W.varas, b.vara)), row(t('year'), w(W.years, b.masa.samvatsara))])}</section>
+    <section><h2 class="rule">${t('dasha')}</h2>${cur ? `<p>${t('dashaNow')}: <strong>${w(W.planets, cur.planet)}</strong>${sub ? `, ${w(W.planets, sub.planet)} <small>${until(monthYear(sub.e))}</small>` : ''}</p>` : ''}
+      ${D.map(x => `<details class="das${x === cur ? ' cur' : ''}"><summary><span>${w(W.planets, x.planet)}</span><small>${monthYear(Math.max(x.s, b.t))} – ${monthYear(x.e)}</small></summary><ul class="wins">${x.sub.filter(z => z.e > b.t).map(z => `<li${z === sub ? ' class="cur"' : ''}><span>${w(W.planets, z.planet)}</span><small>${monthYear(Math.max(z.s, b.t))} – ${monthYear(z.e)}</small></li>`).join('')}</ul></details>`).join('')}</section>
+    <section class="full"><h2 class="rule">${t('navC')}</h2><div class="charts">${chakram(b, t('navC'), p => p.navamsa)}</div></section>
+    <section class="full"><h2 class="rule">${t('planetT')}</h2><table class="pl"><tr><th scope="col">${t('planet')}</th><th scope="col">${t('rashi')}</th><th scope="col">${t('star')}</th></tr>${[[t('lagna'), b.lagna], ...b.planets.map((p, i) => [w(W.planets, i), p])].map(([n, p], i) => `<tr><th scope="row">${n}${p.retro && i < 8 && i > 0 ? ` <small>${t('retro')}</small>` : ''}</th><td>${w(W.rashis, p.rashi)}<br><small>${degree(p.lon)}</small></td><td>${w(W.stars, p.star)} ${p.pada + 1}</td></tr>`).join('')}</table></section></div></details><p class="msg">${t('calcNote')}</p>`;
+}
+/** Explains the gap between the calculated star and the one a family uses. */
+function told(q, star, pada) {
+  const tz = q.city.tz, at = E.zoned(q.date, q.min, tz), x = E.starNear(star, pada, at), name = starPada(star, pada), f = ms => `${dateFmt(E.dateIn(ms, tz), { day: 'numeric', month: 'long', year: 'numeric' })}, ${timeIn(ms, tz)}`;
+  const gap = at < x.s ? x.s - at : at >= x.e ? at - x.e : 0, h = Math.floor(gap / 36e5), m = Math.round(gap % 36e5 / MIN), len = (h ? `${h} ${t('hrs')} ` : '') + `${m} ${t('mins')}`, dm = d => dateFmt(d, { day: 'numeric', month: 'long' });
+  const other = [-1, 1].map(k => E.addDays(q.date, k)).find(y => { const z = E.zoned(y, q.min, tz); return z >= x.s && z < x.e; }), half = [q.min - 720, q.min + 720].find(z => z >= 0 && z < 1440), flip = half != null && (z => z >= x.s && z < x.e)(E.zoned(q.date, half, tz));
+  const b = E.birth(q.date, q.min, q.city), o = E.using(otherMethod(), () => E.birth(q.date, q.min, q.city)), fits = z => z.star === star && (pada == null || z.pada === pada), near = [b, o].find(z => z.star === star), tr = pada == null ? null : Math.floor((star * 4 + pada) / 9);
+  const why = !gap ? say('match') : fits(o) ? t('fits_' + otherMethod())
+    : near ? say('padamOnly', near.pada + 1) + (tr !== near.rashi ? ' ' + say('byRashi', name, w(W.rashis, tr), near.pada + 1, w(W.rashis, near.rashi)) : '')
+    : say(...(other ? ['otherDay', dm(other)] : flip ? ['ampm'] : gap < 4 * 36e5 ? ['small'] : ['big']));
+  return `<p>${say('ran', name, f(x.s), f(x.e))}${gap ? ' ' + say(at < x.s ? 'after' : 'before', len) : ''}</p><p class="warn">${why}</p><p class="acts"><button type="button" class="go" data-use="${star},${pada == null ? '' : pada}">${t('useTold')}</button></p><p class="msg">${t('toldN')}</p>`;
+}
+let bcity = null;
+const birthForm = v => `<form id="bf" class="form"><label>${t('dob')}<input type="date" name="date" min="1900-01-01" max="${today()}" value="${v.date || ''}" required></label><label>${t('tob')}<input type="time" name="time" value="${v.min == null ? '' : String(Math.floor(v.min / 60)).padStart(2, '0') + ':' + String(v.min % 60).padStart(2, '0')}"></label>
+    <label class="chk wide"><input type="checkbox" name="un"><span>${t('noTime')}</span></label><div class="wide">${combo('bp', t('pob'))}</div><label class="wide">${t('nameOpt')}<input name="name" maxlength="30" autocomplete="off" value="${esc(v.name || '')}"></label><label class="chk wide"><input type="checkbox" name="keep"${v.keep ? ' checked' : ''}><span>${t('remember')}</span></label><p class="msg wide">${t('priv2')}</p><button class="go wide">${t(route().view === 'jathakam' ? 'showJ' : 'calc')}</button></form><div id="bres" role="status"></div>`;
+/** Connects the birth form. A finished form opens My jathakam. */
+function wireBirth(v) {
+  const f = $('#bf'); if (!f) return; bcity = v.city || null;
+  $('#bp').value = bcity ? cityName(bcity) : ''; cityPicker($('#bp'), $('#bp-l'), c => { bcity = c; $('#bp').value = cityName(c); }, () => bcity);
+  f.un.onchange = () => { f.time.disabled = f.un.checked; };
+  f.onsubmit = e => {
+    e.preventDefault(); const nm = f.querySelector('[name=name]').value.trim();
+    if (!f.date.value || !bcity || (!f.un.checked && !f.time.value)) { $('#bres').innerHTML = `<p class="warn">${t('fill')}</p>`; return; }
+    const [h, m] = (f.time.value || '0:0').split(':').map(Number), rec = { name: nm, date: f.date.value, min: f.un.checked ? null : h * 60 + m, city: bcity };
+    if (rec.min == null) {
+      const o = E.birth(rec.date, null, bcity).options;
+      $('#bres').innerHTML = `${o.length > 1 ? `<p>${t('twoStars')}</p>` : ''}<ul class="wins">${o.map(x => `<li><span><strong>${w(W.stars, x.star)}</strong> <small>${timeIn(x.s, bcity.tz)} – ${timeIn(x.e, bcity.tz)}</small></span><button type="button" class="link" data-use="${x.star},">${t('use')}</button></li>`).join('')}</ul>`; return;
+    }
+    // changing saved details replaces them, and clearing the tick forgets them
+    const old = v.edit ? S.births.findIndex(x => sameBirth(x, v)) : -1, at = old < 0 ? S.births.length : old; if (old >= 0) S.births.splice(old, 1);
+    if (f.keep.checked && !S.births.some(x => sameBirth(x, rec))) S.births.splice(at, 0, rec); save();
+    S.chart = { ...rec, keep: f.keep.checked }; S.how = null; if (route().view === 'jathakam') { showJathakam(); scrollTo(0, 0); } else location.hash = '#jathakam';
+  };
+}
+function showJathakam() {
+  ++run; const out = $('#out'), q = S.chart || (S.how !== 'new' && S.births[0]) || null;
+  if (q && !q.edit) {
+    out.innerHTML = chartHtml(q); const go = () => { $('#tr').innerHTML = $('#ts').value === '' ? '' : told(q, +$('#ts').value, $('#tp').value === '' ? null : +$('#tp').value); }; $('#ts').onchange = go; $('#tp').onchange = go; return;
+  }
+  const v = q || {}, rows = S.people.flatMap((p, i) => { const R = E.rashisOf(p); return R.map(r => [`${esc(personName(i))}: ${w(W.rashis, r)}`, r]); });
+  out.innerHTML = `<h1 class="title">${t('jTitle')}</h1><p class="lead">${t('chartNeeds')}</p>${S.births.length ? `<div class="chips">${S.births.map((x, i) => `<button type="button" data-b="${i}">${esc(x.name || dateFmt(x.date, { day: 'numeric', month: 'short', year: 'numeric' }))}</button>`).join('')}</div>` : ''}${birthForm(v)}${rows.length && !q ? gocharaHtml(rows) : ''}`;
+  wireBirth(v);
+}
+/** Prints the chart with the full details open, then puts the page back. */
+function printChart() { const d = $('#fullC'), was = d.open; d.open = true; const back = () => { d.open = was; removeEventListener('afterprint', back); }; addEventListener('afterprint', back); print(); }

@@ -1,6 +1,6 @@
-// Page frame, address (#today, #day/2027-01-02, #find/apply, #calendar/2027-01, #year/2027, #star) and events
+// Page frame, address (#today, #day/2027-01-02, #find/apply, #calendar/2027-01, #year/2027, #star, #jathakam) and events
 E.setRegion(Site.region);
-const TABS = { today: 'today', day: 'today', find: 'find', calendar: 'calendar', month: 'calendar', year: 'calendar', star: 'star' };
+const TABS = { today: 'today', day: 'today', find: 'find', calendar: 'calendar', month: 'calendar', year: 'calendar', star: 'star', jathakam: 'jathakam' };
 function route() {
   const [path, query] = location.hash.slice(1).split('?'), [v, arg = ''] = path.split('/'), q = new URLSearchParams(query || '');
   return { view: v in TABS ? v : 'today', arg, q };
@@ -18,7 +18,7 @@ function frame() {
 function render() {
   $('#out').style.minHeight = ''; frame(); const { view, arg, q } = route(), okDay = /^\d{4}-\d\d-\d\d$/.test(arg) && !isNaN(Date.parse(arg));
   if (view === 'find') showFind(arg); else if (view === 'calendar' || view === 'month') showMonth(/^\d{4}-(0[1-9]|1[0-2])$/.test(arg) ? arg : today().slice(0, 7));
-  else if (view === 'year') showYear(/^(19|20|21)\d\d$/.test(arg) ? +arg : +today().slice(0, 4)); else if (view === 'star') showStar();
+  else if (view === 'year') showYear(/^(19|20|21)\d\d$/.test(arg) ? +arg : +today().slice(0, 4)); else if (view === 'star') showStar(); else if (view === 'jathakam') showJathakam();
   else showDay(view === 'day' && okDay ? arg : today(), isAct(q.get('act')) ? q.get('act') : null);
 }
 const hadSettings = (() => { try { return !!localStorage.getItem(KEY); } catch (e) { return false; } })();
@@ -43,7 +43,7 @@ $('#mine').onclick = () => { Object.assign(S, load(), { guest: false, find: null
 $('#out').addEventListener('change', e => { if (e.target.id === 'dd' && e.target.value) location.hash = '#day/' + e.target.value; });
 document.addEventListener('click', e => { const b = e.target.closest('[data-ics],[data-city-open],[data-method]'); if (!b) return; if (b.dataset.method) setMethod(b.dataset.method); else if (b.dataset.ics) ics(+b.dataset.ics); else openCity(); });
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
-addEventListener('hashchange', () => { readShared(); if (TABS[route().view] !== 'star') S.chart = S.how = null; render(); scrollTo(0, 0); });
+addEventListener('hashchange', () => { readShared(); S.how = null; if (S.chart) delete S.chart.edit; render(); scrollTo(0, 0); });
 // keep the main page current without disturbing someone who is reading an opened section
 const refresh = () => { if (route().view === 'today' && !document.hidden && !$('dialog[open]') && !$('#out details[open]') && !$('#out').contains(document.activeElement)) render(); };
 setInterval(refresh, 5 * MIN); document.addEventListener('visibilitychange', refresh);

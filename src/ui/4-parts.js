@@ -53,7 +53,7 @@ function locate(onNo) {
     const lat = +p.coords.latitude.toFixed(2), lon = +p.coords.longitude.toFixed(2), far = c => Math.hypot(c.lat - lat, (c.lon - lon) * Math.cos(lat * Math.PI / 180));
     const near = CITIES.reduce((a, c) => far(c) < far(a) ? c : a), { name, region, cc } = near;
     S.city = { here: 1, name: '', lat, lon, tz: deviceTz, near: far(near) < .6 ? { name, region, cc, lat: near.lat, lon: near.lon } : null };
-    S.from = 'gps'; S.asked = true; S.find = null; $('#cityDlg').close(); save(); frame(); if (TABS[route().view] !== 'star') render();
+    S.from = 'gps'; S.asked = true; S.find = null; $('#cityDlg').close(); save(); frame(); if (!$('#bf') && !$('#kf')) render();
   }, () => { S.asked = true; save(); if (onNo) onNo(); }, { timeout: 1e4, maximumAge: 6e5 });
 }
 /** First visit: ask for the location. Later visits: refresh it quietly, only if it is in use and already allowed. */
