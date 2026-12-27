@@ -42,7 +42,7 @@ function badOf(d) {
 /** WhatsApp message for a whole day. Always the general times: the sender's star would be wrong for others, and is private. */
 function dayMessage(d, fests) {
   const limbs = (l, nm) => l.map(x => nm(x.i) + (x.e < d.next ? ` ${until(timeOn(x.e, d.date))}` : '')).join(`, ${t('then')} `), good = goodOf(E.plan(d.date, S.city, actOf('other'), [], opt(null, DAY_END)));
-  return [`*${dayLong(d.date)}*`, placeFor(S.city), fests.length && `*${fests.map(f => fest(f.id)).join(', ')}*`, '',
+  return [`*${dayLong(d.date)}*`, say('timesFor', placeFor(S.city)), fests.length && `*${fests.map(f => fest(f.id)).join(', ')}*`, '',
     `${t('tithi')}: ${limbs(d.tithi, tithiName)}`, `${t('star')}: ${limbs(d.nak, i => w(W.stars, i))}`, `${t('riseL')}: ${time(d.rise)}`, `${t('setL')}: ${time(d.set)}`, '',
     `*${t('goodTimes')}*`, ...(good.length ? good.map(x => `${range(x.s, x.e)}: ${t('g' + x.grade)}`) : [t('none')]), '',
     `*${t('avoidT')}*`, ...badOf(d).map(a => `${rangeOn(a.s, a.e, d.date)}: ${a.names.join(', ')}`), '',

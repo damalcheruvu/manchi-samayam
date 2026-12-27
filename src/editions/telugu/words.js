@@ -126,7 +126,7 @@ const W = (() => {
       ama: ['New moon. A day for ancestors. Many avoid starting new work.', 'చంద్రుడు కనిపించని రోజు. పెద్దలకు తర్పణం. చాలామంది కొత్త పనులు మొదలుపెట్టరు.']
     },
     say: {
-      nearT: x => [`near ${x}`, `${x} దగ్గర`], inDays: n => [`in ${n} days`, `ఇంకా ${n} రోజులు`], ugT: (y, d) => [`${y} year, until ${d}`, `${y} నామ సంవత్సరం, ${d} వరకు`], ugNx: (y, d) => [`${y} year, from ${d}`, `${y} నామ సంవత్సరం, ${d} నుండి`],
+      timesFor: x => [`Times for ${x}`, `${x} సమయాలు`], nearT: x => [`a place near ${x}`, `${x} దగ్గర`], inDays: n => [`in ${n} days`, `ఇంకా ${n} రోజులు`], ugT: (y, d) => [`${y} year, until ${d}`, `${y} నామ సంవత్సరం, ${d} వరకు`], ugNx: (y, d) => [`${y} year, from ${d}`, `${y} నామ సంవత్సరం, ${d} నుండి`],
       fromR: n => [`house ${n} from your rashi`, `రాశి నుండి ${n}వ స్థానం`], sumNext: (d, x) => [`From ${d}: ${x}`, `${d} నుండి: ${x}`], sumFrom: r => [`From Shani and Guru, for ${r} rashi`, `శని, గురువు స్థానాలను బట్టి, ${r} రాశికి`],
       ifRashi: r => [`If the rashi is ${r}`, `${r} రాశి అయితే`],
       linked: x => [`Traditionally linked with ${x}.`, `సంప్రదాయం ప్రకారం వీటికి సంబంధించిన కాలం: ${x}.`], mahaT: p => [`${p} main period (mahadasha)`, `${p} మహాదశ`], antarT: p => [`${p} sub-period (antardasha)`, `${p} అంతర్దశ`], begins: x => [`${x} begins`, `${x} మొదలు`], sadeTo: d => [`Elinati Shani runs until ${d}.`, `ఏలినాటి శని ${d} వరకు.`],
