@@ -54,7 +54,9 @@ function cityPicker(input, box, onPick, current) {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (n) { cur = (cur + (e.key === 'ArrowDown' ? 1 : -1) + n) % n; draw(); } }
     else if (e.key === 'Enter') { if (!box.hidden) { e.preventDefault(); pick(cur < 0 ? 0 : cur); } } else if (e.key === 'Escape' && !box.hidden) { e.preventDefault(); close(); }
   });
-  box.addEventListener('pointerdown', e => { e.preventDefault(); const l = e.target.closest('[data-i]'); if (l) pick(+l.dataset.i); });
+  // pressing keeps the cursor in the box. The choice waits for the finger to lift: made any sooner, the lift would tap whatever is under the list
+  for (const k of ['pointerdown', 'mousedown']) box.addEventListener(k, e => e.preventDefault());
+  box.addEventListener('click', e => { const l = e.target.closest('[data-i]'); if (l) pick(+l.dataset.i); });
   input.addEventListener('blur', () => { close(); const c = current(); input.value = c ? cityName(c) : ''; });
 }
 const combo = (id, label) => `<div class="combo"><label>${label}<input id="${id}" role="combobox" aria-expanded="false" aria-controls="${id}-l" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="${t('cityHint')}"></label><ul id="${id}-l" role="listbox" hidden></ul></div>`;
