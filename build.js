@@ -13,6 +13,7 @@ for (const ed of fs.readdirSync(__dirname + '/src/editions')) {
   fs.copyFileSync(`${__dirname}/${dir}preview.png`, out + 'preview.png');   // the picture shown when the link is shared
   // every place in the edition's own states, and only the towns of the others
   let own = false; fs.writeFileSync(out + 'places.txt', r('src/places.txt').split('\n').filter(l => { if (l[0] === '=') own = site.states.includes(l.slice(1)); return own || '=+'.includes(l[0]) || l[4] === '*'; }).filter((l, i, a) => l[0] !== '+' || a[i + 1] && !'=+'.includes(a[i + 1][0])).join('\n'));
+  fs.writeFileSync(out + 'robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${site.url}sitemap.xml\n`);   // tells every search engine where the list of pages is
   // offline use and "Add to home screen"
   fs.writeFileSync(out + 'sw.js', put(r('src/sw.js'), { SITE_KEY: site.key }));
   fs.writeFileSync(out + 'manifest.webmanifest', JSON.stringify({ name: title, short_name: W.ui.name[0], description: site.appDescription, start_url: './#today', scope: './', display: 'standalone', background_color: '#f7b916', theme_color: '#f7b916', icons: [192, 512].map(n => ({ src: `icon-${n}.png`, sizes: `${n}x${n}`, type: 'image/png', purpose: n === 192 ? 'any' : 'any maskable' })) }, null, 2) + '\n');
