@@ -7,6 +7,11 @@ function choose(i) { S.sel = i; S.chart = S.how = null; save(); render(); const 
 const waIcon = (text, label, id = '') => `<a class="wa"${id && ` id="${id}"`} href="${waLink(text)}" target="_blank" rel="noopener" aria-label="${label}" title="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a>`;
 const waLink = text => 'https://wa.me/?text=' + encodeURIComponent(text);
 const listed = c => CITIES.find(x => x.lat === c.lat && x.lon === c.lon), nearest = p => { const far = c => Math.hypot(c.lat - p.lat, (c.lon - p.lon) * Math.cos(p.lat * Math.PI / 180)); return CITIES.reduce((a, c) => far(c) < far(a) ? c : a); };
+/** The listed town that a GPS position is called by, if there is one within about 65 km. */
+const townAt = p => { const { name, region, cc, lat, lon } = nearest(p); return Math.hypot(lat - p.lat, (lon - p.lon) * Math.cos(p.lat * Math.PI / 180)) < .6 ? { name, region, cc, lat, lon } : null; };
+if (S.city.here && !S.city.near) S.city.near = townAt(S.city);      // saved by a version that did not keep the town
+/** The place as told to someone else, for whom "My location" would mean nothing. */
+const placeFor = c => c.here && !c.near ? say('nearT', placeName(nearest(c))) : cityName(c);
 /** Link to a day here. With GPS or a village it carries the nearest listed city, never the exact place. */
 function siteLink(date, act) {
   const c = S.city.here ? S.city.near : listed(S.city) || nearest(S.city), q = [act && 'act=' + act, c && `at=${c.lat},${c.lon}`].filter(Boolean).join('&');
@@ -14,7 +19,7 @@ function siteLink(date, act) {
 }
 function actions(x, date, id) {
   const i = wins.push({ x, id }) - 1;
-  const text = `${actName(id)}: ${dayLong(date)}, ${range(x.s, x.e)} (${cityName(S.city)}). ${t('g' + x.grade)}. ${siteLink(date, id)}`.trim();
+  const text = `${actName(id)}: ${dayLong(date)}, ${range(x.s, x.e)} (${placeFor(S.city)}). ${t('g' + x.grade)}. ${siteLink(date, id)}`.trim();
   return `<p class="acts"><button type="button" class="link" data-ics="${i}">${t('cal')}</button>${waIcon(text, t('wa'))}</p>`;
 }
 const stamp = ms => new Date(ms).toISOString().replace(/[-:]|\.\d+/g, ''), icsText = s => s.replace(/([,;\\])/g, '\\$1');
@@ -22,7 +27,7 @@ function download(events) {
   const b = ['BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//${U.name[0]}//EN`, ...events.flatMap(e => ['BEGIN:VEVENT', 'UID:' + e.uid + '@' + Site.key, 'DTSTAMP:' + stamp(Date.now()), ...e.lines, 'SUMMARY:' + icsText(e.title), 'END:VEVENT']), 'END:VCALENDAR', ''].join('\r\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([b], { type: 'text/calendar' })); a.download = Site.key + '.ics'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e3);
 }
-const ics = i => { const { x, id } = wins[i]; download([{ uid: x.s + '-' + id, title: actName(id), lines: ['DTSTART:' + stamp(x.s), 'DTEND:' + stamp(x.e), 'LOCATION:' + icsText(cityName(S.city))] }]); };
+const ics = i => { const { x, id } = wins[i]; download([{ uid: x.s + '-' + id, title: actName(id), lines: ['DTSTART:' + stamp(x.s), 'DTEND:' + stamp(x.e), 'LOCATION:' + icsText(placeFor(S.city))] }]); };
 const festIcs = list => download(list.map(f => ({ uid: f.date + '-' + f.id, title: fest(f.id), lines: ['DTSTART;VALUE=DATE:' + f.date.replace(/-/g, ''), 'DTEND;VALUE=DATE:' + E.addDays(f.date, 1).replace(/-/g, ''), 'TRANSP:TRANSPARENT'] })));
 
 // Smaller towns and villages are a separate file, fetched from this site only when the main list has no good match
@@ -59,9 +64,8 @@ const combo = (id, label) => `<div class="combo"><label>${label}<input id="${id}
 function locate(onNo) {
   if (!navigator.geolocation) return onNo && onNo();
   navigator.geolocation.getCurrentPosition(p => {
-    const lat = +p.coords.latitude.toFixed(2), lon = +p.coords.longitude.toFixed(2), far = c => Math.hypot(c.lat - lat, (c.lon - lon) * Math.cos(lat * Math.PI / 180));
-    const near = nearest({ lat, lon }), { name, region, cc } = near;
-    S.city = { here: 1, name: '', lat, lon, tz: deviceTz, near: far(near) < .6 ? { name, region, cc, lat: near.lat, lon: near.lon } : null };
+    const lat = +p.coords.latitude.toFixed(2), lon = +p.coords.longitude.toFixed(2);
+    S.city = { here: 1, name: '', lat, lon, tz: deviceTz, near: townAt({ lat, lon }) };
     S.from = 'gps'; S.asked = true; S.find = null; $('#cityDlg').close(); save(); frame(); if (!$('#bf') && !$('#kf')) render();
   }, () => { S.asked = true; save(); if (onNo) onNo(); }, { timeout: 1e4, maximumAge: 6e5 });
 }

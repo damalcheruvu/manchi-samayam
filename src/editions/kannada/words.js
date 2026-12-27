@@ -129,7 +129,7 @@ const W = (() => {
       ama: ['New moon. A day for ancestors. Many avoid starting new work.', 'ಚಂದ್ರ ಕಾಣದ ದಿನ. ಹಿರಿಯರಿಗೆ ತರ್ಪಣ. ಅನೇಕರು ಹೊಸ ಕೆಲಸ ಆರಂಭಿಸುವುದಿಲ್ಲ.']
     },
     say: {
-      inDays: n => [`in ${n} days`, `ಇನ್ನು ${n} ದಿನ`], ugT: (y, d) => [`${y} year, until ${d}`, `${y} ಸಂವತ್ಸರ, ${d} ವರೆಗೆ`], ugNx: (y, d) => [`${y} year, from ${d}`, `${y} ಸಂವತ್ಸರ, ${d} ರಿಂದ`],
+      nearT: x => [`near ${x}`, `${x} ಹತ್ತಿರ`], inDays: n => [`in ${n} days`, `ಇನ್ನು ${n} ದಿನ`], ugT: (y, d) => [`${y} year, until ${d}`, `${y} ಸಂವತ್ಸರ, ${d} ವರೆಗೆ`], ugNx: (y, d) => [`${y} year, from ${d}`, `${y} ಸಂವತ್ಸರ, ${d} ರಿಂದ`],
       fromR: n => [`house ${n} from your rashi`, `ರಾಶಿಯಿಂದ ${n}ನೇ ಮನೆ`], sumNext: (d, x) => [`From ${d}: ${x}`, `${d} ರಿಂದ: ${x}`], sumFrom: r => [`From Shani and Guru, for ${r} rashi`, `ಶನಿ, ಗುರು ಸ್ಥಾನಗಳ ಪ್ರಕಾರ, ${r} ರಾಶಿಗೆ`],
       ifRashi: r => [`If the rashi is ${r}`, `${r} ರಾಶಿಯಾದರೆ`],
       linked: x => [`Traditionally linked with ${x}.`, `ಸಂಪ್ರದಾಯದ ಪ್ರಕಾರ ಇವುಗಳಿಗೆ ಸಂಬಂಧಿಸಿದ ಕಾಲ: ${x}.`], mahaT: p => [`${p} main period (mahadasha)`, `${p} ಮಹಾದಶೆ`], antarT: p => [`${p} sub-period (antardasha)`, `${p} ಅಂತರ್ದಶೆ`], begins: x => [`${x} begins`, `${x} ಆರಂಭ`], sadeTo: d => [`Sade Sati runs until ${d}.`, `ಸಾಡೇಸಾತಿ ${d} ವರೆಗೆ.`],
