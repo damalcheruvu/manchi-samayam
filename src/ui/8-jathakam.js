@@ -49,6 +49,14 @@ function reading(rashi, b, o) {
   if (sade && !sade.started && !(g.shani.next[0] && g.shani.next[0].s >= sade.s)) add(sade.s, `${monY(sade.s)} – ${monY(sade.e)}`, t('sadeS'), w(W.shaniM, 11), 'C');
   return `<h2 class="rule">${t('nowH')}</h2>${gist(g, rashi)}<ul class="now">${items.join('')}</ul><p class="msg">${t('genM')}</p><h2 class="rule gap">${t('aheadT')}</h2><ul class="ahead">${ahead.sort((p, q) => p.s - q.s).map(x => x.x).join('')}</ul>`;
 }
+/** The figures panchangams print at Ugadi, for one rashi or two, with the coming year's from two months before. */
+function ugadiHtml(rs) {
+  if (!Site.figures) return '';
+  const now = today(), a = E.ugadiFigures(now), list = [[a, 'ugT', a.next], ...(E.addDays(now, 60) >= a.next ? [[E.ugadiFigures(a.next), 'ugNx', a.next]] : [])], or = x => x.join(` ${t('or')} `), K = ['ugIn', 'ugOut', 'ugRes', 'ugDis'], v = x => [x.income, x.expense, x.respect, or(x.disrespect)];
+  const d = x => dateFmt(x, { day: 'numeric', month: 'short', year: 'numeric' });
+  return `<section class="part">${list.map(([f, k, day]) => `<h2 class="rule">${say(k, w(W.years, f.samvatsara), d(day))}</h2>${rs.map(r => `${rs.length > 1 ? `<h3>${say('ifRashi', w(W.rashis, r))}</h3>` : ''}<dl class="ug">${v(f.rashis[r]).map((x, i) => `<div><dt>${t(K[i])}</dt><dd>${x}</dd></div>`).join('')}</dl>`).join('')}
+    <p class="msg">${t('ugN')}</p><details class="noprint"><summary>${t('ugAll')}</summary><table class="ugt"><tr><th scope="col">${t('rashi')}</th>${K.map(k => `<th scope="col">${t(k).replace(/ \(.*/, '')}</th>`).join('')}</tr>${f.rashis.map((x, i) => `<tr${rs.includes(i) ? ' class="cur"' : ''}><th scope="row">${w(W.rashis, i)}</th>${v(x).map(z => `<td>${String(z).replace(/ .* /, ' / ')}</td>`).join('')}</tr>`).join('')}</table><p class="msg">${t('ugM')}</p></details>`).join('')}</section>`;
+}
 /** Where the two methods put a birth in different periods now, says so; the page above then gives no meaning. */
 function differs(b, o) {
   const now = Date.now(), [T, D] = (S.method === 'surya' ? [b, o] : [o, b]).map(x => running(x, now)); if (!T || !D) return '';
@@ -86,7 +94,7 @@ function chartHtml(q, p) {
   return `<h1 class="title">${t('navJ')}</h1>${whoBar(false, !p)}
     <div class="sum gap"><p>${q.name ? esc(q.name) + ', ' : ''}${dayLong(q.date)}, ${timeIn(b.t, q.city.tz)}, ${esc(cityName(q.city))}</p><h2 class="big">${w(W.stars, b.star)}</h2><p class="padam">${t('padam')} ${b.pada + 1}, ${w(W.rashis, b.rashi)} ${t('rashi').toLowerCase()} · ${w(W.rashis, b.lagna.rashi)} ${t('lagna').toLowerCase()}${b.lagnaEdge != null ? ` <small>(${say('lagnaEdge', w(W.rashis, b.lagnaEdge))})</small>` : ''}</p>${same ? '' : `<p class="msg">${t('by_' + S.method)}</p>`}
     ${warn.map(x => `<p class="warn">${x}</p>`).join('')}<p class="acts">${S.chart ? `<button type="button" class="go" data-keep>${t('saveJ')}</button>` : used ? `<span class="ok">✓ ${t('using')}</span>` : ''}${p && !used ? `<span>${t('savedIs')} <strong>${starPada(p.star, p.pada)}</strong></span><button type="button" class="link" data-use="${b.star},${b.pada}">${t('useO')}</button>` : ''}<button type="button" class="link" data-edit>${t('editB')}</button>${p && p.birth && !S.chart ? `<button type="button" class="link" data-forget>${t('forget')}</button>` : ''}</p>${S.chart ? `<p class="msg">${t('saveWhy')}</p>` : ''}${two}</div>
-    ${readingHtml(rs, b, o)}
+    ${readingHtml(rs, b, o)}${ugadiHtml(rs)}
     <section class="part"><h2 class="rule">${t('chakram')}</h2><div class="charts">${chakram(b, t('rashiC'), p => p.rashi)}</div><p class="msg">${t('chHow')}</p>
     <details class="noprint"><summary>${t('houseT')}</summary>${housesHtml(b)}</details>
     <details class="noprint"><summary>${t('meanT')}</summary><dl class="mean">${['star', 'rashi', 'lagna', 'dasha'].map(k => `<dt>${t(k)}</dt><dd>${t('mean_' + k)}</dd>`).join('')}</dl><p class="msg">${W.short.map((x, i) => `${x[S.lang]} ${i === 9 ? t('lagna') : w(W.planets, i)}`).join(', ')}</p></details>
@@ -146,7 +154,7 @@ function showJathakam() {
     out.innerHTML = chartHtml(q, p); const go = () => { $('#tr').innerHTML = $('#ts').value === '' ? '' : told(q, +$('#ts').value, $('#tp').value === '' ? null : +$('#tp').value); }; $('#ts').onchange = go; $('#tp').onchange = go; return;
   }
   const v = q || { name: p ? p.name : '' }, R = p ? E.rashisOf(p) : [];
-  out.innerHTML = `<h1 class="title">${t('navJ')}</h1>${whoBar(false, !p)}${p && !q ? `<p class="padam sub">${starPada(p.star, p.pada)} · ${rashiName(p)}</p>${readingHtml(R)}<h2 class="rule gap">${t('chakram')}</h2>` : ''}<p class="lead">${t(p && !q ? 'needB' : 'chartNeeds')}</p>${birthForm(v)}`;
+  out.innerHTML = `<h1 class="title">${t('navJ')}</h1>${whoBar(false, !p)}${p && !q ? `<p class="padam sub">${starPada(p.star, p.pada)} · ${rashiName(p)}</p>${readingHtml(R)}${ugadiHtml(R)}<h2 class="rule gap">${t('chakram')}</h2>` : ''}<p class="lead">${t(p && !q ? 'needB' : 'chartNeeds')}</p>${birthForm(v)}`;
   wireBirth(v);
 }
 

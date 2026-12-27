@@ -77,13 +77,20 @@ for (const ed of fs.readdirSync(__dirname + '/src/editions')) {
   const W = require(`./src/editions/${ed}/words.js`), no = (...a) => { bad++; console.log(ed + ':', ...a); };
   for (const [k, n] of [['dashaM', 9], ['shaniM', 12], ['guruM', 12], ['houseM', 12]]) if (W[k].length !== n || !W[k].every(two)) no(k, 'needs', n, 'meanings in both languages');
   for (const x of Rules.ACTIVITIES) { if (!two(W.acts[x.id])) no('no wording for activity', x.id); if (!two(W.groups[x.group])) no('no group', x.group); }
-  for (const [id, v] of Object.entries(W.fest)) { used.add(id); if (!two(v)) no('festival needs both languages', id); if (!NAMED.includes(id)) no('no rule for festival', id); }
-  for (const k of Object.keys(base)) { if (Array.isArray(base[k])) { if (W[k].length !== base[k].length || !W[k].every(two)) no('list', k); } else if (k !== 'fest') for (const j of Object.keys(base[k])) if (!W[k][j]) no('missing', k, j); }
+  for (const [id, v] of Object.entries(W.fest)) { used.add(id); if (!two(v)) no('festival needs both languages', id); if (!NAMED.includes(id)) no('no rule for festival', id); if (!two(W.about[id])) no('no line about festival', id); }
+  for (const k of Object.keys(base)) { if (Array.isArray(base[k])) { if (W[k].length !== base[k].length || !W[k].every(two)) no('list', k); } else if (k !== 'fest' && k !== 'about') for (const j of Object.keys(base[k])) if (!W[k][j]) no('missing', k, j); }
   for (const [k, v] of Object.entries(W.ui)) if (!two(v) || !base.ui[k]) no('text', k);
   for (const [k, f] of Object.entries(W.say)) if (!two(f('A', 'B', 'C', 'D')) || !base.say[k]) no('sentence', k);
   const keys = [...fs.readFileSync(`${__dirname}/src/editions/${ed}/words.js`, 'utf8').split('    ui: {')[1].matchAll(/(?:^|[\s,])(\w+): \[/g)].map(m => m[1]); keys.filter((k, i) => keys.indexOf(k) !== i).forEach(k => no('same key twice', k));
 }
 for (const id of NAMED) if (!used.has(id)) { bad++; console.log('festival no edition names:', id); }
+// Ugadi figures: the income and expense tables printed for these years, and the respect figures for one
+{
+  const seen = { 2015: [6, '14 8 11 5 8 11 8 14 2 5 5 2', '14 8 5 5 14 5 8 14 8 2 2 8'], 2017: [3, '5 14 2 11 14 2 14 5 8 11 11 8', '5 11 11 8 2 11 11 5 11 5 5 11'], 2018: [0, '2 11 14 8 11 14 11 2 5 8 8 5', '14 5 2 2 11 2 5 14 5 14 14 5'], 2026: [4, '11 5 8 2 5 8 5 11 14 2 2 14', '5 14 11 11 5 11 14 5 11 8 8 11'], 2027: [3, '5 14 2 11 14 2 14 5 8 11 11 8', '5 11 11 8 2 11 11 5 11 5 5 11'] };
+  for (const [y, [d, a, b]] of Object.entries(seen)) { const f = E.ugadiFigures(y + '-08-01'), j = k => f.rashis.map(x => x[k]).join(' '); if (E.weekday(f.from) !== d || j('income') !== a || j('expense') !== b) { bad++; console.log('UGADI FIGURES', y, f.from, j('income'), '|', j('expense')); } }
+  const f = E.ugadiFigures('2026-12-27'), got = f.rashis.map(x => x.respect + ',' + x.disrespect[0]).join(' ');
+  if (f.from !== '2026-03-19' || f.next !== '2027-04-07' || got !== '2,4 5,4 1,7 4,7 7,3 3,3 6,3 2,6 5,6 1,2 4,2 7,5' || String(f.rashis[4].disrespect) !== '3,7') { bad++; console.log('UGADI RESPECT', f.from, f.next, got); }
+}
 // places: found when typed in English, Telugu or Kannada letters, with common misspellings, and town before village
 {
   const c = {}, P = require('./src/places.js'); require('vm').runInNewContext(fs.readFileSync(__dirname + '/src/cities.js', 'utf8').replace(/const /g, 'var '), c);

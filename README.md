@@ -71,7 +71,7 @@ Calculation, rules, wording and page code are separate, so most additions touch 
 | To add | Change |
 |---|---|
 | An activity | One entry in `src/rules.js` and its name under `acts` in each edition's `words.js`. The menu, search and rules list pick it up. |
-| A festival | One line in `src/festivals.js` and its name under `fest` in the editions that keep it |
+| A festival | One line in `src/festivals.js` its name under `fest` and one plain line under `about` in the editions that keep it |
 | Any text | Each edition's `words.js`. Each text is an `[English, local]` pair. |
 | A city | One row in `src/cities.js` |
 | Fresher village names | `node tools/places.js <folder>`, explained at the top of that file |
@@ -86,6 +86,9 @@ The engine has no page code in it, so it can later be used unchanged from a fram
 One entry in local storage, named after the edition's `key`: language, city, method, up to 12 `people`, and `sel`, the one whose times are showing (-1 for general times). A person is `{star, pada, name, birth}`; `birth` is empty until they save a jathakam. Times are checked against one person at a time, because few good times are left when several stars must agree.
 
 `person()` in `src/ui/1-core.js` checks every saved or restored entry, and `join()` brings forward the two separate lists used before version 8. Keep both when the format changes, or returning visitors lose what they saved. "Save a copy" on the Family page downloads the same `people` list as a JSON file, and either site can restore it.
+
+## Ugadi figures (aadayam, vyayam, rajapujyam, avamanam)
+`E.ugadiFigures(date)` works them out from the rashi and the weekday of Ugadi; nothing is stored per year. The income and expense figures equal the tables HinduPad lists for 2015 to 2025, apart from two misprints there in 2016, and all four equal the table in a temple's 2026-27 panchangam (venkateswaratemple.org). HinduPad's 2026-27 table differs from that panchangam and from onlinejyotish.com, so it is not used. When the respect sum divides exactly, panchangams differ on avamanam and both figures are shown. Shown only where `figures` is on in `site.js`: no Kannada panchanga has been found to check against.
 
 ## Traditional meanings on the Jathakam page
 Each edition's `words.js` holds one short line for each dasha planet (`dashaM`), for Shani and Guru in each house from the birth rashi (`shaniM`, `guruM`), and for each house from the lagna (`houseM`). `GOOD` and `MIXED` in `src/ui/8-jathakam.js` decide the label; every other house says "Take care". The summary at the top only adds up the two labels (`both`), which is our own shorthand and is not in the books.

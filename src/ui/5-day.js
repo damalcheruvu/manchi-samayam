@@ -92,7 +92,7 @@ async function showDay(date, id) {
   if ($('#nextG')) { const x = await nextGood(date, mine); if (mine !== run) return; if (x) $('#nextG').outerHTML = x; await pause(); if (mine !== run) return; }
   const F = festivals(date, E.addDays(date, 45), S.city), here = F.filter(f => f.date === date), next = F.filter(f => f.date > date);
   $('#send').href = waLink(dayMessage(d, here));
-  if (here.length) { $('#festNow').innerHTML = here.map(f => `<strong>${fest(f.id)}</strong>`).join(', '); $('#festNow').hidden = false; }
+  if (here.length) { $('#festNow').innerHTML = here.map(f => `<strong>${fest(f.id)}</strong>`).join(', ') + here.map(f => `<small>${w(W.about, f.id)}</small>`).join(''); $('#festNow').hidden = false; }
   const up = [...next.filter(f => f.yearly).slice(0, 3), ...next.filter(f => !f.yearly).slice(0, 3)].sort((a, b) => a.date < b.date ? -1 : 1);
   $('#soon').innerHTML = `<h2 class="rule">${t('soon')}</h2><ul class="fests">${up.map(festRow).join('')}</ul><p class="acts"><a href="#calendar">${t('seeCal')}</a></p>`;
 }

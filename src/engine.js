@@ -426,5 +426,21 @@
     return n && x.s + (x.e - x.s) / 2 > POINT.mid(d) && x.e > n.rise + (n.set - n.rise) * .875 ? n.date : date;
   }
 
-  return { setRegion, setMethod, getMethod, using, festivals, starNear, day, dayAt, plan, windows, birth, planets, transits, gochara, dashas, starLord, starOf, tithiDay, spans, zoned, dateIn, addDays, weekday, tara, rashisOf, lagnas, isVishti, moudhyam, at, parts, MIN, DAY };
+  /** Aadayam, vyayam, rajapujyam and avamanam for a rashi, as Telugu panchangams print them for the year that begins at Ugadi.
+      Income counts the Ashtottari years of the rashi's lord and of the year's king (the lord of the weekday of Ugadi); respect counts the
+      rashi's number and the king's. x3 +5, divided by 15 or 7: the remainder is the first figure, and the quotient treated the same way the
+      second. When nothing remains, panchangams differ on the quotient for avamanam, so both are given. Always by the traditional method
+      and Hyderabad, so the figures are the same for everyone. test.js compares it with printed tables for five years. */
+  const YEARS_OF = [6, 15, 8, 17, 19, 21, 10], LORD_DAY = [2, 5, 3, 1, 0, 3, 5, 2, 4, 6, 6, 4], ugadis = {};
+  const ugadiOf = y => ugadis[y] || (ugadis[y] = using('surya', () => festivals(`${y}-03-01`, `${y}-04-30`, { lat: 17.385, lon: 78.4867, tz: 'Asia/Kolkata' }).find(f => f.id === 'ugadi').date));
+  function ugadiFigures(date) {
+    let y = +date.slice(0, 4); if (date < ugadiOf(y)) y--;
+    const king = YEARS_OF[weekday(ugadiOf(y))], step = (z, m) => (z * 3 + 5) % m || m;
+    return { from: ugadiOf(y), next: ugadiOf(y + 1), samvatsara: mod(y - 1987, 60), rashis: LORD_DAY.map((l, r) => {
+      const a = (YEARS_OF[l] + king) * 3 + 5, b = (r + 1 + king) * 3 + 5, k = Math.floor(b / 7);
+      return { income: a % 15 || 15, expense: step(Math.floor(a / 15), 15), respect: b % 7 || 7, disrespect: b % 7 ? [step(k, 7)] : [step(k, 7), step(k - 1, 7)] };
+    }) };
+  }
+
+  return { setRegion, setMethod, getMethod, using, festivals, ugadiFigures, starNear, day, dayAt, plan, windows, birth, planets, transits, gochara, dashas, starLord, starOf, tithiDay, spans, zoned, dateIn, addDays, weekday, tara, rashisOf, lagnas, isVishti, moudhyam, at, parts, MIN, DAY };
 });
