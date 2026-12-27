@@ -1,6 +1,7 @@
 /* Joins src/ and vendor/ into one self-contained index.html for each edition. Run: node build.js
    Each goes to out/<edition>/, ready for the repository that serves it. The index.html, sw.js and festivals/ in this folder only forward the old address (tools/forward.js). */
 const fs = require('fs'), r = f => fs.readFileSync(__dirname + '/' + f, 'utf8'), b = f => 'data:font/woff2;base64,' + fs.readFileSync(__dirname + '/' + f).toString('base64');
+const logo = require('./src/logo.js');
 const put = (s, map) => Object.entries(map).reduce((s, [k, v]) => s.split(k).join(v), s), safe = s => s.replace(/<\/script/gi, '<\\/script');
 // everything in src/ui/ shares one private scope, joined in file-name order
 const ui = fs.readdirSync(__dirname + '/src/ui').sort().map(f => r('src/ui/' + f)).join('\n');
@@ -9,7 +10,7 @@ for (const ed of fs.readdirSync(__dirname + '/src/editions')) {
   const css = put(r('src/style.css'), { FONT_LOCAL: b(`vendor/${site.font}-local.woff2`), FONT_LATIN: b(`vendor/${site.font}-latin.woff2`), FONT_RANGE: site.fontRange, 'lang(LANG)': `lang(${site.lang})` });
   const code = ['src/rules.js', 'src/festivals.js', 'src/surya.js', 'src/engine.js', 'src/places.js', dir + 'site.js', dir + 'words.js', 'src/cities.js'].map(r).join('\n') + `\n(() => {\n'use strict';\n${ui}\n})();`;
   fs.mkdirSync(out, { recursive: true });
-  fs.writeFileSync(out + 'index.html', put(r('src/template.html'), { '<!--TITLE-->': title, '<!--DESC-->': site.description, '<!--NAMES-->': W.ui.name.join(' · '), '<!--URL-->': site.url, '<!--HOW-->': r(dir + 'how.html').trim(), '<!--SISTER-->': site.sister ? (([what, name, lang, url]) => `<p class="sis">${what}: <a lang="${lang}" href="${url}">${name}</a></p>`)(site.sister) : '', '/*STYLE*/': css, '/*ASTRO*/': safe(r('vendor/astronomy.browser.min.js')), '/*CODE*/': safe(code) }));
+  fs.writeFileSync(out + 'index.html', put(r('src/template.html'), { '<!--TITLE-->': title, '<!--DESC-->': site.description, '<!--NAMES-->': W.ui.name.join(' · '), '<!--URL-->': site.url, '<!--LOGO-->': logo.header, '<!--FAVICON-->': logo.favicon, '<!--HOW-->': r(dir + 'how.html').trim(), '<!--SISTER-->': site.sister ? (([what, name, lang, url]) => `<p class="sis">${what}: <a lang="${lang}" href="${url}">${name}</a></p>`)(site.sister) : '', '/*STYLE*/': css, '/*ASTRO*/': safe(r('vendor/astronomy.browser.min.js')), '/*CODE*/': safe(code) }));
   fs.copyFileSync(`${__dirname}/${dir}preview.png`, out + 'preview.png');   // the picture shown when the link is shared
   // every place in the edition's own states, and only the towns of the others
   let own = false; fs.writeFileSync(out + 'places.txt', r('src/places.txt').split('\n').filter(l => { if (l[0] === '=') own = site.states.includes(l.slice(1)); return own || '=+'.includes(l[0]) || l[4] === '*'; }).filter((l, i, a) => l[0] !== '+' || a[i + 1] && !'=+'.includes(a[i + 1][0])).join('\n'));

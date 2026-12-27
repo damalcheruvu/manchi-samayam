@@ -52,7 +52,8 @@ Edit the files in `src/`. `index.html`, `sw.js`, `manifest.webmanifest`, `previe
 | `src/editions/<name>/words.js` | All wording of that edition, English and local. Only festivals named here are shown. |
 | `src/editions/<name>/site.js` | Its address, language, font, home city, popular places and storage key |
 | `src/editions/<name>/how.html` | Its "Rules, sources and privacy" text |
-| `src/editions/<name>/preview.png` | The picture shown when its link is shared (1200 by 630) |
+| `src/editions/<name>/preview.png` | The picture shown when its link is shared (1200 by 630), drawn by `node tools/pictures.js` |
+| `src/logo.js` | The logo, used in the page header, the browser tab, the icons and the shared pictures |
 | `src/engine.js` | Panchangam calculations and grading |
 | `src/surya.js` | The traditional method: Sun and Moon by the Surya Siddhanta |
 | `src/cities.js` | Main cities, built into the page |
@@ -60,7 +61,7 @@ Edit the files in `src/`. `index.html`, `sw.js`, `manifest.webmanifest`, `previe
 | `src/places.js` | The place search: English, Telugu or Kannada letters, compared by sound so misspellings still match |
 | `src/ui/` | One file per page (day, find, calendar, star, jathakam) plus shared parts. They share one scope and are joined in file-name order. |
 | `src/style.css`, `src/template.html` | Look and page frame |
-| `src/sw.js`, `icon-*.png` | Offline use and "Add to home screen" |
+| `src/sw.js`, `icon-*.png` | Offline use and "Add to home screen". `node tools/pictures.js` draws the icons |
 | `build.js`, `publish.js` | Builds both sites; builds, tests and publishes them |
 
 Run `npm run build` and `npm test` (no packages to install). The test compares the engine with 193 published Drik Panchang values. It also checks 552 published festival and vratam dates (`test-festivals.json`) for Hyderabad, Dallas, London and Sydney. It fails if a time is more than 2 minutes out, a planet more than 1.5 arcminutes out, a festival is on another day, or if a suggested time overlaps a blocked period. `test-traditional.js` does the same for the traditional method, and `test-kannada.js` for the Kannada edition. `npm test` also fails if an edition lacks any wording.
