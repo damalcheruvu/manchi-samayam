@@ -71,7 +71,7 @@ Calculation, rules, wording and page code are separate, so most additions touch 
 | To add | Change |
 |---|---|
 | An activity | One entry in `src/rules.js` and its name under `acts` in each edition's `words.js`. The menu, search and rules list pick it up. |
-| A festival | One line in `src/festivals.js` its name under `fest` and one plain line under `about` in the editions that keep it |
+| A festival | One line in `src/festivals.js`, its name under `fest`, and one plain line under `about` in the editions that keep it |
 | Any text | Each edition's `words.js`. Each text is an `[English, local]` pair. |
 | A city | One row in `src/cities.js` |
 | Fresher village names | `node tools/places.js <folder>`, explained at the top of that file |
