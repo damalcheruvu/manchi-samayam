@@ -87,6 +87,9 @@ One entry in local storage, named after the edition's `key`: language, city, met
 
 `person()` in `src/ui/1-core.js` checks every saved or restored entry, and `join()` brings forward the two separate lists used before version 8. Keep both when the format changes, or returning visitors lose what they saved. "Save a copy" on the Family page downloads the same `people` list as a JSON file, and either site can restore it.
 
+## Festival pages
+`pages.js` (run by `build.js`) writes a plain page for each festival and vratam to `festivals/<name>/`, a list at `festivals/`, and `sitemap.xml`, so that people searching the web can find a date. Each page has the date in 15 cities by the traditional method, the Drik date where it differs, tithi times and later years. City choice and local wording are in each edition's `pages.js`. The pages hold three years, so **build and publish again each December**; from 17 December they start with the next year. A page's address comes from the festival's English name, so do not rename a festival lightly.
+
 ## Ugadi figures (aadayam, vyayam, rajapujyam, avamanam)
 `E.ugadiFigures(date)` works them out from the rashi and the weekday of Ugadi; nothing is stored per year. The income and expense figures equal the tables HinduPad lists for 2015 to 2025, apart from two misprints there in 2016, and all four equal the table in a temple's 2026-27 panchangam (venkateswaratemple.org). HinduPad's 2026-27 table differs from that panchangam and from onlinejyotish.com, so it is not used. When the respect sum divides exactly, panchangams differ on avamanam and both figures are shown. Shown only where `figures` is on in `site.js`: no Kannada panchanga has been found to check against.
 

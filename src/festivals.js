@@ -9,6 +9,8 @@
    sunrise ('early': the day it begins), or failing that the day it begins.
    An edition shows only the festivals it has a name for, so this list can hold more than one tradition's. */
 (function (root, v) { if (typeof module === 'object' && module.exports) module.exports = v; else root.Festivals = v; })(typeof self !== 'undefined' ? self : this, {
+  /** The address of a festival's own page, from its English name. */
+  slug: name => name.replace(/ \(.*?\)| begins$/g, '').toLowerCase().replace(/[^a-z]+/g, '-'),
   YEARLY: [
     { id: 'ugadi', m: 0, t: 0, at: 'rise' },
     { id: 'rama', m: 0, t: 8, at: 'noon' },

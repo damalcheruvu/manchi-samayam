@@ -18,4 +18,6 @@ for (const ed of fs.readdirSync(__dirname + '/src/editions')) {
   fs.writeFileSync(out + 'manifest.webmanifest', JSON.stringify({ name: title, short_name: W.ui.name[0], description: site.appDescription, start_url: './#today', scope: './', display: 'standalone', background_color: '#f7b916', theme_color: '#f7b916', icons: [192, 512].map(n => ({ src: `icon-${n}.png`, sizes: `${n}x${n}`, type: 'image/png', purpose: n === 192 ? 'any' : 'any maskable' })) }, null, 2) + '\n');
   if (ed !== 'telugu') { for (const n of [192, 512]) fs.copyFileSync(`${__dirname}/icon-${n}.png`, `${out}icon-${n}.png`); fs.writeFileSync(out + '.nojekyll', ''); }
   console.log(`${out.slice(__dirname.length + 1)}index.html`, (fs.statSync(out + 'index.html').size / 1024).toFixed(0) + ' KB');
+  // a page for each festival, for people searching the web; both editions at once, as this is the slow part
+  require('child_process').spawn(process.execPath, [__dirname + '/pages.js', ed, out], { stdio: 'inherit' }).on('close', code => { if (code) process.exitCode = 1; });
 }
