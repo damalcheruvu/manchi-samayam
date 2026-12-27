@@ -51,7 +51,14 @@ function save() { if (S.guest) return; try { localStorage.setItem(KEY, JSON.stri
 
 const t = k => U[k][S.lang], say = (k, ...a) => W.say[k](...a)[S.lang], w = (list, i) => list[i][S.lang], actName = id => W.acts[id][S.lang], fest = id => W.fest[id][S.lang];
 const today = () => E.dateIn(Date.now(), S.city.tz), pause = () => new Promise(r => setTimeout(r));
-const personName = p => p.name || w(W.stars, p.star);
+/** What to call a saved person: their name, or their star, numbered when that would be the same as someone else's. */
+function personName(p) {
+  if (p.name) return p.name;
+  const star = w(W.stars, p.star), at = S.people.indexOf(p), n = S.people.filter((x, i) => x !== p && (x.name ? sameName(x.name, star) : x.star === p.star && i < at)).length;
+  return n ? `${star} ${n + 1}` : star;
+}
+/** A name is optional, but once there is someone else to confuse them with, the box says what it is for. */
+const nameLabel = p => t(S.people.some(x => x !== p) ? 'nameTell' : 'nameOpt');
 /** The person whose times are showing, as a list of one, or an empty list for general times. */
 const who = () => S.people[S.sel] ? [S.people[S.sel]] : [];
 const opt = (from, to) => ({ from, to, dir: S.dir });
