@@ -14,9 +14,12 @@ function showStar() {
   wireBirth({});
 }
 /** Adds a person, chooses them and says so. */
-function addPerson(star, pada, name) {
+function addPerson(star, pada, name, birth = null) {
   const full = S.people.length >= MOST;
-  if (!full) { S.people.push({ star, pada, name, birth: null }); S.sel = S.people.length - 1; if (S.chart) S.chart.of = S.people[S.sel]; S.how = null; save(); }
+  if (!full) { S.people.push({ star, pada, name, birth }); S.sel = S.people.length - 1; S.chart = S.how = null; save(); }
+  tellSaved(full);
+}
+function tellSaved(full) {
   render(); scrollTo(0, 0);
   $('#out .title').insertAdjacentHTML('afterend', full ? `<p class="warn" role="status">${t('full')} <a href="#star">${t('navStar')}</a></p>` : `<p class="warn" role="status"><b class="ok">✓ ${t('savedMsg')}</b> <a href="#today">${t('goToday')}</a> <a href="#find">${t('goFind')}</a></p>`);
 }
@@ -36,7 +39,7 @@ async function restore(file) {
   if (S.sel < 0 && n) S.sel = 0; save(); showStar(); $('#restm').innerHTML = `<b class="ok">✓ ${say('restored', n)}</b>${left ? ` ${t('full')}` : ''}`;
 }
 $('#out').addEventListener('click', e => {
-  const b = e.target.closest('[data-who],[data-see],[data-change],[data-cancel],[data-rem],[data-how],[data-copy],[data-edit],[data-forget],[data-use],[data-print]'); if (!b) return; const s = b.dataset;
+  const b = e.target.closest('[data-who],[data-see],[data-change],[data-cancel],[data-rem],[data-how],[data-copy],[data-edit],[data-forget],[data-keep],[data-use],[data-print]'); if (!b) return; const s = b.dataset;
   if (s.who) choose(+s.who);
   else if (s.see) { S.sel = +s.see; S.chart = S.how = null; save(); location.hash = '#jathakam'; }
   else if (s.change) { S.edit = +s.change; showStar(); $('#addh').scrollIntoView(); }
@@ -48,10 +51,12 @@ $('#out').addEventListener('click', e => {
   else if (s.how) { S.how = s.how; showStar(); $(`[data-how=${s.how}]`).focus(); }
   else if ('copy' in s) saveCopy();
   else if ('edit' in s) { S.how = 'edit'; showJathakam(); scrollTo(0, 0); }
+  else if ('keep' in s) tellSaved(!saveBirth(S.chart, S.chart.of));
   else if ('forget' in s) { who()[0].birth = null; save(); showJathakam(); scrollTo(0, 0); }
   else if ('print' in s) print();
   else {
     const [star, pada] = s.use.split(',').map(x => x === '' ? null : +x), f = $('#bf'), p = route().view === 'jathakam' ? S.chart ? S.chart.of : who()[0] : null;
-    if (p) { p.star = star; p.pada = pada; S.how = null; save(); showJathakam(); scrollTo(0, 0); } else addPerson(star, pada, f ? f.querySelector('[name=name]').value.trim() : (S.chart || {}).name || '');
+    const birth = !f && S.chart ? birthOf(S.chart) : null;         // a star chosen on a chart is saved with that chart
+    if (p) { p.star = star; p.pada = pada; if (birth) p.birth = birth; S.chart = S.how = null; save(); showJathakam(); scrollTo(0, 0); } else addPerson(star, pada, f ? f.querySelector('[name=name]').value.trim() : (S.chart || {}).name || '', birth);
   }
 });

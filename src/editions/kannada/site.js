@@ -9,6 +9,7 @@ const SITE = {
   url: 'https://damalcheruvu.github.io/olleya-samaya/', // where it is published; link previews need the full address
   home: ['Bengaluru', 'IN'],                          // the city when nothing better is known
   start: { 'America/Chicago': ['Dallas', 'US'], 'America/New_York': ['Edison', 'US'], 'America/Los_Angeles': ['San Jose', 'US'], 'Europe/London': ['London', 'GB'], 'Australia/Sydney': ['Sydney', 'AU'], 'Australia/Melbourne': ['Melbourne', 'AU'], 'Asia/Dubai': ['Dubai', 'AE'], 'Asia/Singapore': ['Singapore', 'SG'], 'America/Toronto': ['Toronto', 'CA'] },
+  states: ['Karnataka'],                              // every village of these can be found by name; elsewhere in src/places.txt, only the towns
   popular: [['Bengaluru', 'IN'], ['Mysuru', 'IN'], ['Hubballi', 'IN'], ['Shivamogga', 'IN'], ['Davanagere', 'IN'], ['Belagavi', 'IN'], ['San Jose', 'US'], ['Dallas', 'US'], ['Edison', 'US'], ['London', 'GB'], ['Toronto', 'CA'], ['Sydney', 'AU'], ['Dubai', 'AE'], ['Singapore', 'SG']]
 };
 if (typeof module === 'object' && module.exports) module.exports = SITE;

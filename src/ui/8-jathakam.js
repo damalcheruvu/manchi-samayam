@@ -16,30 +16,43 @@ const GOOD = { shani: [3, 6, 11], guru: [2, 5, 7, 9, 11] }, MIXED = { shani: [9,
 const dayY = ms => dateFmt(E.dateIn(ms, S.city.tz), { day: 'numeric', month: 'short', year: 'numeric' }).replace(/,(?=\d)/, ', ');
 const monY = ms => dateFmt(E.dateIn(ms, S.city.tz), { month: 'short', year: 'numeric' });
 const tag = x => `<span class="rate ${{ G: 'pyes', M: 'pmid', C: 'pweak' }[x]}">${t('tag' + x)}</span>`;
+/** Shani and Guru together. The old books have no such sum: this only counts the two labels. */
+const both = (s, g) => { const p = { G: 1, M: 0, C: -1 }, n = p[rate('shani', s)] + p[rate('guru', g)]; return ['sumC', 'sumS', 'sumM', 'sumP', 'sumG'][n + 2]; }, SUM = { sumG: 'pyes', sumP: 'pyes', sumM: 'pmid', sumS: 'pweak', sumC: 'pweak' };
+/** The answer first: how things stand now, and when that changes. */
+function gist(g, rashi) {
+  const now = both(g.shani.house, g.guru.house), end = Math.min(g.shani.next.at(-1).e, g.guru.next.at(-1).e), at = (p, x) => (p.next.findLast(z => z.s <= x) || p).house;
+  const turn = [...g.shani.next, ...g.guru.next].map(z => z.s).filter(x => x < end).sort((a, b) => a - b).find(x => both(at(g.shani, x), at(g.guru, x)) !== now), then = turn && both(at(g.shani, turn), at(g.guru, turn));
+  return `<div class="gist"><p class="${SUM[now]}">${t(now)}</p>${turn ? `<p>${say('sumNext', dayY(turn), `<strong>${t(then)}</strong>`)}</p>` : ''}<small>${say('sumFrom', w(W.rashis, rashi))}</small></div>`;
+}
 const linked = planet => say('linked', w(W.dashaM, planet));
 /** What is running and what comes next, for one birth rashi. b and o are the birth by the chosen and the other method, if known. */
 function reading(rashi, b, o) {
   const now = Date.now(), g = E.gochara(rashi, now), sade = g.sadeSati, inSade = h => [12, 1, 2].includes(h), items = [], ahead = [], pl = i => w(W.planets, i);
   const item = (h, until, text, good) => items.push(`<li><h3>${h}${!good ? '' : ` ${tag(good)}`}</h3>${until ? `<small>${until}</small>` : ''}<p>${text}</p></li>`), add = (s, date, h, text, good) => ahead.push({ s, x: `<li><time>${date}</time><div><strong>${h}</strong>${!good ? '' : ` ${tag(good)}`}<p>${text}</p></div></li>` });
+  const house = h => ` <small class="hs">(${say('fromR', h)})</small>`, sadeEnd = h => inSade(h) && sade ? ' ' + say('sadeTo', monY(sade.e)) : '';
+  item(pl(6), until(dayY(g.shani.until)), w(W.shaniM, g.shani.house - 1) + sadeEnd(g.shani.house) + house(g.shani.house), rate('shani', g.shani.house));
+  item(pl(4), until(dayY(g.guru.until)), w(W.guruM, g.guru.house - 1) + house(g.guru.house), rate('guru', g.guru.house));
   if (b) {
-    const r = running(b, now), z = running(o, now), T = S.method === 'surya' ? r : z, D = S.method === 'surya' ? z : r;
+    const r = running(b, now), z = running(o, now);
     // a dasha gets a meaning only when both methods give the same one
     if (r && z) {
-      const m = r.m.planet === z.m.planet, a = m && r.a.planet === z.a.planet, no = k => say('differ', pl(T[k].planet), monthYear(T[k].e), pl(D[k].planet), monthYear(D[k].e));
-      if (m) item(say('mahaT', pl(r.m.planet)), until(monthYear(r.m.e)), linked(r.m.planet)); else item(t('maha'), '', no('m'));
-      if (a) item(say('antarT', pl(r.a.planet)), until(monthYear(r.a.e)), linked(r.a.planet)); else if (m) item(t('antar'), '', no('a'));
+      const m = r.m.planet === z.m.planet, a = m && r.a.planet === z.a.planet;
+      if (m) item(say('mahaT', pl(r.m.planet)), until(monthYear(r.m.e)), linked(r.m.planet));
+      if (a) item(say('antarT', pl(r.a.planet)), until(monthYear(r.a.e)), linked(r.a.planet));
       if (a && r.next) { const main = r.next.s >= r.m.e; add(r.next.s, monthYear(r.next.s), say('begins', say(main ? 'mahaT' : 'antarT', pl(r.next.planet))), linked(r.next.planet)); }
     }
   }
-  const sadeEnd = h => inSade(h) && sade ? ' ' + say('sadeTo', monY(sade.e)) : '';
-  item(say('inHouse', pl(6), g.shani.house), until(dayY(g.shani.until)), w(W.shaniM, g.shani.house - 1) + sadeEnd(g.shani.house), rate('shani', g.shani.house));
-  item(say('inHouse', pl(4), g.guru.house), until(dayY(g.guru.until)), w(W.guruM, g.guru.house - 1), rate('guru', g.guru.house));
   const easy = E.spans('rashi', now, now + 60 * 864e5).filter(x => x.e > now && (x.i - rashi + 12) % 12 === 7).slice(0, 2), range2 = x => `${dayY(x.s)} – ${dayY(x.e)}`;
   add(easy[0].s, easy.map(x => whenLong(x.s, x.e)).join('<br>'), t('ashtama').replace(/^.*\((.*)\)$/, '$1'), t('easyD'));
-  for (const x of g.shani.next.slice(0, 1)) add(x.s, range2(x), say('inHouse', pl(6), x.house), w(W.shaniM, x.house - 1) + sadeEnd(x.house), rate('shani', x.house));
-  for (const x of g.guru.next) add(x.s, range2(x), say('inHouse', pl(4), x.house), w(W.guruM, x.house - 1), rate('guru', x.house));
+  for (const x of g.shani.next.slice(0, 1)) add(x.s, range2(x), pl(6), w(W.shaniM, x.house - 1) + sadeEnd(x.house) + house(x.house), rate('shani', x.house));
+  for (const x of g.guru.next) add(x.s, range2(x), pl(4), w(W.guruM, x.house - 1) + house(x.house), rate('guru', x.house));
   if (sade && !sade.started && !(g.shani.next[0] && g.shani.next[0].s >= sade.s)) add(sade.s, `${monY(sade.s)} – ${monY(sade.e)}`, t('sadeS'), w(W.shaniM, 11), 'C');
-  return `<h2 class="rule">${t('nowH')}</h2><ul class="now">${items.join('')}</ul><p class="msg">${t('genM')} ${say('countF', w(W.rashis, rashi))}</p><h2 class="rule gap">${t('aheadT')}</h2><ul class="ahead">${ahead.sort((p, q) => p.s - q.s).map(x => x.x).join('')}</ul>`;
+  return `<h2 class="rule">${t('nowH')}</h2>${gist(g, rashi)}<ul class="now">${items.join('')}</ul><p class="msg">${t('genM')}</p><h2 class="rule gap">${t('aheadT')}</h2><ul class="ahead">${ahead.sort((p, q) => p.s - q.s).map(x => x.x).join('')}</ul>`;
+}
+/** Where the two methods put a birth in different periods now, says so; the page above then gives no meaning. */
+function differs(b, o) {
+  const now = Date.now(), [T, D] = (S.method === 'surya' ? [b, o] : [o, b]).map(x => running(x, now)); if (!T || !D) return '';
+  const k = T.m.planet !== D.m.planet ? 'm' : T.a.planet !== D.a.planet ? 'a' : ''; return k && `<p class="msg">${t(k === 'm' ? 'maha' : 'antar')}: ${say('differ', w(W.planets, T[k].planet), monthYear(T[k].e), w(W.planets, D[k].planet), monthYear(D[k].e))}</p>`;
 }
 /** The same for a star that may fall in two rashis, with where the meanings come from. */
 const readingHtml = (rashis, b, o) => `<section class="part">${rashis.length === 1 ? reading(rashis[0], b, o) : rashis.map((r, i) => `<details${i ? '' : ' open'}><summary>${say('ifRashi', w(W.rashis, r))}</summary>${reading(r, b, o)}</details>`).join('')}<details class="noprint"><summary>${t('srcT')}</summary><p class="msg">${t('srcP')}</p></details></section>`;
@@ -68,16 +81,16 @@ function chartHtml(q, p) {
   const b = E.birth(q.date, q.min, q.city), now = Date.now(), L = W.letters[b.star][S.lang].split(' '), used = p && p.star === b.star && p.pada === b.pada, nb = b.masa.adhika ? null : E.tithiDay(b.masa.i, b.tithi, today(), S.city), warn = [], mine = p ? E.rashisOf(p) : [b.rashi], rs = mine.includes(b.rashi) ? [b.rashi] : mine;     // the saved star decides the rashi, as it does for good times
   if (b.edge != null) warn.push(say('edge', w(W.stars, b.edge)));
   const o = E.using(otherMethod(), () => E.birth(q.date, q.min, q.city)), same = o.star === b.star && o.pada === b.pada;
-  const both = same ? `<p class="msg">${t('bothSame')}</p>` : `<div class="other"><p>${t('gives_' + otherMethod())} <strong>${starPada(o.star, o.pada)}</strong>, ${w(W.rashis, o.rashi)} ${t('rashi').toLowerCase()}.</p><p class="msg">${t('bothWhy')}</p><p class="acts"><button type="button" class="link" data-use="${o.star},${o.pada}">${t('useO')}</button></p></div>`;
+  const two = same ? '' : `<div class="other"><p>${t('gives_' + otherMethod())} <strong>${starPada(o.star, o.pada)}</strong>, ${w(W.rashis, o.rashi)} ${t('rashi').toLowerCase()}.</p><p class="msg">${t('bothWhy')}</p><p class="acts"><button type="button" class="link" data-use="${o.star},${o.pada}">${t('useO')}</button></p></div>`;
   const D = b.dashas, cur = D.find(x => now >= x.s && now < x.e), sub = cur && cur.sub.find(x => now >= x.s && now < x.e);
   return `<h1 class="title">${t('navJ')}</h1>${whoBar(false, !p)}
     <div class="sum gap"><p>${q.name ? esc(q.name) + ', ' : ''}${dayLong(q.date)}, ${timeIn(b.t, q.city.tz)}, ${esc(cityName(q.city))}</p><h2 class="big">${w(W.stars, b.star)}</h2><p class="padam">${t('padam')} ${b.pada + 1}, ${w(W.rashis, b.rashi)} ${t('rashi').toLowerCase()} · ${w(W.rashis, b.lagna.rashi)} ${t('lagna').toLowerCase()}${b.lagnaEdge != null ? ` <small>(${say('lagnaEdge', w(W.rashis, b.lagnaEdge))})</small>` : ''}</p>${same ? '' : `<p class="msg">${t('by_' + S.method)}</p>`}
-    ${warn.map(x => `<p class="warn">${x}</p>`).join('')}<p class="acts">${used ? `<span class="ok">✓ ${t('using')}</span>` : `${p ? `<span>${t('savedIs')} <strong>${starPada(p.star, p.pada)}</strong></span>` : ''}<button type="button" class="${p ? 'link' : 'go'}" data-use="${b.star},${b.pada}">${t(p ? 'useO' : 'useIt')}</button>`}<button type="button" class="link" data-edit>${t('editB')}</button>${p && p.birth && !S.chart ? `<button type="button" class="link" data-forget>${t('forget')}</button>` : ''}</p>${both}</div>
+    ${warn.map(x => `<p class="warn">${x}</p>`).join('')}<p class="acts">${S.chart ? `<button type="button" class="go" data-keep>${t('saveJ')}</button>` : used ? `<span class="ok">✓ ${t('using')}</span>` : ''}${p && !used ? `<span>${t('savedIs')} <strong>${starPada(p.star, p.pada)}</strong></span><button type="button" class="link" data-use="${b.star},${b.pada}">${t('useO')}</button>` : ''}<button type="button" class="link" data-edit>${t('editB')}</button>${p && p.birth && !S.chart ? `<button type="button" class="link" data-forget>${t('forget')}</button>` : ''}</p>${S.chart ? `<p class="msg">${t('saveWhy')}</p>` : ''}${two}</div>
     ${readingHtml(rs, b, o)}
     <section class="part"><h2 class="rule">${t('chakram')}</h2><div class="charts">${chakram(b, t('rashiC'), p => p.rashi)}</div><p class="msg">${t('chHow')}</p>
     <details class="noprint"><summary>${t('houseT')}</summary>${housesHtml(b)}</details>
     <details class="noprint"><summary>${t('meanT')}</summary><dl class="mean">${['star', 'rashi', 'lagna', 'dasha'].map(k => `<dt>${t(k)}</dt><dd>${t('mean_' + k)}</dd>`).join('')}</dl><p class="msg">${W.short.map((x, i) => `${x[S.lang]} ${i === 9 ? t('lagna') : w(W.planets, i)}`).join(', ')}</p></details>
-    <details class="topr"><summary>${t('allP')}</summary><h3>${t('dasha')}</h3>${D.map(x => `<details class="das${x === cur ? ' cur' : ''}"><summary><span>${w(W.planets, x.planet)}</span><small>${monthYear(Math.max(x.s, b.t))} – ${monthYear(x.e)}</small></summary><ul class="wins">${x.sub.filter(z => z.e > b.t).map(z => `<li${z === sub ? ' class="cur"' : ''}><span>${w(W.planets, z.planet)}</span><small>${monthYear(Math.max(z.s, b.t))} – ${monthYear(z.e)}</small></li>`).join('')}</ul></details>`).join('')}<p class="msg">${t('dashaN')}</p>${rs.map(r => `<h3>${t('gochT')} (${w(W.rashis, r)})</h3>${gocharaTable(r)}`).join('')}<p class="msg">${t('gochN')}</p></details></section>
+    <details class="topr"><summary>${t('allP')}</summary><h3>${t('dasha')}</h3>${D.map(x => `<details class="das${x === cur ? ' cur' : ''}"><summary><span>${w(W.planets, x.planet)}</span><small>${monthYear(Math.max(x.s, b.t))} – ${monthYear(x.e)}</small></summary><ul class="wins">${x.sub.filter(z => z.e > b.t).map(z => `<li${z === sub ? ' class="cur"' : ''}><span>${w(W.planets, z.planet)}</span><small>${monthYear(Math.max(z.s, b.t))} – ${monthYear(z.e)}</small></li>`).join('')}</ul></details>`).join('')}<p class="msg">${t('dashaN')}</p>${differs(b, o)}${rs.map(r => `<h3>${t('gochT')} (${w(W.rashis, r)})</h3>${gocharaTable(r)}`).join('')}<p class="msg">${t('gochN')}</p></details></section>
     <section class="part"><h2 class="rule">${t('nameT')}</h2>
     ${table([row(t('letters'), L.map((x, i) => i === b.pada ? `<strong class="pick">${x}</strong>` : x).join(', ')), row(t('tithiB'), tithiName(b.tithi) + ', ' + masaName(b.masa)), nb && row(t('nextB'), `<a href="#day/${nb}">${dayLong(nb)}</a> <small>(${esc(cityShort(S.city))})</small>`)])}</section>
     <section class="part noprint"><h2 class="rule">${t('takeT')}</h2><p class="acts"><button type="button" class="go" data-print>${t('print')}</button>${waIcon(shareText(q, b), t('wa'))}</p><p class="msg">${t('takeN')}</p></section>
@@ -99,7 +112,7 @@ function told(q, star, pada) {
 }
 let bcity = null;
 const birthForm = v => `<form id="bf" class="form"><label>${t('dob')}<input type="date" name="date" min="1900-01-01" max="${today()}" value="${v.date || ''}" required></label><label>${t('tob')}<input type="time" name="time" value="${v.min == null ? '' : String(Math.floor(v.min / 60)).padStart(2, '0') + ':' + String(v.min % 60).padStart(2, '0')}"></label>
-    <label class="chk wide"><input type="checkbox" name="un"><span>${t('noTime')}</span></label><div class="wide">${combo('bp', t('pob'))}</div><label class="wide">${t('nameOpt')}<input name="name" maxlength="30" autocomplete="off" value="${esc(v.name || '')}"></label><label class="chk wide"><input type="checkbox" name="keep"${v.keep ? ' checked' : ''}><span>${t('remember')}</span></label><p class="msg wide">${t('priv2')}</p><button class="go wide">${t(route().view === 'jathakam' ? 'showJ' : 'calc')}</button></form><div id="bres" role="status"></div>`;
+    <label class="chk wide"><input type="checkbox" name="un"><span>${t('noTime')}</span></label><div class="wide">${combo('bp', t('pob'))}</div><label class="wide">${t('nameOpt')}<input name="name" maxlength="30" autocomplete="off" value="${esc(v.name || '')}"></label><p class="msg wide">${t('priv2')}</p><button class="go wide">${t(v.saved ? 'saveCh' : route().view === 'jathakam' ? 'showJ' : 'calc')}</button></form><div id="bres" role="status"></div>`;
 /** Connects the birth form. A finished form opens My jathakam. */
 function wireBirth(v) {
   const f = $('#bf'); if (!f) return; bcity = v.city || null;
@@ -113,25 +126,22 @@ function wireBirth(v) {
       const o = E.birth(rec.date, null, bcity).options;
       $('#bres').innerHTML = `${o.length > 1 ? `<p>${t('twoStars')}</p>` : ''}<ul class="wins">${o.map(x => `<li><span><strong>${w(W.stars, x.star)}</strong> <small>${timeIn(x.s, bcity.tz)} – ${timeIn(x.e, bcity.tz)}</small></span><button type="button" class="link" data-use="${x.star},">${t('use')}</button></li>`).join('')}</ul>`; return;
     }
-    if (!keepBirth(rec, f.keep.checked)) { $('#bres').innerHTML = `<p class="warn">${t('full')}</p>`; return; }
+    // a change to saved details is saved; a new chart is shown first and saved from there
+    const p = route().view === 'jathakam' ? S.chart ? S.chart.of : who()[0] : null;
+    if (v.saved) saveBirth(rec, p); else { S.chart = { ...rec, of: p || null }; S.how = null; }
     if (route().view === 'jathakam') { showJathakam(); scrollTo(0, 0); } else location.hash = '#jathakam';
   };
 }
-/** Stores finished birth details with the chosen person, or as a new person. Without the tick they are only shown, and forgotten if they were saved before. */
-function keepBirth(rec, keep) {
-  const p = route().view === 'jathakam' ? S.chart ? S.chart.of : who()[0] : null, calc = b => E.birth(b.date, b.min, b.city), fits = c => p.star === c.star && (p.pada == null || p.pada === c.pada);
-  if (keep && !p && S.people.length >= MOST) return false;
-  if (!keep) { if (p && S.how === 'edit' && !S.chart) p.birth = null; S.chart = { ...rec, of: p || null }; }
-  else {
-    const now = calc(rec);
-    if (p) { if (fits(p.birth ? calc(p.birth) : now)) { p.star = now.star; p.pada = now.pada; } p.name = rec.name || p.name; p.birth = birthOf(rec); }   // a star the family gave is left alone
-    else { S.people.push({ star: now.star, pada: now.pada, name: rec.name, birth: birthOf(rec) }); S.sel = S.people.length - 1; }
-    S.chart = null;
-  }
-  S.how = null; save(); return true;
+/** Stores birth details with a saved person, or as a new person. False when there is no room for another. */
+function saveBirth(rec, p) {
+  const calc = b => E.birth(b.date, b.min, b.city), now = calc(rec), fits = c => p.star === c.star && (p.pada == null || p.pada === c.pada);
+  if (!p && S.people.length >= MOST) return false;
+  if (p) { if (fits(p.birth ? calc(p.birth) : now)) { p.star = now.star; p.pada = now.pada; } p.name = rec.name || p.name; p.birth = birthOf(rec); }   // a star the family gave is left alone
+  else { S.people.push(p = { star: now.star, pada: now.pada, name: rec.name, birth: birthOf(rec) }); }
+  S.sel = S.people.indexOf(p); S.chart = S.how = null; save(); return true;
 }
 function showJathakam() {
-  ++run; const out = $('#out'), p = S.chart ? S.chart.of : who()[0], q = S.chart || (p && p.birth && { ...p.birth, name: p.name, keep: true });
+  ++run; const out = $('#out'), p = S.chart ? S.chart.of : who()[0], q = S.chart || (p && p.birth && { ...p.birth, name: p.name, saved: true });
   if (q && S.how !== 'edit') {
     out.innerHTML = chartHtml(q, p); const go = () => { $('#tr').innerHTML = $('#ts').value === '' ? '' : told(q, +$('#ts').value, $('#tp').value === '' ? null : +$('#tp').value); }; $('#ts').onchange = go; $('#tp').onchange = go; return;
   }

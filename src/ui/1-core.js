@@ -1,7 +1,6 @@
 // State, saved settings and small helpers. All files in src/ui/ share one scope, joined in name order by build.js.
 const E = Engine, Site = SITE, MIN = E.MIN, $ = s => document.querySelector(s), U = W.ui;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ø/g, 'o').replace(/ł/g, 'l');
 const CITIES = CITY_ROWS.split('\n').map(r => { const [n, g, c, a, o, z] = r.split('|'); return { name: n, region: CITY_REGIONS[g], cc: c, lat: +a, lon: +o, tz: CITY_ZONES[z] }; });
 const byName = (n, cc) => CITIES.find(c => c.name === n && c.cc === cc);
 const START = Site.start, POPULAR = Site.popular;

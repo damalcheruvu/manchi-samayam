@@ -13,12 +13,19 @@ function strip(d, list, isToday) {
     <div class="ticks">${ticks}</div>${key([4, 3, 2, 1, 0].filter(g => list.some(x => x.grade === g)))}</div>`;
 }
 
+/** "Next good time", with the day unless it is today. */
+const nextLine = (date, x) => `<p class="nextg">${t('nextGoodT')}: ${date === today() ? `<strong>${range(x.s, x.e)}</strong>` : `<a href="#day/${date}">${dayNear(date)}, ${range(x.s, x.e)}</a>`}</p>`;
+/** The first day after this one with a good time, up to three weeks on. */
+async function nextGood(date, mine) {
+  for (let i = 1; i <= 21; i++) { const d = E.addDays(date, i), x = goodOf(E.plan(d, S.city, actOf('other'), who(), opt(null, DAY_END)) || []).find(z => z.grade > 2); if (x) return nextLine(d, x); if (i % 4 === 0) { await pause(); if (mine !== run) return ''; } }
+  return '';
+}
 /** One line on what the present moment is good for. */
 function nowHtml(all) {
   const now = Date.now(), i = all.findIndex(x => now >= x.s && now < x.e), cur = all[i]; if (!cur) return '';
   let e = cur.e; for (let j = i + 1; all[j] && (all[j].grade === 0) === (cur.grade === 0) && (cur.grade === 0 || all[j].grade === cur.grade); j++) e = all[j].e;
-  const names = cur.grade === 0 ? [...new Set(cur.block.map(reason))].join(', ') : '', after = cur.grade < 3 && joined(all).map(whole).find(x => x.s >= e - MIN && x.grade > 2 && x.e - x.s >= 20 * MIN);
-  return `<section class="nowbox n${cur.grade}"><p>${t('now')}, ${time(now)}</p><h2>${t('n' + cur.grade)}</h2><p>${names ? esc(names) + ', ' : ''}${until(timeOn(e, today()))}${after ? `. ${t('nextGoodT')}: <strong>${range(after.s, after.e)}</strong>` : ''}</p></section>`;
+  const names = cur.grade === 0 ? [...new Set(cur.block.map(reason))].join(', ') : '', after = cur.grade < 3 && joined(all).map(whole).find(x => x.s >= e - MIN && x.grade > 2 && x.e - x.s >= 20 * MIN), day = after && E.dateIn(after.s, S.city.tz);
+  return `<section class="nowbox n${cur.grade}"><p>${t('now')}, ${time(now)}</p><h2>${t('n' + cur.grade)}</h2><p>${names ? esc(names) + ', ' : ''}${until(timeOn(e, today()))}</p>${after ? nextLine(day, after) : cur.grade < 3 ? '<p id="nextG" hidden></p>' : ''}</section>`;
 }
 /** Until someone is saved, says that the times are general. After that the row of names says whose they are. */
 const forWhom = () => S.people.length ? '' : `<section class="ask"><p><strong>${t('genT')}</strong> ${t('genP')}</p><a class="go" href="#star">${t('addStar')}</a></section>`;
@@ -29,8 +36,8 @@ function goodOf(list, after = 0) {
 }
 /** Periods to avoid, in order; overlapping ones share one line. */
 function badOf(d) {
-  return d.avoid.filter(a => a.id !== 'gulika').map(a => [a.id, a]).concat(d.karana.filter(k => E.isVishti(k.i)).map(k => ['bhadra', { s: Math.max(k.s, d.rise), e: Math.min(k.e, d.next) }])).filter(([, a]) => a.s < E.zoned(d.date, 1440, S.city.tz)).sort((a, b) => a[1].s - b[1].s)
-    .reduce((o, [k, a]) => { const p = o[o.length - 1], n = W.avoid[k][S.lang]; if (p && a.s <= p.e) { p.e = Math.max(p.e, a.e); if (!p.names.includes(n)) p.names.push(n); } else o.push({ s: a.s, e: a.e, names: [n] }); return o; }, []);
+  return d.avoid.filter(a => a.id !== 'gulika').map(a => [a.id, a]).concat(d.karana.filter(k => E.isVishti(k.i)).map(k => ['bhadra', { s: Math.max(k.s, d.rise), e: Math.min(k.e, d.next) }])).concat(d.yoga.filter(y => y.i === 16 || y.i === 26).map(y => ['yoga', { s: Math.max(y.s, d.rise), e: Math.min(y.e, d.next), i: y.i }])).filter(([, a]) => a.s < E.zoned(d.date, 1440, S.city.tz)).sort((a, b) => a[1].s - b[1].s)
+    .reduce((o, [k, a]) => { const p = o[o.length - 1], n = reason({ id: k, i: a.i }); if (p && a.s <= p.e) { p.e = Math.max(p.e, a.e); if (!p.names.includes(n)) p.names.push(n); } else o.push({ s: a.s, e: a.e, names: [n] }); return o; }, []);
 }
 /** WhatsApp message for a whole day. Always the general times: the sender's star would be wrong for others, and is private. */
 function dayMessage(d, fests) {
@@ -50,7 +57,7 @@ function personal(d) {
       const g = badT && badM ? 'no' : badT || badM ? 'weak' : 'yes', l = seg[seg.length - 1]; if (l && l.g === g) l.e = cut[j + 1]; else seg.push({ g, e: cut[j + 1] });
     }
     const tara = limb(d, d.nak.map(x => ({ ...x, i: E.tara(p.star, x.i) })), k => `${w(W.taras, k)}: ${t([0, 2, 4, 6].includes(k) ? 'low' : 'ok')}`), moon = limb(d, d.rashi.map(x => ({ ...x, i: E.rashisOf(p).map(r => (x.i - r + 12) % 12 + 1) })), hs => { const b = hs.find(z => [4, 8, 12].includes(z)); return `${say('house', b || hs[0])}: ${t(b ? 'low' : 'ok')}`; });
-    return `<section class="mine"><h2>${p.name ? say('forP', esc(p.name)) : t('forStar')}</h2><p>${seg.map((x, j) => `<b class="p${x.g}">${t('p' + x.g)}</b>${j < seg.length - 1 ? ` ${until(timeOn(x.e, d.date))}` : ''}`).join(`, ${t('then')} `)}</p><details><summary>${t('why')}</summary>${table([row(t('tara'), tara), row(t('chandra'), moon)])}</details></section>`;
+    return `<section class="mine"><h2>${p.name ? say('forP', esc(p.name)) : t('forStar')}</h2><p>${seg.map((x, j) => `<b class="p${x.g}">${t('p' + x.g)}</b>${j < seg.length - 1 ? ` ${until(timeOn(x.e, d.date))}` : ''}`).join(`, ${t('then')} `)}</p><p class="msg">${t('starOnly')}</p><details><summary>${t('why')}</summary>${table([row(t('tara'), tara), row(t('chandra'), moon)])}</details></section>`;
   }).join('');
 }
 const festRow = f => `<li><a href="#day/${f.date}">${dayNear(f.date)}</a><strong>${fest(f.id)}</strong></li>`;
@@ -71,16 +78,18 @@ async function showDay(date, id) {
   const D = isToday && now < d.rise ? { ...d, rise: now, tithi: E.spans('tithi', now, d.next), nak: E.spans('nak', now, d.next), rashi: E.spans('rashi', now, d.next) } : d;
   const guli = d.avoid.find(a => a.id === 'gulika'), T = D.tithi[0], N = D.nak[0];
   const fact = (l, v, e) => `<div><dt>${l}</dt><dd>${v}${e ? `<small>${e}</small>` : ''}</dd></div>`, till = (x, l, nm) => x.e < d.next ? `${until(timeOn(x.e, date))}${l[1] ? `, ${t('then')} ${nm(l[1].i)}` : ''}` : t('allDayL');
+  const box = isToday && !id ? nowHtml(around) : '', slot = show.length || /nextg/i.test(box) ? '' : '<p id="nextG" hidden></p>';
   out.innerHTML = `${nav}${whoBar()}${isToday && S.from === 'guess' ? `<p class="guess">${say('from', esc(cityShort(S.city)))} <button type="button" class="link" data-city-open>${t('notThere')}</button></p>` : ''}<p id="festNow" class="festnow" hidden></p>
-    <div class="cols"><div class="stack">${id ? actCard(date, id, isToday) : ''}${isToday && !id ? nowHtml(around) : ''}
+    <div class="cols"><div class="stack">${id ? actCard(date, id, isToday) : ''}${box}
       <dl class="facts">${fact(t('tithiL'), tithiName(T.i), till(T, D.tithi, tithiName))}${fact(t('starL'), w(W.stars, N.i), till(N, D.nak, i => w(W.stars, i)))}${fact(t('riseL'), time(d.rise))}${fact(t('setL'), time(d.set))}</dl>
-      ${forWhom()}<section class="times"><div><div class="rule head"><h2 class="ok">${t(isToday ? 'goodLeft' : 'goodTimes')}</h2>${waIcon(dayMessage(d, []), t(isToday ? 'sendToday' : 'sendDay'), 'send')}</div>${show.length ? `<ul class="wins">${show.map(x => `<li><span>${range(x.s, x.e)}</span> ${grade(x.grade)}</li>`).join('')}</ul>` : `<p class="msg">${t(isToday ? 'noneToday' : 'none')}</p>`}</div>
+      ${forWhom()}<section class="times"><div><div class="rule head"><h2 class="ok">${t(isToday ? 'goodLeft' : 'goodTimes')}</h2>${waIcon(dayMessage(d, []), t(isToday ? 'sendToday' : 'sendDay'), 'send')}</div>${show.length ? `<ul class="wins">${show.map(x => `<li><span>${range(x.s, x.e)}</span> ${grade(x.grade)}</li>`).join('')}</ul>` : `<p class="msg">${t(isToday ? 'noneToday' : 'none')}</p>${slot}`}</div>
       <div><h2 class="rule bad">${t('avoidT')}</h2><ul class="wins">${bad.map(a => `<li${isToday && a.e < now ? ' class="past"' : ''}><span>${rangeOn(a.s, a.e, date)}</span> <small>${a.names.join(', ')}</small></li>`).join('')}</ul></div></section>${strip(d, list, isToday)}</div>
     <div class="stack"><section class="plan"><h2>${t('planT')}</h2><div class="chips">${['apply', 'interview', 'job', 'vehicle', 'gruha', 'travel'].map(a => `<a href="#find/${a}">${actName(a)}</a>`).join('')}<a href="#find">${t('moreActs')}</a></div></section>
       ${personal(D)}<section id="soon"></section></div></div>
     <details class="full"><summary>${t('fullP')}</summary>${table([row(t('year'), w(W.years, d.masa.samvatsara)), row(t('month'), masaName(d.masa)), row(t('tithi'), limb(d, d.tithi, tithiName)), row(t('star'), limb(d, d.nak, i => w(W.stars, i))), row(t('yoga'), limb(d, d.yoga, i => w(W.yogas, i))), row(t('karana'), limb(d, d.karana, karName)), row(t(isToday ? 'moonNow' : 'moon'), limb(d, d.rashi, i => w(W.rashis, i))),
       d.amrita.length && row(t('amrita'), d.amrita.map(a => rangeOn(a.s, a.e, date)).join('<br>')), d.abhijit && row(t('abhijit'), range(d.abhijit.s, d.abhijit.e)), row(W.avoid.gulika[S.lang], range(guli.s, guli.e))])}</details>`;
   await pause(); if (mine !== run) return;
+  if ($('#nextG')) { const x = await nextGood(date, mine); if (mine !== run) return; if (x) $('#nextG').outerHTML = x; await pause(); if (mine !== run) return; }
   const F = festivals(date, E.addDays(date, 45), S.city), here = F.filter(f => f.date === date), next = F.filter(f => f.date > date);
   $('#send').href = waLink(dayMessage(d, here));
   if (here.length) { $('#festNow').innerHTML = here.map(f => `<strong>${fest(f.id)}</strong>`).join(', '); $('#festNow').hidden = false; }

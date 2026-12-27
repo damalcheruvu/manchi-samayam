@@ -6,9 +6,10 @@ function choose(i) { S.sel = i; S.chart = S.how = null; save(); render(); const 
 /** WhatsApp button: the icon alone, with its meaning for screen readers and on hover. Icon from Simple Icons (CC0). */
 const waIcon = (text, label, id = '') => `<a class="wa"${id && ` id="${id}"`} href="${waLink(text)}" target="_blank" rel="noopener" aria-label="${label}" title="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a>`;
 const waLink = text => 'https://wa.me/?text=' + encodeURIComponent(text);
-/** Link to a day here. With GPS it carries the nearest listed city, never the exact place. */
+const listed = c => CITIES.find(x => x.lat === c.lat && x.lon === c.lon), nearest = p => { const far = c => Math.hypot(c.lat - p.lat, (c.lon - p.lon) * Math.cos(p.lat * Math.PI / 180)); return CITIES.reduce((a, c) => far(c) < far(a) ? c : a); };
+/** Link to a day here. With GPS or a village it carries the nearest listed city, never the exact place. */
 function siteLink(date, act) {
-  const c = S.city.here ? S.city.near : S.city, q = [act && 'act=' + act, c && `at=${c.lat},${c.lon}`].filter(Boolean).join('&');
+  const c = S.city.here ? S.city.near : listed(S.city) || nearest(S.city), q = [act && 'act=' + act, c && `at=${c.lat},${c.lon}`].filter(Boolean).join('&');
   return location.protocol.startsWith('http') ? `${location.href.split('#')[0]}#day/${date}${q ? '?' + q : ''}` : '';
 }
 function actions(x, date, id) {
@@ -24,23 +25,28 @@ function download(events) {
 const ics = i => { const { x, id } = wins[i]; download([{ uid: x.s + '-' + id, title: actName(id), lines: ['DTSTART:' + stamp(x.s), 'DTEND:' + stamp(x.e), 'LOCATION:' + icsText(cityName(S.city))] }]); };
 const festIcs = list => download(list.map(f => ({ uid: f.date + '-' + f.id, title: fest(f.id), lines: ['DTSTART;VALUE=DATE:' + f.date.replace(/-/g, ''), 'DTEND;VALUE=DATE:' + E.addDays(f.date, 1).replace(/-/g, ''), 'TRANSP:TRANSPARENT'] })));
 
-/** Turns an input and a list into a city search. onPick gets the city; current() gives the city to show again on leaving. */
+// Smaller towns and villages are a separate file, fetched from this site only when the main list has no good match
+let places = null, fetching = null;
+const morePlaces = () => fetching || (fetching = fetch('places.txt').then(r => r.ok ? r.text() : Promise.reject()).then(x => { places = Places.read(x); }).catch(() => { fetching = null; }));
+/** Turns an input and a list into a place search. onPick gets the place; current() gives the one to show again on leaving. */
 function cityPicker(input, box, onPick, current) {
-  let hits = [], cur = -1;
+  let hits = [], cur = -1, more = false;
   const close = () => { box.hidden = true; input.setAttribute('aria-expanded', 'false'); cur = -1; };
   const draw = () => {
-    const q = plain(input.value.trim()).split(',')[0];
-    for (const c of CITIES) if (!c.key) { c.key = plain(c.name); c.also = c.cc === 'IN' && CITY_ALSO[c.name] || ''; }
-    hits = q ? [...CITIES.filter(c => c.key.startsWith(q) || c.also.startsWith(q)), ...CITIES.filter(c => !c.key.startsWith(q) && !c.also.startsWith(q) && c.key.includes(q))].slice(0, 6) : [];
-    box.innerHTML = hits.length ? hits.map((c, i) => `<li role="option" id="${box.id}${i}" data-i="${i}" aria-selected="${i === cur}">${esc(cityName(c))}</li>`).join('') : `<li class="none">${t('noCity')}</li>`;
+    const q = input.value.trim(), all = Places.search(q, places ? [CITIES, places] : [CITIES], CITY_ALSO), sure = all.some(h => h.tier < (/[\u0C00-\u0CFF]/.test(q) ? 4 : 3)); hits = all.slice(0, 5).map(h => h.c);
+    const wait = !places && !sure && Places.plain(q).length > 2; if (wait) morePlaces().then(() => { if (places && !box.hidden) draw(); else if (!box.hidden && !hits.length) box.querySelector('.none').textContent = t('noCity'); });
+    more = !places && sure && Places.plain(q).length > 2;
+    const opt = (i, c, s) => `<li role="option" id="${box.id}${i}" data-i="${i}" aria-selected="${i === cur}"${c}>${s}</li>`;
+    box.innerHTML = hits.map((c, i) => opt(i, '', esc(cityName(c)))).join('') + (more ? opt(hits.length, ' class="morep"', t('moreP')) : wait ? `<li class="none">${t('looking')}…</li>` : !hits.length ? `<li class="none">${t('noCity')}</li>` : all.filter(h => h.tier < 2).length > 5 ? `<li class="none">${t('narrow')}</li>` : '');
     box.hidden = !q; input.setAttribute('aria-expanded', String(!!q));
     if (cur >= 0) input.setAttribute('aria-activedescendant', box.id + cur); else input.removeAttribute('aria-activedescendant');
   };
-  const pick = i => { if (hits[i]) { const { key, also, ...c } = hits[i]; close(); onPick(c); } };
+  const pick = i => { if (more && i === hits.length) { cur = -1; morePlaces().then(() => { if (places) draw(); }); } else if (hits[i]) { const { name, region, cc, lat, lon, tz } = hits[i]; close(); onPick({ name, region, cc, lat, lon, tz }); } };
   input.addEventListener('focus', () => input.select());
   input.addEventListener('input', () => { cur = -1; draw(); });
   input.addEventListener('keydown', e => {
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (hits.length) { cur = (cur + (e.key === 'ArrowDown' ? 1 : -1) + hits.length) % hits.length; draw(); } }
+    const n = hits.length + more;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (n) { cur = (cur + (e.key === 'ArrowDown' ? 1 : -1) + n) % n; draw(); } }
     else if (e.key === 'Enter') { if (!box.hidden) { e.preventDefault(); pick(cur < 0 ? 0 : cur); } } else if (e.key === 'Escape' && !box.hidden) { e.preventDefault(); close(); }
   });
   box.addEventListener('pointerdown', e => { e.preventDefault(); const l = e.target.closest('[data-i]'); if (l) pick(+l.dataset.i); });
@@ -54,7 +60,7 @@ function locate(onNo) {
   if (!navigator.geolocation) return onNo && onNo();
   navigator.geolocation.getCurrentPosition(p => {
     const lat = +p.coords.latitude.toFixed(2), lon = +p.coords.longitude.toFixed(2), far = c => Math.hypot(c.lat - lat, (c.lon - lon) * Math.cos(lat * Math.PI / 180));
-    const near = CITIES.reduce((a, c) => far(c) < far(a) ? c : a), { name, region, cc } = near;
+    const near = nearest({ lat, lon }), { name, region, cc } = near;
     S.city = { here: 1, name: '', lat, lon, tz: deviceTz, near: far(near) < .6 ? { name, region, cc, lat: near.lat, lon: near.lon } : null };
     S.from = 'gps'; S.asked = true; S.find = null; $('#cityDlg').close(); save(); frame(); if (!$('#bf') && !$('#kf')) render();
   }, () => { S.asked = true; save(); if (onNo) onNo(); }, { timeout: 1e4, maximumAge: 6e5 });
@@ -71,7 +77,7 @@ function openCity() {
     <h3>${t('popular')}</h3><div class="chips">${POPULAR.map(([n, c]) => `<button type="button" data-city="${n}|${c}">${n}</button>`).join('')}</div><p class="msg">${t('cityWhy')}</p>`;
   const set = c => { S.city = c; S.from = 'chosen'; S.find = null; $('#cityDlg').close(); update(); };
   $('#city').value = cityName(S.city); cityPicker($('#city'), $('#city-l'), set, () => S.city);
-  $('#cityBody').querySelectorAll('[data-city]').forEach(b => { b.onclick = () => { const { key, also, ...c } = byName(...b.dataset.city.split('|')); set(c); }; });
+  $('#cityBody').querySelectorAll('[data-city]').forEach(b => { b.onclick = () => { const { name, region, cc, lat, lon, tz } = byName(...b.dataset.city.split('|')); set({ name, region, cc, lat, lon, tz }); }; });
   $('#locate').onclick = () => { $('#locmsg').textContent = '…'; locate(() => { if ($('#locmsg')) $('#locmsg').textContent = t('noLoc'); }); };
   $('#cityDlg').showModal();
 }

@@ -27,7 +27,7 @@ const festivals = (a, b, c) => E.festivals(a, b, c).filter(f => W.fest[f.id]);
 const table = rows => `<table>${rows.filter(Boolean).join('')}</table>`;
 const until = x => S.lang ? `${x} ${t('until')}` : `${t('until')} ${x}`;
 const otherMethod = () => S.method === 'surya' ? 'drik' : 'surya';
-/** The panel at the bottom of every page: what the times are based on, what each method means, and the choice between them. */
-const basisHtml = () => `<h2>${t('basisT')}</h2><p id="basisNow" role="status">${t('now_' + S.method)}</p><p>${t('basisQ')}</p>
+/** One line at the bottom of every page: the method in use. It opens to what each method means and the choice between them. */
+const basisHtml = () => `<details><summary><span id="basisNow" role="status">${t('line_' + S.method)}</span> <u>${t('change')}</u></summary><p>${t('basisQ')}</p>
   <div class="methods" role="group" aria-label="${t('basisQ')}">${['surya', 'drik'].map(m => `<button type="button" data-method="${m}" aria-pressed="${m === S.method}"><strong>${t('name_' + m)}</strong><span>${t('about_' + m)}</span><em>${t(m === S.method ? 'inUse' : 'switchTo')}</em></button>`).join('')}</div>
-  <p class="msg">${t('basisN')}</p>`;
+  <p class="msg">${t('basisN')}</p></details>`;

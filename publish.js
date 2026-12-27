@@ -21,7 +21,7 @@ function ready(dir, name) {
 
 (async () => {
   const sites = fs.readdirSync(path.join(HERE, 'src/editions')).map(ed => ({ ed, ...require(`./src/editions/${ed}/site.js`) })), home = sites.find(s => s.ed === 'telugu'), others = sites.filter(s => s !== home);
-  const MADE = ['index.html', 'sw.js', 'manifest.webmanifest', 'preview.png'];
+  const MADE = ['index.html', 'sw.js', 'manifest.webmanifest', 'preview.png', 'places.txt'];
   ready(HERE, home.key);
   const mine = changed(HERE).filter(f => !MADE.includes(f)); if (mine.length && !check) stop(`these changes are not committed yet:\n  ${mine.join('\n  ')}`);
 

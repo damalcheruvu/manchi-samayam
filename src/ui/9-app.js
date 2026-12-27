@@ -36,7 +36,7 @@ const keep = () => { if (S.guest) { const g = S.city; S.city = load().city; S.gu
 /** Recalculates the page by the other method and keeps the reader where they are, at the bottom of the page. */
 function setMethod(m) {
   if (m === S.method) return; const out = $('#out'), h = out.offsetHeight, y = $('#basis').getBoundingClientRect().top;
-  S.method = m; keep(); out.style.minHeight = h + 'px'; scrollBy(0, $('#basis').getBoundingClientRect().top - y); $(`#basis [data-method=${m}]`).focus({ preventScroll: true });
+  S.method = m; keep(); $('#basis details').open = true; out.style.minHeight = h + 'px'; scrollBy(0, $('#basis').getBoundingClientRect().top - y); $(`#basis [data-method=${m}]`).focus({ preventScroll: true });
 }
 $('#lang').onclick = () => { S.lang = 1 - S.lang; keep(); };
 $('#cityBtn').onclick = openCity;
@@ -46,7 +46,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-ics]
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
 addEventListener('hashchange', () => { readShared(); S.how = S.edit = null; render(); if (route().arg === 'add') $('#addh').scrollIntoView(); else scrollTo(0, 0); });
 // keep the main page current without disturbing someone who is reading an opened section
-const refresh = () => { if (route().view === 'today' && !document.hidden && !$('dialog[open]') && !$('#out details[open]') && (!$('#out').contains(document.activeElement) || document.activeElement.closest('.who'))) render(); };
+const refresh = () => { if (route().view === 'today' && !document.hidden && !$('dialog[open]') && !$('#out details[open], #basis details[open]') && (!$('#out').contains(document.activeElement) || document.activeElement.closest('.who'))) render(); };
 setInterval(refresh, 5 * MIN); document.addEventListener('visibilitychange', refresh);
 
 // Home-screen app and offline use, only on the published site

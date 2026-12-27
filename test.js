@@ -84,6 +84,16 @@ for (const ed of fs.readdirSync(__dirname + '/src/editions')) {
   const keys = [...fs.readFileSync(`${__dirname}/src/editions/${ed}/words.js`, 'utf8').split('    ui: {')[1].matchAll(/(?:^|[\s,])(\w+): \[/g)].map(m => m[1]); keys.filter((k, i) => keys.indexOf(k) !== i).forEach(k => no('same key twice', k));
 }
 for (const id of NAMED) if (!used.has(id)) { bad++; console.log('festival no edition names:', id); }
+// places: found when typed in English, Telugu or Kannada letters, with common misspellings, and town before village
+{
+  const c = {}, P = require('./src/places.js'); require('vm').runInNewContext(fs.readFileSync(__dirname + '/src/cities.js', 'utf8').replace(/const /g, 'var '), c);
+  const cities = c.CITY_ROWS.split('\n').map(r => { const [name, g, cc, a, o] = r.split('|'); return { name, region: c.CITY_REGIONS[g], cc, lat: +a, lon: +o }; }), places = P.read(fs.readFileSync(__dirname + '/src/places.txt', 'utf8'));
+  const want = { Tirupathi: 'Tirupati', 'తిరుపతి': 'Tirupati', 'హైదరాబాద్': 'Hyderabad', Hydrabad: 'Hyderabad', Vijaywada: 'Vijayawada', 'విజయవాడ': 'Vijayawada', 'విశాఖపట్నం': 'Visakhapatnam', 'వైజాగ్': 'Visakhapatnam', Vizag: 'Visakhapatnam', 'గుంటూరు': 'Guntur', 'చెన్నై': 'Chennai', 'లండన్': 'London', Croydon: 'Croydon', 'ಬೆಂಗಳೂರು': 'Bengaluru', Bangalore: 'Bengaluru', 'ಮೈಸೂರು': 'Mysuru', 'ಮಂಡ್ಯ': 'Mandya', 'ಹುಬ್ಬಳ್ಳಿ': 'Hubballi',
+    'దామలచెరువు': 'Damalcheruvu, Pakala', 'పాకాల': 'Pakala, Tirupati', Pakala: 'Pakala, Tirupati', Piler: 'Pileru, Annamayya', Kuppam: 'Kuppam, Chittoor', Gudivada: 'Gudivada, Krishna', Rajampet: 'Rajampet, Annamayya', 'ಮದ್ದೂರು': 'Maddur, Mandya', 'Kothapalle, Pakala': 'Kottapalli, Pakala' };
+  for (const [q, w] of Object.entries(want)) { const h = P.search(q, [cities, places], c.CITY_ALSO)[0], got = h && `${h.c.name}, ${h.c.region}`; if (!got || !got.startsWith(w)) { bad++; console.log('PLACE', q, 'found', got, 'expected', w); } }
+  for (const x of places) if (!(x.lat > 11 && x.lat < 24 && x.lon >= 74 && x.lon < 87 && x.name && x.region)) { bad++; console.log('PLACE out of range', x); break; }
+  console.log(places.length + ' towns and villages read, ' + Object.keys(want).length + ' searches checked');
+}
 // no suggested window may ever touch a blocked period
 let win = 0;
 for (const c of Object.values(C)) for (const act of Rules.ACTIVITIES) for (let i = 0; i < 120; i++) {
