@@ -16,6 +16,8 @@ const GOOD = { shani: [3, 6, 11], guru: [2, 5, 7, 9, 11] }, MIXED = { shani: [9,
 const dayY = ms => dateFmt(E.dateIn(ms, S.city.tz), { day: 'numeric', month: 'short', year: 'numeric' }).replace(/,(?=\d)/, ', ');
 const monY = ms => dateFmt(E.dateIn(ms, S.city.tz), { month: 'short', year: 'numeric' });
 const tag = x => `<span class="rate ${{ G: 'pyes', M: 'pmid', C: 'pweak' }[x]}">${t('tag' + x)}</span>`;
+/** Said beside whatever follows the birth details when the saved star, which the rest follows, is another one. */
+const fromB = b => b.alt ? ` <small class="hs">(${t('fromB')})</small>` : '';
 /** Shani and Guru together. The old books have no such sum: this only counts the two labels. */
 const both = (s, g) => { const p = { G: 1, M: 0, C: -1 }, n = p[rate('shani', s)] + p[rate('guru', g)]; return ['sumC', 'sumS', 'sumM', 'sumP', 'sumG'][n + 2]; }, SUM = { sumG: 'pyes', sumP: 'pyes', sumM: 'pmid', sumS: 'pweak', sumC: 'pweak' };
 /** The answer first: how things stand now, and when that changes. */
@@ -37,9 +39,9 @@ function reading(rashi, b, o) {
     // a dasha gets a meaning only when both methods give the same one
     if (r && z) {
       const m = r.m.planet === z.m.planet, a = m && r.a.planet === z.a.planet;
-      if (m) item(say('mahaT', pl(r.m.planet)), until(monthYear(r.m.e)), linked(r.m.planet));
-      if (a) item(say('antarT', pl(r.a.planet)), until(monthYear(r.a.e)), linked(r.a.planet));
-      if (a && r.next) { const main = r.next.s >= r.m.e; add(r.next.s, monthYear(r.next.s), say('begins', say(main ? 'mahaT' : 'antarT', pl(r.next.planet))), linked(r.next.planet)); }
+      if (m) item(say('mahaT', pl(r.m.planet)), until(monthYear(r.m.e)), linked(r.m.planet) + fromB(b));
+      if (a) item(say('antarT', pl(r.a.planet)), until(monthYear(r.a.e)), linked(r.a.planet) + fromB(b));
+      if (a && r.next) { const main = r.next.s >= r.m.e; add(r.next.s, monthYear(r.next.s), say('begins', say(main ? 'mahaT' : 'antarT', pl(r.next.planet))), linked(r.next.planet) + fromB(b)); }
     }
   }
   const easy = E.spans('rashi', now, now + 60 * 864e5).filter(x => x.e > now && (x.i - rashi + 12) % 12 === 7).slice(0, 2), range2 = x => `${dayY(x.s)} – ${dayY(x.e)}`;
@@ -79,29 +81,34 @@ function gocharaTable(rashi) {
   return table([where(6, g.shani), row(t('sadeS'), say1(g.sadeSati)), row(t('ashtaS'), say1(g.ashtama, true)), row(t('ardhaS'), say1(g.ardha, true)), where(4, g.guru), row(t('guruB'), say1(g.guruBala))]);
 }
 /** Plain text of the chart, for WhatsApp. */
-function shareText(q, b) {
+function shareText(q, b, p) {
   const r = running(b, Date.now()), f = p => p.map((x, i) => `${w(W.planets, i)}: ${w(W.rashis, x.rashi)}`).join('\n');
-  return [t('navJ') + (q.name ? ': ' + q.name : ''), `${dayLong(q.date)}, ${timeIn(b.t, q.city.tz)}, ${cityName(q.city)}`, `${t('star')}: ${starPada(b.star, b.pada)}`, `${t('rashi')}: ${w(W.rashis, b.rashi)}`, `${t('lagna')}: ${w(W.rashis, b.lagna.rashi)}`,
+  return [t('navJ') + (q.name ? ': ' + q.name : ''), `${dayLong(q.date)}, ${timeIn(b.t, q.city.tz)}, ${cityName(q.city)}`, `${t('star')}: ${starPada(b.star, b.pada)}`, b.alt && `${t('savedIs')} ${starPada(p.star, p.pada)}`, `${t('rashi')}: ${w(W.rashis, b.rashi)}`, `${t('lagna')}: ${w(W.rashis, b.lagna.rashi)}`,
     r && `${t('dasha')}: ${w(W.planets, r.m.planet)}, ${w(W.planets, r.a.planet)} (${until(monthYear(r.a.e))})`, '', f(b.planets), '', t('by_' + S.method), Site.url].filter(x => x != null && x !== false).join('\n');
 }
 /** The whole page for one birth. p is the saved person it belongs to, if any. */
 function chartHtml(q, p) {
-  const b = E.birth(q.date, q.min, q.city), now = Date.now(), L = W.letters[b.star][S.lang].split(' '), used = p && p.star === b.star && p.pada === b.pada, nb = b.masa.adhika ? null : E.tithiDay(b.masa.i, b.tithi, today(), S.city), warn = [], mine = p ? E.rashisOf(p) : [b.rashi], rs = mine.includes(b.rashi) ? [b.rashi] : mine;     // the saved star decides the rashi, as it does for good times
+  const b = E.birth(q.date, q.min, q.city), now = Date.now(), used = p && p.star === b.star && p.pada === b.pada, nb = b.masa.adhika ? null : E.tithiDay(b.masa.i, b.tithi, today(), S.city), warn = [], mine = p ? E.rashisOf(p) : [b.rashi], rs = mine.includes(b.rashi) ? [b.rashi] : mine;     // the saved star decides the rashi, as it does for good times
+  // people are often told a star that the birth details do not give; the page then leads with theirs and says what follows which
+  const alt = b.alt = !!p && (p.star !== b.star || !mine.includes(b.rashi)), own = alt ? p : b, L = W.letters[own.star][S.lang].split(' ');
   if (b.edge != null) warn.push(say('edge', w(W.stars, b.edge)));
   const o = E.using(otherMethod(), () => E.birth(q.date, q.min, q.city)), same = o.star === b.star && o.pada === b.pada;
-  const two = same ? '' : `<div class="other"><p>${t('gives_' + otherMethod())} <strong>${starPada(o.star, o.pada)}</strong>, ${w(W.rashis, o.rashi)} ${t('rashi').toLowerCase()}.</p><p class="msg">${t('bothWhy')}</p><p class="acts"><button type="button" class="link" data-use="${o.star},${o.pada}">${t('useO')}</button></p></div>`;
+  const two = same ? '' : `<div class="other"><p>${t('gives_' + otherMethod())} <strong>${starPada(o.star, o.pada)}</strong>, ${w(W.rashis, o.rashi)} ${t('rashi').toLowerCase()}.</p><p class="msg">${t('bothWhy')}</p>${alt && p.star === o.star && p.pada === o.pada ? '' : `<p class="acts"><button type="button" class="link" data-use="${o.star},${o.pada}">${t('useO')}</button></p>`}</div>`;
+  const lagna = `${w(W.rashis, b.lagna.rashi)} ${t('lagna').toLowerCase()}${b.lagnaEdge != null ? ` <small>(${say('lagnaEdge', w(W.rashis, b.lagnaEdge))})</small>` : ''}`, rashiOf = w(W.rashis, b.rashi) + ' ' + t('rashi').toLowerCase();
+  const head = alt ? `<h2 class="big">${starPada(p.star, p.pada)}</h2><p class="padam">${rashiName(p)} <small>(${t('yourStar')})</small></p><div class="alt"><p>${t('birthGives')} <strong>${starPada(b.star, b.pada)}</strong>, ${rashiOf}, ${lagna}.</p><p>${t('altWhy')}</p><p class="acts"><button type="button" class="link" data-use="${b.star},${b.pada}">${say('useB', w(W.stars, b.star))}</button></p></div>`
+    : `<h2 class="big">${w(W.stars, b.star)}</h2><p class="padam">${t('padam')} ${b.pada + 1}, ${rashiOf} · ${lagna}</p>`;
   const D = b.dashas, cur = D.find(x => now >= x.s && now < x.e), sub = cur && cur.sub.find(x => now >= x.s && now < x.e);
   return `<h1 class="title">${t('navJ')}</h1>${whoBar(false, !p)}
-    <div class="sum gap"><p>${q.name ? esc(q.name) + ', ' : ''}${dayLong(q.date)}, ${timeIn(b.t, q.city.tz)}, ${esc(cityName(q.city))}</p><h2 class="big">${w(W.stars, b.star)}</h2><p class="padam">${t('padam')} ${b.pada + 1}, ${w(W.rashis, b.rashi)} ${t('rashi').toLowerCase()} · ${w(W.rashis, b.lagna.rashi)} ${t('lagna').toLowerCase()}${b.lagnaEdge != null ? ` <small>(${say('lagnaEdge', w(W.rashis, b.lagnaEdge))})</small>` : ''}</p>${same ? '' : `<p class="msg">${t('by_' + S.method)}</p>`}
-    ${warn.map(x => `<p class="warn">${x}</p>`).join('')}<p class="acts">${S.chart ? `<button type="button" class="go" data-keep>${t('saveJ')}</button>` : used ? `<span class="ok">✓ ${t('using')}</span>` : ''}${p && !used ? `<span>${t('savedIs')} <strong>${starPada(p.star, p.pada)}</strong></span><button type="button" class="link" data-use="${b.star},${b.pada}">${t('useO')}</button>` : ''}<button type="button" class="link" data-edit>${t('editB')}</button>${p && p.birth && !S.chart ? `<button type="button" class="link" data-forget>${t('forget')}</button>` : ''}</p>${S.chart ? `<p class="msg">${t('saveWhy')}</p>` : ''}${two}</div>
+    <div class="sum gap"><p>${q.name ? esc(q.name) + ', ' : ''}${dayLong(q.date)}, ${timeIn(b.t, q.city.tz)}, ${esc(cityName(q.city))}</p>${head}${same ? '' : `<p class="msg">${t('by_' + S.method)}</p>`}
+    ${warn.map(x => `<p class="warn">${x}</p>`).join('')}<p class="acts">${S.chart ? `<button type="button" class="go" data-keep>${t('saveJ')}</button>` : used ? `<span class="ok">✓ ${t('using')}</span>` : ''}${p && !used && !alt ? `<span>${t('savedIs')} <strong>${starPada(p.star, p.pada)}</strong></span><button type="button" class="link" data-use="${b.star},${b.pada}">${t('useO')}</button>` : ''}<button type="button" class="link" data-edit>${t('editB')}</button>${p && p.birth && !S.chart ? `<button type="button" class="link" data-forget>${t('forget')}</button>` : ''}</p>${S.chart ? `<p class="msg">${t('saveWhy')}</p>` : ''}${two}</div>
     ${readingHtml(rs, b, o)}${ugadiHtml(rs)}
-    <section class="part"><h2 class="rule">${t('chakram')}</h2><div class="charts">${chakram(b, t('rashiC'), p => p.rashi)}</div><p class="msg">${t('chHow')}</p>
+    <section class="part"><h2 class="rule">${t('chakram')}</h2><div class="charts">${chakram(b, t('rashiC'), p => p.rashi)}</div><p class="msg">${alt ? t('fromB') + ' ' : ''}${t('chHow')}</p>
     <details class="noprint"><summary>${t('houseT')}</summary>${housesHtml(b)}</details>
     <details class="noprint"><summary>${t('meanT')}</summary><dl class="mean">${['star', 'rashi', 'lagna', 'dasha'].map(k => `<dt>${t(k)}</dt><dd>${t('mean_' + k)}</dd>`).join('')}</dl><p class="msg">${W.short.map((x, i) => `${x[S.lang]} ${i === 9 ? t('lagna') : w(W.planets, i)}`).join(', ')}</p></details>
-    <details class="topr"><summary>${t('allP')}</summary><h3>${t('dasha')}</h3>${D.map(x => `<details class="das${x === cur ? ' cur' : ''}"><summary><span>${w(W.planets, x.planet)}</span><small>${monthYear(Math.max(x.s, b.t))} – ${monthYear(x.e)}</small></summary><ul class="wins">${x.sub.filter(z => z.e > b.t).map(z => `<li${z === sub ? ' class="cur"' : ''}><span>${w(W.planets, z.planet)}</span><small>${monthYear(Math.max(z.s, b.t))} – ${monthYear(z.e)}</small></li>`).join('')}</ul></details>`).join('')}<p class="msg">${t('dashaN')}</p>${differs(b, o)}${rs.map(r => `<h3>${t('gochT')} (${w(W.rashis, r)})</h3>${gocharaTable(r)}`).join('')}<p class="msg">${t('gochN')}</p></details></section>
+    <details class="topr"><summary>${t('allP')}</summary><h3>${t('dasha')}</h3>${D.map(x => `<details class="das${x === cur ? ' cur' : ''}"><summary><span>${w(W.planets, x.planet)}</span><small>${monthYear(Math.max(x.s, b.t))} – ${monthYear(x.e)}</small></summary><ul class="wins">${x.sub.filter(z => z.e > b.t).map(z => `<li${z === sub ? ' class="cur"' : ''}><span>${w(W.planets, z.planet)}</span><small>${monthYear(Math.max(z.s, b.t))} – ${monthYear(z.e)}</small></li>`).join('')}</ul></details>`).join('')}<p class="msg">${alt ? t('fromB') + ' ' : ''}${t('dashaN')}</p>${differs(b, o)}${rs.map(r => `<h3>${t('gochT')} (${w(W.rashis, r)})</h3>${gocharaTable(r)}`).join('')}<p class="msg">${t('gochN')}</p></details></section>
     <section class="part"><h2 class="rule">${t('nameT')}</h2>
-    ${table([row(t('letters'), L.map((x, i) => i === b.pada ? `<strong class="pick">${x}</strong>` : x).join(', ')), row(t('tithiB'), tithiName(b.tithi) + ', ' + masaName(b.masa)), nb && row(t('nextB'), `<a href="#day/${nb}">${dayLong(nb)}</a> <small>(${esc(cityShort(S.city))})</small>`)])}</section>
-    <section class="part noprint"><h2 class="rule">${t('takeT')}</h2><p class="acts"><button type="button" class="go" data-print>${t('print')}</button>${waIcon(shareText(q, b), t('wa'))}</p><p class="msg">${t('takeN')}</p></section>
+    ${table([row(t('letters'), L.map((x, i) => i === own.pada ? `<strong class="pick">${x}</strong>` : x).join(', ')), row(t('tithiB'), tithiName(b.tithi) + ', ' + masaName(b.masa)), nb && row(t('nextB'), `<a href="#day/${nb}">${dayLong(nb)}</a> <small>(${esc(cityShort(S.city))})</small>`)])}</section>
+    <section class="part noprint"><h2 class="rule">${t('takeT')}</h2><p class="acts"><button type="button" class="go" data-print>${t('print')}</button>${waIcon(shareText(q, b, p), t('wa'))}</p><p class="msg">${t('takeN')}</p></section>
     <details class="full noprint" id="told"${q.told ? ' open' : ''}><summary>${t('toldT')}</summary><p class="lead">${t('toldP')}</p><div class="form in"><label>${t('star')}<select id="ts">${opts([['', t('choose')], ...W.stars.map((x, i) => [i, x[S.lang]])])}</select></label><label>${t('padam')}<select id="tp">${opts([['', t('unsure')], ...[0, 1, 2, 3].map(i => [i, i + 1])])}</select></label></div><div id="tr" aria-live="polite"></div></details>
     <div class="ponly"><section><h2 class="rule">${t('born')}</h2>${table([row(t('lagna'), w(W.rashis, b.lagna.rashi) + (b.lagnaEdge != null ? ` <small>${say('lagnaEdge', w(W.rashis, b.lagnaEdge))}</small>` : '')), row(t('lord'), w(W.planets, E.starLord(b.star))), row(t('deity'), w(W.deities, b.star)), b.vara != null && row(t('vara'), w(W.varas, b.vara)), row(t('year'), w(W.years, b.masa.samvatsara))])}</section>
     <section class="full"><h2 class="rule">${t('navC')}</h2><div class="charts">${chakram(b, t('navC'), p => p.navamsa)}</div></section>

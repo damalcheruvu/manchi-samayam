@@ -34,6 +34,8 @@ function goodOf(list, after = 0) {
   const good = joined(list.map(x => ({ ...x, s: Math.max(x.s, after) })).filter(x => x.e - x.s >= MIN)).map(whole).filter(x => x.e - x.s >= 20 * MIN), strong = good.filter(x => x.grade > 2);
   return strong.length ? strong : good.filter(x => x.grade === 2);
 }
+/** The heading for a list from goodOf, which holds either good times or only fair ones. */
+const goodHead = (list, left) => t(list.length && list[0].grade === 2 ? (left ? 'fairLeft' : 'fairTimes') : left ? 'goodLeft' : 'goodTimes');
 /** Periods to avoid, in order; overlapping ones share one line. */
 function badOf(d) {
   return d.avoid.filter(a => a.id !== 'gulika').map(a => [a.id, a]).concat(d.karana.filter(k => E.isVishti(k.i)).map(k => ['bhadra', { s: Math.max(k.s, d.rise), e: Math.min(k.e, d.next) }])).concat(d.yoga.filter(y => y.i === 16 || y.i === 26).map(y => ['yoga', { s: Math.max(y.s, d.rise), e: Math.min(y.e, d.next), i: y.i }])).filter(([, a]) => a.s < E.zoned(d.date, 1440, S.city.tz)).sort((a, b) => a[1].s - b[1].s)
@@ -44,7 +46,7 @@ function dayMessage(d, fests) {
   const limbs = (l, nm) => l.map(x => nm(x.i) + (x.e < d.next ? ` ${until(timeOn(x.e, d.date))}` : '')).join(`, ${t('then')} `), good = goodOf(E.plan(d.date, S.city, actOf('other'), [], opt(null, DAY_END)));
   return [`*${dayLong(d.date)}*`, say('timesFor', placeFor(S.city)), fests.length && `*${fests.map(f => fest(f.id)).join(', ')}*`, '',
     `${t('tithi')}: ${limbs(d.tithi, tithiName)}`, `${t('star')}: ${limbs(d.nak, i => w(W.stars, i))}`, `${t('riseL')}: ${time(d.rise)}`, `${t('setL')}: ${time(d.set)}`, '',
-    `*${t('goodTimes')}*`, ...(good.length ? good.map(x => `${range(x.s, x.e)}: ${t('g' + x.grade)}`) : [t('none')]), '',
+    `*${goodHead(good)}*`, ...(good.length ? good.map(x => `${range(x.s, x.e)}: ${t('g' + x.grade)}`) : [t('none')]), '',
     `*${t('avoidT')}*`, ...badOf(d).map(a => `${rangeOn(a.s, a.e, d.date)}: ${a.names.join(', ')}`), '',
     `${t('shareN')} ${t('by_' + S.method)}.`, siteLink(d.date)].filter(x => x || x === '').join('\n').trim();
 }
@@ -82,7 +84,7 @@ async function showDay(date, id) {
   out.innerHTML = `${nav}${whoBar()}${isToday && S.from === 'guess' ? `<p class="guess">${say('from', esc(cityShort(S.city)))} <button type="button" class="link" data-city-open>${t('notThere')}</button></p>` : ''}<p id="festNow" class="festnow" hidden></p>
     <div class="cols"><div class="stack">${id ? actCard(date, id, isToday) : ''}${box}
       <dl class="facts">${fact(t('tithiL'), tithiName(T.i), till(T, D.tithi, tithiName))}${fact(t('starL'), w(W.stars, N.i), till(N, D.nak, i => w(W.stars, i)))}${fact(t('riseL'), time(d.rise))}${fact(t('setL'), time(d.set))}</dl>
-      ${forWhom()}<section class="times"><div><div class="rule head"><h2 class="ok">${t(isToday ? 'goodLeft' : 'goodTimes')}</h2>${waIcon(dayMessage(d, []), t(isToday ? 'sendToday' : 'sendDay'), 'send')}</div>${show.length ? `<ul class="wins">${show.map(x => `<li><span>${range(x.s, x.e)}</span> ${grade(x.grade)}</li>`).join('')}</ul>` : `<p class="msg">${t(isToday ? 'noneToday' : 'none')}</p>${slot}`}</div>
+      ${forWhom()}<section class="times"><div><div class="rule head"><h2 class="ok">${goodHead(show, isToday)}</h2>${waIcon(dayMessage(d, []), t(isToday ? 'sendToday' : 'sendDay'), 'send')}</div>${show.length ? `<ul class="wins">${show.map(x => `<li><span>${range(x.s, x.e)}</span> ${grade(x.grade)}</li>`).join('')}</ul>` : `<p class="msg">${t(isToday ? 'noneToday' : 'none')}</p>${slot}`}</div>
       <div><h2 class="rule bad">${t('avoidT')}</h2><ul class="wins">${bad.map(a => `<li${isToday && a.e < now ? ' class="past"' : ''}><span>${rangeOn(a.s, a.e, date)}</span> <small>${a.names.join(', ')}</small></li>`).join('')}</ul></div></section>${strip(d, list, isToday)}</div>
     <div class="stack"><section class="plan"><h2>${t('planT')}</h2><div class="chips">${['apply', 'interview', 'job', 'vehicle', 'gruha', 'travel'].map(a => `<a href="#find/${a}">${actName(a)}</a>`).join('')}<a href="#find">${t('moreActs')}</a></div></section>
       ${personal(D)}<section id="soon"></section></div></div>
