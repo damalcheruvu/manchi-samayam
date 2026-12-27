@@ -24,7 +24,7 @@ const away = () => { const n = Date.now(); return S.city.tz !== deviceTz && (tim
 const zoneLine = () => away() ? `<p class="zone">${say('zoneT', esc(cityShort(S.city)), zoneName())}</p>` : '';
 const degree = lon => { const m = Math.floor(lon % 30 * 60 + 1e-6); return `${Math.floor(m / 60)}° ${String(m % 60).padStart(2, '0')}′`; };
 const row = (k, v) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`;
-const icon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${{ pin: 'M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21zM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z', star: 'M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z', left: 'M15 5l-7 7 7 7', right: 'M9 5l7 7-7 7' }[n]}"/></svg>`;
+const icon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${{ pin: 'M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21zM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z', star: 'M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z', left: 'M15 5l-7 7 7 7', right: 'M9 5l7 7-7 7', rise: 'M2 20h20M6.500 16a5.500 5.500 0 0 1 11 0M12 7.500V2M9.500 4.500L12 2l2.500 2.500M3.500 10.500l1.700 1.200M20.500 10.500l-1.700 1.200', set: 'M2 20h20M6.500 16a5.500 5.500 0 0 1 11 0M12 2v5.500M9.500 5L12 7.500 14.500 5M3.500 10.500l1.700 1.200M20.500 10.500l-1.700 1.200' }[n]}"/></svg>`;
 /** "Today", "Tomorrow" or the weekday and date. */
 const dayNear = d => d === today() ? t('today') : d === E.addDays(today(), 1) ? t('tomorrow') : dayShort(d);
 /** Festivals this edition has a name for. */
