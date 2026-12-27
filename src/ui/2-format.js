@@ -4,7 +4,7 @@ const dt = (l, o) => { const k = l + JSON.stringify(o); return dtf[k] || (dtf[k]
 const noNarrow = s => s.replace(/\u202f/g, ' ');
 const timeIn = (ms, tz) => noNarrow(dt('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit' }).format(new Date(ms)));
 const time = ms => timeIn(ms, S.city.tz);
-const dateFmt = (d, o) => dt(loc(), { timeZone: 'UTC', ...o }).format(new Date(d + 'T12:00Z'));
+const dateFmt = (d, o) => dt(loc(), { timeZone: 'UTC', ...o }).format(new Date(d + 'T12:00Z')).replace(/^(\d+), (?=[\u0c00-\u0c7f])/, '$1 ');       // Telugu dates come as "1, జనవరి"
 const dayLong = d => dateFmt(d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 const dayShort = d => dateFmt(d, { weekday: 'short', day: 'numeric', month: 'short' });
 const range = (a, b) => { const x = time(a), y = time(b); return (x.slice(-2) === y.slice(-2) ? x.slice(0, -3) : x) + ' – ' + y; };
@@ -17,8 +17,8 @@ const masaName = m => (m.adhika ? t('adhika') + ' ' : '') + w(W.masas, m.i);
 const placeName = c => [c.name, c.region && c.region !== c.name ? c.region : '', c.cc === 'GB' ? '' : c.cc].filter(Boolean).join(', ');
 const cityName = c => c.here ? (c.near ? placeName(c.near) : t('here')) : placeName(c);
 const cityShort = c => c.here ? (c.near ? c.near.name : t('here')) : c.name;
-/** The name of the city's time zone: "India Standard Time". Older browsers have only the longer kind of name. */
-const zoneName = () => { const f = n => dt(loc(), { timeZone: S.city.tz, timeZoneName: n }).formatToParts(new Date()).find(x => x.type === 'timeZoneName').value; try { return f('longGeneric'); } catch (e) { return f('long'); } };
+/** The name of the city's time zone: "IST" where there is a short one that holds all year, else "Eastern Time". Older browsers have only the longer kind of name. */
+const zoneName = () => { const f = (n, l = loc()) => dt(l, { timeZone: S.city.tz, timeZoneName: n }).formatToParts(new Date()).find(x => x.type === 'timeZoneName').value, s = f('short', 'en-IN'); if (/^(?!GMT|UTC)[A-Z]{3,4}$/.test(s)) return s; try { return f('longGeneric'); } catch (e) { return f('long'); } };
 /** Whether clocks in the chosen city show another time than this device, and if so a line that says whose times these are. */
 const away = () => { const n = Date.now(); return S.city.tz !== deviceTz && (time(n) !== timeIn(n, deviceTz) || E.dateIn(n, S.city.tz) !== E.dateIn(n, deviceTz)); };
 const zoneLine = () => away() ? `<p class="zone">${say('zoneT', esc(cityShort(S.city)), zoneName())}</p>` : '';

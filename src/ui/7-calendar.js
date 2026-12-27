@@ -19,9 +19,9 @@ async function showMonth(ym) {
     ${days.map(({ x, d, f, v }) => { const k = v.find(q => q.id === 'pou' || q.id === 'ama'), T = d && d.tithi[0].i, label = [dayLong(x), d && tithiName(T), ...[...f, ...v].map(q => fest(q.id))].filter(Boolean).join(', ');
       return `<a href="#day/${x}" class="cell${f.length ? ' fest' : ''}${x === now ? ' is' : ''}"${x === now ? ' aria-current="date"' : ''} aria-label="${esc(label)}"><b>${+x.slice(8)}</b>${k ? `<i class="moon ${k.id}"></i>` : ''}<small>${f.length ? f.map(q => fest(q.id)).join(', ') : v.length ? fest(v[0].id) : d ? w(W.tithis, T === 29 ? 15 : T % 15) : ''}</small>${v.length && !f.length ? '<u></u>' : ''}</a>`; }).join('')}</div>
     <p class="key"><span><i class="kf"></i>${t('festK')}</span><span><i class="kv"></i>${t('vratK')}</span><span><i class="moon pou"></i>${fest('pou')}</span><span><i class="moon ama"></i>${fest('ama')}</span></p>`;
-  out.innerHTML = `<h1 class="vh">${t('navCal')}</h1>${cur ? '' : head}<div class="cols">${cur ? `<section><h2 class="rule">${t('coming')}</h2>${listAbout(coming, true)}${years}</section><section>${head}${grid}</section>
+  out.innerHTML = `<h1 class="vh">${t('navCal')}</h1>${cur ? '' : head}<div class="cols">${cur ? `<section><h2 class="rule">${t('coming')} <small>${esc(cityShort(S.city))}</small></h2>${listAbout(coming, true)}${years}</section><section>${head}${grid}</section>
     <section class="full"><h2 class="rule">${t('vrat30')}</h2>${listAbout(vrats, true)}${starsH}` : `<section>${grid}</section>
-    <section><h2 class="rule">${t('festT')}</h2>${big.length ? listAbout(big) : `<p class="msg">${t('noFest')}</p>`}${years}<h2 class="rule gap">${t('vratT')}</h2>${listAbout(small)}${starsH}`}
+    <section><h2 class="rule">${t('festT')} <small>${esc(cityShort(S.city))}</small></h2>${big.length ? listAbout(big) : `<p class="msg">${t('noFest')}</p>`}${years}<h2 class="rule gap">${t('vratT')}</h2>${listAbout(small)}${starsH}`}
     <p class="msg">${t('festNote')}</p></section></div>`;
   if (mine !== run) return;
 }

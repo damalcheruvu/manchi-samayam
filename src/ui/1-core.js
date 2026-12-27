@@ -45,7 +45,12 @@ function load() {
     people, sel: Number.isInteger(v.sel) && v.sel >= -1 && v.sel < people.length ? v.sel : people.length ? 0 : -1   // sel: whose times to show; -1 is general times
   };
 }
-const S = { ...load(), dir: null, find: null, guest: false, chart: null, how: null, edit: null };
+/** What was chosen in Find a good time lasts until this tab is closed. Choices not made by the visitor follow the activity instead. */
+function loadFind() {
+  try { const f = JSON.parse(sessionStorage.getItem(KEY + '-find')), d = x => /^\d{4}-\d\d-\d\d$/.test(x); return f && f.set && ['0', '7', '14', '30', '90', '180', 'pick'].includes(f.span) && d(f.a) && d(f.b) && ['any', 'we', 'wd'].includes(f.days) && (f.from === null || Number.isInteger(f.from)) && Number.isInteger(f.to) ? f : null; } catch (e) { return null; }
+}
+const saveFind = () => { try { sessionStorage.setItem(KEY + '-find', JSON.stringify(S.find)); } catch (e) { } }, resetFind = () => { if (S.find && !S.find.set) S.find = null; };
+const S = { ...load(), dir: null, find: loadFind(), guest: false, chart: null, how: null, edit: null };
 /** Keeps settings in this browser. A city that came from a shared link is not kept. */
 function save() { if (S.guest) return; try { localStorage.setItem(KEY, JSON.stringify({ lang: S.lang, act: S.act, city: S.from === 'guess' ? null : S.city, from: S.from, method: S.method, asked: S.asked, people: S.people, sel: S.sel })); } catch (e) { } }
 

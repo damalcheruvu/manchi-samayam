@@ -66,7 +66,7 @@ function locate(onNo) {
   navigator.geolocation.getCurrentPosition(p => {
     const lat = +p.coords.latitude.toFixed(2), lon = +p.coords.longitude.toFixed(2);
     S.city = { here: 1, name: '', lat, lon, tz: deviceTz, near: townAt({ lat, lon }) };
-    S.from = 'gps'; S.asked = true; S.find = null; $('#cityDlg').close(); save(); frame(); if (!$('#bf') && !$('#kf')) render();
+    S.from = 'gps'; S.asked = true; resetFind(); $('#cityDlg').close(); save(); frame(); if (!$('#bf') && !$('#kf')) render();
   }, () => { S.asked = true; save(); if (onNo) onNo(); }, { timeout: 1e4, maximumAge: 6e5 });
 }
 /** First visit: ask for the location. Later visits: refresh it quietly, only if it is in use and already allowed. */
@@ -79,7 +79,7 @@ async function autoLocate() {
 function openCity() {
   $('#cityBody').innerHTML = `<h2 id="cityT" tabindex="-1" autofocus>${t('cityDlg')}</h2><p class="acts"><button type="button" class="go" id="locate">${t('locate')}</button> <span id="locmsg" role="status"></span></p>${combo('city', t('orCity'))}
     <h3>${t('popular')}</h3><div class="chips">${POPULAR.map(([n, c]) => `<button type="button" data-city="${n}|${c}">${n}</button>`).join('')}</div><p class="msg">${t('cityWhy')}</p>`;
-  const set = c => { S.city = c; S.from = 'chosen'; S.find = null; $('#cityDlg').close(); update(); };
+  const set = c => { S.city = c; S.from = 'chosen'; resetFind(); $('#cityDlg').close(); update(); };
   $('#city').value = cityName(S.city); cityPicker($('#city'), $('#city-l'), set, () => S.city);
   $('#cityBody').querySelectorAll('[data-city]').forEach(b => { b.onclick = () => { const { name, region, cc, lat, lon, tz } = byName(...b.dataset.city.split('|')); set({ name, region, cc, lat, lon, tz }); }; });
   $('#locate').onclick = () => { $('#locmsg').textContent = '…'; locate(() => { if ($('#locmsg')) $('#locmsg').textContent = t('noLoc'); }); };

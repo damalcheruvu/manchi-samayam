@@ -11,12 +11,13 @@ function showMarriage() {
 }
 function showFind(id) {
   if (id === 'marriage') { showMarriage(); return; }
-  if (isAct(id) && id !== S.act) { S.act = id; S.find = null; save(); }
+  if (isAct(id) && id !== S.act) { S.act = id; resetFind(); save(); }
   const A = actOf(S.act), f = S.find || (S.find = { span: A.light ? '7' : A.major ? '180' : '30', a: today(), b: E.addDays(today(), 30), days: 'any', from: null, to: DAY_END });
+  if (f.a < today()) f.a = today(); if (f.b < f.a) f.b = E.addDays(f.a, 30);       // dates kept from an earlier day
   $('#out').innerHTML = `<h1 class="title">${t('findT')}</h1><form id="ff" class="form">
     ${whatBox(S.act)}
     ${A.travel ? `<label class="wide">${t('dir')}<select name="dir">${opts([['', t('anyDir')], ...W.dirs.map((x, i) => [i, x[S.lang]])], S.dir)}</select></label>` : ''}
-    <label class="wide">${t('when')}<select name="span">${opts([['0', t('today')], ['7', t('w7')], ['30', t('w30')], ['90', t('w90')], ['180', t('w180')], ['pick', t('wPick')]], f.span)}</select></label>
+    <label class="wide">${t('when')}<select name="span">${opts([['0', t('today')], ['7', t('w7')], ['14', t('w14')], ['30', t('w30')], ['90', t('w90')], ['180', t('w180')], ['pick', t('wPick')]], f.span)}</select></label>
     ${f.span === 'pick' ? `<label>${t('from')}<input type="date" name="a" value="${f.a}" required></label><label>${t('to')}<input type="date" name="b" value="${f.b}" required></label>` : ''}
     ${S.people.length ? `<div class="wide">${whoBar()}</div>` : `<p class="wide whose">${t('noStarF')} <a href="#star">${t('addStar')}</a></p>`}
     <details class="wide"${f.days !== 'any' || f.from != null || f.to !== DAY_END ? ' open' : ''}><summary>${t('limits')}</summary><div class="form in"><label class="wide">${t('days')}<select name="days">${opts([['any', t('anyDay')], ['we', t('weekend')], ['wd', t('weekdays')]], f.days)}</select></label>
@@ -26,7 +27,7 @@ function showFind(id) {
   $('#ff').onchange = e => {
     const v = new FormData($('#ff')), n = e.target.name;
     if (n === 'act') { location.hash = '#find/' + v.get('act'); return; }
-    Object.assign(f, { span: v.get('span'), days: v.get('days'), from: v.get('from') === '' ? null : +v.get('from'), to: +v.get('to') }); if (v.get('a')) f.a = v.get('a'); if (v.get('b')) f.b = v.get('b');
+    Object.assign(f, { span: v.get('span'), days: v.get('days'), from: v.get('from') === '' ? null : +v.get('from'), to: +v.get('to') }); if (v.get('a')) f.a = v.get('a'); if (v.get('b')) f.b = v.get('b'); if (n !== 'dir') { f.set = true; saveFind(); }
     if (n === 'dir') S.dir = v.get('dir') === '' ? null : +v.get('dir');
     if (n === 'span') { showFind(); $('#ff [name=span]').focus(); } else search();
   };

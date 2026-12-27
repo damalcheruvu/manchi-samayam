@@ -46,16 +46,16 @@ $('#out').addEventListener('click', e => {
   else if ('cancel' in s) { S.edit = null; showStar(); scrollTo(0, 0); }
   else if (s.rem) {
     const i = +s.rem; if (!confirm(say('askRem', personName(S.people[i])))) return;
-    if (S.chart && S.chart.of === S.people[i]) S.chart = null; S.people.splice(i, 1); S.edit = null; S.sel = S.sel === i ? (S.people.length ? 0 : -1) : S.sel > i ? S.sel - 1 : S.sel; save(); showStar();
+    if (S.chart && [S.chart.of, S.chart.not].includes(S.people[i])) S.chart = null; S.people.splice(i, 1); S.edit = null; S.sel = S.sel === i ? (S.people.length ? 0 : -1) : S.sel > i ? S.sel - 1 : S.sel; save(); showStar();
   }
   else if (s.how) { S.how = s.how; showStar(); $(`[data-how=${s.how}]`).focus(); }
   else if ('copy' in s) saveCopy();
   else if ('edit' in s) { S.how = 'edit'; showJathakam(); scrollTo(0, 0); }
-  else if ('keep' in s) tellSaved(!saveBirth(S.chart, S.chart.of));
+  else if (s.keep) tellSaved(!saveBirth(S.chart, s.keep === 'of' ? S.chart.of || S.chart.not : null));
   else if ('forget' in s) { who()[0].birth = null; save(); showJathakam(); scrollTo(0, 0); }
   else if ('print' in s) print();
   else {
-    const [star, pada] = s.use.split(',').map(x => x === '' ? null : +x), f = $('#bf'), p = route().view === 'jathakam' ? S.chart ? S.chart.of : who()[0] : null;
+    const [star, pada] = s.use.split(',').map(x => x === '' ? null : +x), f = $('#bf'), at = chartFor(), p = f ? isTheirs(at, f.querySelector('[name=name]').value.trim()) ? at : null : S.chart ? S.chart.of : at;
     const birth = !f && S.chart ? birthOf(S.chart) : null;         // a star chosen on a chart is saved with that chart
     if (p) { p.star = star; p.pada = pada; if (birth) p.birth = birth; S.chart = S.how = null; save(); showJathakam(); scrollTo(0, 0); } else addPerson(star, pada, f ? f.querySelector('[name=name]').value.trim() : (S.chart || {}).name || '', birth);
   }
