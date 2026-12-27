@@ -6,11 +6,11 @@ The same code also builds **Olleya Samaya (ಒಳ್ಳೆಯ ಸಮಯ)**, a Ka
 
 | Site | Address | Served from |
 |---|---|---|
-| Manchi Samayam (Telugu) | https://damalcheruvu.github.io/manchi-samayam/ | this repository |
-| Olleya Samaya (Kannada) | https://damalcheruvu.github.io/olleya-samaya/ | [olleya-samaya](https://github.com/damalcheruvu/olleya-samaya), which holds only the finished site |
+| Manchi Samayam (Telugu) | https://manchisamayam.github.io/ | [manchisamayam.github.io](https://github.com/manchisamayam/manchisamayam.github.io) |
+| Olleya Samaya (Kannada) | https://olleyasamaya.github.io/ | [olleyasamaya.github.io](https://github.com/olleyasamaya/olleyasamaya.github.io) |
 
 ## How the two sites are made and published
-There is one codebase, and it is here. `olleya-samaya` is never edited by hand.
+There is one codebase, and it is here. The two repositories above hold only the finished sites and are never edited by hand.
 
 ```
 manchi-samayam (this repository)
@@ -20,27 +20,27 @@ manchi-samayam (this repository)
         |
         |  node build.js
         |
-        +--> index.html (this folder)  --> served as the Telugu site
-        +--> out/kannada/              --> copied to olleya-samaya, served as the Kannada site
+        +--> out/telugu/   --> copied to manchisamayam.github.io
+        +--> out/kannada/  --> copied to olleyasamaya.github.io
 ```
+
+**The old addresses** were damalcheruvu.github.io/manchi-samayam/ and damalcheruvu.github.io/olleya-samaya/, until December 2026. `index.html`, `sw.js` and `festivals/` in this folder, and the `olleya-samaya` repository, only forward them to the new ones, taking along what a visitor had saved. They were made once by `tools/forward.js`. Leave them, and GitHub Pages for both, switched on.
 
 The finished sites do not depend on each other. Neither loads anything from the other, and what a visitor saves on one is not seen by the other. A shared change reaches a site only when that site is published, so publish both together:
 
 1. Make the change in `src/`. Edit a file in `src/editions/<name>/` for one site only, or any other file in `src/` for both.
-2. See what it would do: `node publish.js --check`. This builds and tests both sites and lists the files that would change. Nothing is sent. To look at the result first, run `node build.js` and open `index.html` or `out/kannada/index.html`.
+2. See what it would do: `node publish.js --check`. This builds and tests both sites and lists the files that would change. Nothing is sent. To look at the result first, run `node build.js` and open `out/telugu/index.html` or `out/kannada/index.html`.
 3. Commit the change on `main`.
-4. Publish: `node publish.js`. It builds, tests, commits the generated files in both repositories, sends them, and waits until both sites are live.
+4. Publish: `node publish.js`. It builds, tests, commits the generated files in both site repositories, sends everything, and waits until both sites are live.
 
-It needs Node 18 or later, Git, and permission to push to both repositories. The `olleya-samaya` folder is kept beside this one, and is fetched if it is missing. It stops before sending anything if a test fails, a change is not committed, GitHub has newer changes, or someone has edited the copied files. If one site cannot be sent, run it again. `npm run check` and `npm run release` do the same.
-
-**Pushing to `main` by hand also publishes the Telugu site**, because GitHub Pages serves whatever is there. It does not update the Kannada one.
+It needs Node 18 or later, Git, and permission to push to all three repositories. The folders of the two site repositories are kept beside this one, and are fetched if missing. It stops before sending anything if a test fails, a change is not committed, GitHub has newer changes, or someone has edited the copied files. If one site cannot be sent, run it again. `npm run check` and `npm run release` do the same.
 
 To undo a bad release, run `git revert <commit>` here for the change that caused it, then publish again.
 
 ### Setting up a site for the first time
-1. Create a public repository named after the edition's `key` in `site.js`, with a `main` branch.
+1. Create a GitHub organisation, and in it a public repository named `<organisation>.github.io` with a `main` branch. Put it in `repo` in `site.js`.
 2. Publish, so the repository has files in it.
-3. In that repository open **Settings > Pages**, choose **Deploy from a branch**, then `main` and `/ (root)`. The site appears at `https://<username>.github.io/<key>/` after a minute or two. Put that address in `url` in `site.js`.
+3. In that repository open **Settings > Pages**, choose **Deploy from a branch**, then `main` and `/ (root)`. The site appears at `https://<organisation>.github.io/` after a minute or two. Put that address in `url` in `site.js`.
 
 ## Change it
 Edit the files in `src/`. `index.html`, `sw.js`, `manifest.webmanifest`, `preview.png`, `places.txt` and everything in `out/` are generated by `node build.js`, so changes made directly to them are lost. `out/` is not committed.

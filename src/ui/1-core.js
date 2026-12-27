@@ -27,6 +27,13 @@ function join(people, births, method) {
   }
   return people;
 }
+/** The old address sends visitors here with their saved settings in the link. They are kept only if they really came from there and nobody is saved here yet. */
+(() => {
+  const m = location.hash.match(/^#moved=([^&]*)&to=(.*)$/); if (!m) return;
+  try { const v = decodeURIComponent(m[1]); if (v && Site.was && document.referrer.startsWith(new URL(Site.was).origin + '/') && JSON.parse(v) && !((JSON.parse(localStorage.getItem(KEY)) || {}).people || []).length) localStorage.setItem(KEY, v); } catch (e) { }
+  let to = ''; try { to = decodeURIComponent(m[2]); } catch (e) { }
+  history.replaceState(null, '', location.pathname + location.search + (to[0] === '#' ? to : '#today'));      // birth details must not stay in the address
+})();
 function load() {
   let v = {}; try { v = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { }
   const saved = v.city && v.city.tz, method = v.method === 'drik' ? 'drik' : 'surya', people = join((Array.isArray(v.people) ? v.people : []).map(person).filter(Boolean), Array.isArray(v.births) ? v.births : [], method);

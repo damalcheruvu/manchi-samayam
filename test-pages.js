@@ -2,7 +2,7 @@
 const fs = require('fs'), path = require('path'); let bad = 0, checked = 0, n = 0, links = 0; const no = (...a) => { bad++; console.log('PAGE', ...a); };
 const known = require('./test-festivals.json');
 for (const ed of fs.readdirSync(__dirname + '/src/editions')) {
-  const out = path.join(__dirname, ed === 'telugu' ? '.' : 'out/' + ed), site = require(`./src/editions/${ed}/site.js`), W = require(`./src/editions/${ed}/words.js`), slug = require('./src/festivals.js').slug;
+  const out = path.join(__dirname, 'out/' + ed), site = require(`./src/editions/${ed}/site.js`), W = require(`./src/editions/${ed}/words.js`), slug = require('./src/festivals.js').slug;
   const dirs = fs.readdirSync(out + '/festivals', { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name), want = Object.values(W.fest).map(v => slug(v[0])), map = fs.readFileSync(out + '/sitemap.xml', 'utf8'), titles = new Set();
   if (new Set(want).size !== want.length) no(ed, 'two festivals share an address');
   for (const s of want) if (!dirs.includes(s)) no(ed, 'no page for', s); for (const d of dirs) if (!want.includes(d)) no(ed, 'left over from an old name:', d);
