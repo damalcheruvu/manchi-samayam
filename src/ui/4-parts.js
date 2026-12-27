@@ -19,7 +19,7 @@ function siteLink(date, act) {
 }
 function actions(x, date, id) {
   const i = wins.push({ x, id }) - 1;
-  const text = `${actName(id)}: ${dayLong(date)}, ${range(x.s, x.e)} (${placeFor(S.city)}). ${t('g' + x.grade)}. ${siteLink(date, id)}`.trim();
+  const text = `${actName(id)}: ${dayLong(date)}, ${range(x.s, x.e)} (${placeFor(S.city)}, ${zoneName()}). ${t('g' + x.grade)}. ${siteLink(date, id)}`.trim();
   return `<p class="acts"><button type="button" class="link" data-ics="${i}">${t('cal')}</button>${waIcon(text, t('wa'))}</p>`;
 }
 const stamp = ms => new Date(ms).toISOString().replace(/[-:]|\.\d+/g, ''), icsText = s => s.replace(/([,;\\])/g, '\\$1');

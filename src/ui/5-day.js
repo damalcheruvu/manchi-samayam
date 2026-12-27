@@ -25,7 +25,7 @@ function nowHtml(all) {
   const now = Date.now(), i = all.findIndex(x => now >= x.s && now < x.e), cur = all[i]; if (!cur) return '';
   let e = cur.e; for (let j = i + 1; all[j] && (all[j].grade === 0) === (cur.grade === 0) && (cur.grade === 0 || all[j].grade === cur.grade); j++) e = all[j].e;
   const names = cur.grade === 0 ? [...new Set(cur.block.map(reason))].join(', ') : '', after = cur.grade < 3 && joined(all).map(whole).find(x => x.s >= e - MIN && x.grade > 2 && x.e - x.s >= 20 * MIN), day = after && E.dateIn(after.s, S.city.tz);
-  return `<section class="nowbox n${cur.grade}"><p>${t('now')}, ${time(now)}</p><h2>${t('n' + cur.grade)}</h2><p>${names ? esc(names) + ', ' : ''}${until(timeOn(e, today()))}</p>${after ? nextLine(day, after) : cur.grade < 3 ? '<p id="nextG" hidden></p>' : ''}</section>`;
+  return `<section class="nowbox n${cur.grade}"><p>${away() ? say('nowIn', esc(cityShort(S.city))) : t('now')}, ${time(now)}</p><h2>${t('n' + cur.grade)}</h2><p>${names ? esc(names) + ', ' : cur.grade === 1 ? t('ordN') + ', ' : ''}${until(timeOn(e, today()))}</p>${after ? nextLine(day, after) : cur.grade < 3 ? '<p id="nextG" hidden></p>' : ''}</section>`;
 }
 /** Until someone is saved, says that the times are general. After that the row of names says whose they are. */
 const forWhom = () => S.people.length ? '' : `<section class="ask"><p><strong>${t('genT')}</strong> ${t('genP')}</p><a class="go" href="#star">${t('addStar')}</a></section>`;
@@ -44,7 +44,7 @@ function badOf(d) {
 /** WhatsApp message for a whole day. Always the general times: the sender's star would be wrong for others, and is private. */
 function dayMessage(d, fests) {
   const limbs = (l, nm) => l.map(x => nm(x.i) + (x.e < d.next ? ` ${until(timeOn(x.e, d.date))}` : '')).join(`, ${t('then')} `), good = goodOf(E.plan(d.date, S.city, actOf('other'), [], opt(null, DAY_END)));
-  return [`*${dayLong(d.date)}*`, say('timesFor', placeFor(S.city)), fests.length && `*${fests.map(f => fest(f.id)).join(', ')}*`, '',
+  return [`*${dayLong(d.date)}*`, say('timesFor', `${placeFor(S.city)} (${zoneName()})`), fests.length && `*${fests.map(f => fest(f.id)).join(', ')}*`, '',
     `${t('tithi')}: ${limbs(d.tithi, tithiName)}`, `${t('star')}: ${limbs(d.nak, i => w(W.stars, i))}`, `${t('riseL')}: ${time(d.rise)}`, `${t('setL')}: ${time(d.set)}`, '',
     `*${goodHead(good)}*`, ...(good.length ? good.map(x => `${range(x.s, x.e)}: ${t('g' + x.grade)}`) : [t('none')]), '',
     `*${t('avoidT')}*`, ...badOf(d).map(a => `${rangeOn(a.s, a.e, d.date)}: ${a.names.join(', ')}`), '',
@@ -62,7 +62,7 @@ function personal(d) {
     return `<section class="mine"><h2>${p.name ? say('forP', esc(p.name)) : t('forStar')}</h2><p>${seg.map((x, j) => `<b class="p${x.g}">${t('p' + x.g)}</b>${j < seg.length - 1 ? ` ${until(timeOn(x.e, d.date))}` : ''}`).join(`, ${t('then')} `)}</p><p class="msg">${t('starOnly')}</p><details><summary>${t('why')}</summary>${table([row(t('tara'), tara), row(t('chandra'), moon)])}</details></section>`;
   }).join('');
 }
-const festRow = f => `<li><a href="#day/${f.date}">${dayNear(f.date)}</a><strong>${fest(f.id)}</strong></li>`;
+const festRow = f => `<li><span>${dayNear(f.date)}</span><strong><a href="#day/${f.date}">${fest(f.id)}</a></strong></li>`;      // the link covers the whole row (style.css)
 /** The best time for one activity on this day; opened from search results and shared links. */
 function actCard(date, id, isToday) {
   const list = E.windows(E.plan(date, S.city, actOf(id), who(), opt(null, DAY_END)) || [], isToday ? Date.now() : 0), b = list[0];
@@ -81,10 +81,10 @@ async function showDay(date, id) {
   const guli = d.avoid.find(a => a.id === 'gulika'), T = D.tithi[0], N = D.nak[0];
   const fact = (l, v, e) => `<div><dt>${l}</dt><dd>${v}${e ? `<small>${e}</small>` : ''}</dd></div>`, till = (x, l, nm) => x.e < d.next ? `${until(timeOn(x.e, date))}${l[1] ? `, ${t('then')} ${nm(l[1].i)}` : ''}` : t('allDayL');
   const box = isToday && !id ? nowHtml(around) : '', slot = show.length || /nextg/i.test(box) ? '' : '<p id="nextG" hidden></p>';
-  out.innerHTML = `${nav}${whoBar()}${isToday && S.from === 'guess' ? `<p class="guess">${say('from', esc(cityShort(S.city)))} <button type="button" class="link" data-city-open>${t('notThere')}</button></p>` : ''}<p id="festNow" class="festnow" hidden></p>
-    <div class="cols"><div class="stack">${id ? actCard(date, id, isToday) : ''}${box}
+  out.innerHTML = `${nav}${whoBar()}${isToday && S.from === 'guess' ? `<p class="guess">${say('from', esc(cityShort(S.city)))} <button type="button" class="link" data-city-open>${t('notThere')}</button></p>` : ''}${zoneLine()}<p id="festNow" class="festnow" hidden></p>
+    <div class="cols"><div class="stack">${id ? actCard(date, id, isToday) : ''}${box}${box ? `<p class="goto">${t('planT')} <a href="#find">${t('findT')}</a></p>` : ''}
       <dl class="facts">${fact(t('tithiL'), tithiName(T.i), till(T, D.tithi, tithiName))}${fact(t('starL'), w(W.stars, N.i), till(N, D.nak, i => w(W.stars, i)))}${fact(t('riseL'), time(d.rise))}${fact(t('setL'), time(d.set))}</dl>
-      ${forWhom()}<section class="times"><div><div class="rule head"><h2 class="ok">${goodHead(show, isToday)}</h2>${waIcon(dayMessage(d, []), t(isToday ? 'sendToday' : 'sendDay'), 'send')}</div>${show.length ? `<ul class="wins">${show.map(x => `<li><span>${range(x.s, x.e)}</span> ${grade(x.grade)}</li>`).join('')}</ul>` : `<p class="msg">${t(isToday ? 'noneToday' : 'none')}</p>${slot}`}</div>
+      ${forWhom()}<section class="times"><div><div class="rule head"><h2 class="ok">${goodHead(show, isToday)}</h2>${waIcon(dayMessage(d, []), t(isToday ? 'sendToday' : 'sendDay'), 'send')}</div>${show.length ? `<ul class="wins">${show.map(x => `<li><span>${range(x.s, x.e)}</span> ${grade(x.grade)}</li>`).join('')}</ul>${show[0].grade === 2 ? `<p class="msg">${t(isToday ? 'fairL' : 'fairN')}</p>` : ''}` : `<p class="msg">${t(isToday ? 'noneToday' : 'none')}</p>${slot}`}</div>
       <div><h2 class="rule bad">${t('avoidT')}</h2><ul class="wins">${bad.map(a => `<li${isToday && a.e < now ? ' class="past"' : ''}><span>${rangeOn(a.s, a.e, date)}</span> <small>${a.names.join(', ')}</small></li>`).join('')}</ul></div></section>${strip(d, list, isToday)}</div>
     <div class="stack"><section class="plan"><h2>${t('planT')}</h2><div class="chips">${['apply', 'interview', 'job', 'vehicle', 'gruha', 'travel'].map(a => `<a href="#find/${a}">${actName(a)}</a>`).join('')}<a href="#find">${t('moreActs')}</a></div></section>
       ${personal(D)}<section id="soon"></section></div></div>

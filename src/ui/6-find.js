@@ -21,7 +21,7 @@ function showFind(id) {
     ${S.people.length ? `<div class="wide">${whoBar()}</div>` : `<p class="wide whose">${t('noStarF')} <a href="#star">${t('addStar')}</a></p>`}
     <details class="wide"${f.days !== 'any' || f.from != null || f.to !== DAY_END ? ' open' : ''}><summary>${t('limits')}</summary><div class="form in"><label class="wide">${t('days')}<select name="days">${opts([['any', t('anyDay')], ['we', t('weekend')], ['wd', t('weekdays')]], f.days)}</select></label>
     <label>${t('earliest')}<select name="from">${opts([['', t('sunrise')], ...span(4, 20)], f.from)}</select></label><label>${t('latest')}<select name="to">${opts(span(9, 24), f.to)}</select></label></div></details></form>
-    ${A.light ? `<p class="msg">${t('lightNote')}</p>` : A.major ? `<p class="msg">${t('majorNote')}</p>` : ''}<div id="res" aria-live="polite"></div>`;
+    ${A.light ? `<p class="msg">${t('lightNote')}</p>` : A.major ? `<p class="msg">${t('majorNote')}</p>` : ''}${zoneLine()}<div id="res" aria-live="polite"></div>`;
   $('#ff').onsubmit = e => e.preventDefault();
   $('#ff').onchange = e => {
     const v = new FormData($('#ff')), n = e.target.name;

@@ -17,6 +17,11 @@ const masaName = m => (m.adhika ? t('adhika') + ' ' : '') + w(W.masas, m.i);
 const placeName = c => [c.name, c.region && c.region !== c.name ? c.region : '', c.cc === 'GB' ? '' : c.cc].filter(Boolean).join(', ');
 const cityName = c => c.here ? (c.near ? placeName(c.near) : t('here')) : placeName(c);
 const cityShort = c => c.here ? (c.near ? c.near.name : t('here')) : c.name;
+/** The name of the city's time zone: "India Standard Time". Older browsers have only the longer kind of name. */
+const zoneName = () => { const f = n => dt(loc(), { timeZone: S.city.tz, timeZoneName: n }).formatToParts(new Date()).find(x => x.type === 'timeZoneName').value; try { return f('longGeneric'); } catch (e) { return f('long'); } };
+/** Whether clocks in the chosen city show another time than this device, and if so a line that says whose times these are. */
+const away = () => { const n = Date.now(); return S.city.tz !== deviceTz && (time(n) !== timeIn(n, deviceTz) || E.dateIn(n, S.city.tz) !== E.dateIn(n, deviceTz)); };
+const zoneLine = () => away() ? `<p class="zone">${say('zoneT', esc(cityShort(S.city)), zoneName())}</p>` : '';
 const degree = lon => { const m = Math.floor(lon % 30 * 60 + 1e-6); return `${Math.floor(m / 60)}° ${String(m % 60).padStart(2, '0')}′`; };
 const row = (k, v) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`;
 const icon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${{ pin: 'M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21zM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z', star: 'M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z', left: 'M15 5l-7 7 7 7', right: 'M9 5l7 7-7 7' }[n]}"/></svg>`;

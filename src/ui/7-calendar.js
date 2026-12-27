@@ -1,9 +1,9 @@
 // Calendar: what is coming, then festivals and vratams for the city, month by month or for the whole year
-const listOf = l => `<ul class="fests">${l.map(f => `<li><a href="#day/${f.date}">${dayShort(f.date)}</a><strong>${fest(f.id)}</strong></li>`).join('')}</ul>`;
+const listOf = l => `<ul class="fests">${l.map(f => `<li><span>${dayShort(f.date)}</span><strong><a href="#day/${f.date}">${fest(f.id)}</a></strong></li>`).join('')}</ul>`;
 /** The same with a line on what each one is, given once for those that repeat, and how long there is to go. */
 function listAbout(l, near) {
   const said = new Set(), days = d => Math.round((Date.parse(d) - Date.parse(today())) / 864e5);
-  return `<ul class="fests">${l.map(f => { const first = !said.has(f.id), n = days(f.date); said.add(f.id); return `<li><div><a href="#day/${f.date}">${near ? dayNear(f.date) : dayShort(f.date)}</a>${near && n > 1 ? `<small>${say('inDays', n)}</small>` : ''}</div><div><strong>${fest(f.id)}</strong>${first ? `<small>${w(W.about, f.id)}</small>` : ''}</div></li>`; }).join('')}</ul>`;
+  return `<ul class="fests">${l.map(f => { const first = !said.has(f.id), n = days(f.date); said.add(f.id); return `<li><div>${near ? dayNear(f.date) : dayShort(f.date)}${near && n > 1 ? `<small>${say('inDays', n)}</small>` : ''}</div><div><strong><a href="#day/${f.date}">${fest(f.id)}</a></strong>${first ? `<small>${w(W.about, f.id)}</small>` : ''}</div></li>`; }).join('')}</ul>`;
 }
 async function showMonth(ym) {
   const mine = ++run, out = $('#out'), first = ym + '-01', [y, m] = ym.split('-').map(Number), n = new Date(Date.UTC(y, m, 0)).getUTCDate(), now = today();
